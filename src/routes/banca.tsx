@@ -1,0 +1,171 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase, type Transaction } from "@/lib/supabase";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Lock, ArrowDownLeft, ArrowUpRight, Wifi } from "lucide-react";
+
+export const Route = createFileRoute("/banca")({
+  component: BancaPage,
+});
+
+function BancaPage() {
+  const { session, profile, loading } = useAuth();
+  const [txs, setTxs] = useState<Transaction[]>([]);
+
+  useEffect(() => {
+    if (!session?.user) return;
+    supabase
+      .from("transactions")
+      .select("*")
+      .eq("user_id", session.user.id)
+      .order("created_at", { ascending: false })
+      .then(({ data }) => setTxs((data as Transaction[]) ?? []));
+  }, [session?.user?.id]);
+
+  if (loading) return <div className="p-12 text-center text-muted-foreground">Se încarcă...</div>;
+  if (!session)
+    return <div className="p-12 text-center text-muted-foreground">Conectează-te pentru a accesa banca.</div>;
+
+  const locked = profile?.approval_status !== "approved";
+
+  return (
+    <main className="mx-auto max-w-5xl px-4 py-10">
+      <h1 className="text-3xl font-bold tracking-tight">Bancă Horizons</h1>
+      <p className="mt-1 text-muted-foreground">Contul tău digital de credite studențești.</p>
+
+      {/* CARD */}
+      <div className="mt-8 flex justify-center">
+        <CreditCard locked={locked} profile={profile} />
+      </div>
+
+      {locked ? (
+        <Card className="mt-8 border-amber-500/30 bg-amber-500/5">
+          <CardContent className="flex items-center gap-3 p-5">
+            <Lock className="h-5 w-5 text-amber-500" />
+            <p className="text-sm">
+              Cererea ta este în curs de aprobare de către Decanat. Accesul la cont este restricționat.
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="mt-8 border-border/50 bg-card/50">
+          <CardHeader>
+            <CardTitle>Istoric tranzacții</CardTitle>
+            <CardDescription>Toate creditele câștigate și cheltuite.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {txs.length === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                Nicio tranzacție încă.
+              </p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Descriere</TableHead>
+                    <TableHead>Tip</TableHead>
+                    <TableHead className="text-right">Sumă</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {txs.map((t) => (
+                    <TableRow key={t.id}>
+                      <TableCell className="text-muted-foreground">
+                        {new Date(t.created_at).toLocaleDateString("ro-RO")}
+                      </TableCell>
+                      <TableCell>{t.description}</TableCell>
+                      <TableCell>
+                        {t.type === "earn" ? (
+                          <span className="inline-flex items-center gap-1 text-emerald-400">
+                            <ArrowDownLeft className="h-4 w-4" /> Câștigat
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-rose-400">
+                            <ArrowUpRight className="h-4 w-4" /> Cheltuit
+                          </span>
+                        )}
+                      </TableCell>
+                      <TableCell
+                        className={`text-right font-mono font-semibold ${
+                          t.type === "earn" ? "text-emerald-400" : "text-rose-400"
+                        }`}
+                      >
+                        {t.type === "earn" ? "+" : "-"}
+                        {t.amount}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+      )}
+    </main>
+  );
+}
+
+function CreditCard({
+  locked,
+  profile,
+}: {
+  locked: boolean;
+  profile: { full_name: string | null; email: string; credits: number; faculty: string | null } | null;
+}) {
+  return (
+    <div
+      className={`relative h-56 w-full max-w-md overflow-hidden rounded-2xl p-6 shadow-2xl transition-all duration-500 ${
+        locked
+          ? "bg-gradient-to-br from-zinc-700 to-zinc-900 grayscale"
+          : "bg-gradient-to-br from-[hsl(var(--mh-primary))] via-[hsl(var(--mh-primary-light))] to-[hsl(var(--mh-primary))]"
+      }`}
+    >
+      <div
+        className={`absolute -right-20 -top-20 h-56 w-56 rounded-full blur-3xl ${
+          locked ? "bg-zinc-500/20" : "bg-[hsl(var(--mh-gold))]/30"
+        }`}
+      />
+      <div className="relative flex h-full flex-col justify-between">
+        <div className="flex items-start justify-between">
+          <div>
+            <p className={`text-xs uppercase tracking-widest ${locked ? "text-zinc-400" : "text-[hsl(var(--mh-gold))]"}`}>
+              Mine Horizons
+            </p>
+            <p className="mt-1 text-sm font-medium text-white/80">Credite Horizons</p>
+          </div>
+          <Wifi className={`h-6 w-6 rotate-90 ${locked ? "text-zinc-400" : "text-[hsl(var(--mh-gold))]"}`} />
+        </div>
+        <div>
+          <p className={`text-3xl font-bold ${locked ? "text-zinc-300" : "text-white"}`}>
+            {locked ? "•••• ••••" : `${profile?.credits ?? 0} HC`}
+          </p>
+        </div>
+        <div className="flex items-end justify-between">
+          <div>
+            <p className="text-[10px] uppercase tracking-widest text-white/50">Titular</p>
+            <p className="text-sm font-medium text-white/90">
+              {profile?.full_name ?? profile?.email ?? "Student"}
+            </p>
+          </div>
+          <p
+            className={`font-mono text-sm font-semibold ${
+              locked ? "text-zinc-400" : "text-[hsl(var(--mh-gold))]"
+            }`}
+          >
+            {profile?.faculty ?? "—"}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
