@@ -97,8 +97,17 @@
   --sidebar-ring: oklch(0.704 0.04 256.788);
 }
 
-.dark {
-  --background: oklch(0.129 0.042 264.695);
+:root {
+  /* Mine Horizons brand */
+  --mh-primary: 213 64% 19%;          /* #112E4E Midnight Blue */
+  --mh-primary-light: 213 50% 30%;
+  --mh-gold: 41 50% 56%;              /* #C6A357 Gold */
+  --mh-gold-light: 41 70% 70%;
+}
+
+.dark, html {
+  --background: oklch(0.16 0.03 250);
+  color-scheme: dark;
   --foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.208 0.042 265.755);
   --card-foreground: oklch(0.984 0.003 247.858);
