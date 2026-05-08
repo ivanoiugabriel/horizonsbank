@@ -7,7 +7,7 @@ type AuthCtx = {
   profile: Profile | null;
   loading: boolean;
   refreshProfile: () => Promise<void>;
-  signInGoogle: () => Promise<void>;
+  signInWithEmail: (email: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
 };
 
@@ -26,11 +26,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
       setSession(s);
-      if (s?.user) {
-        setTimeout(() => loadProfile(s.user.id), 0);
-      } else {
-        setProfile(null);
-      }
+      if (s?.user) setTimeout(() => loadProfile(s.user.id), 0);
+      else setProfile(null);
     });
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
@@ -47,11 +44,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshProfile: async () => {
       if (session?.user) await loadProfile(session.user.id);
     },
-    signInGoogle: async () => {
-      await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.origin },
+    signInWithEmail: async (email: string) => {
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: window.location.origin },
       });
+      return { error: error?.message ?? null };
     },
     signOut: async () => {
       await supabase.auth.signOut();

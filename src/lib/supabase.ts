@@ -12,12 +12,16 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   },
 });
 
+export type Role = "admin" | "dean" | "secretary" | "student";
+
+export type Faculty = { id: string; code: string; name: string };
+
 export type Profile = {
   id: string;
   email: string;
   full_name: string | null;
-  faculty: string | null;
-  role: "admin" | "student";
+  faculty_id: string | null;
+  role: Role;
   approval_status: "pending" | "approved";
   credits: number;
   created_at: string;
@@ -35,11 +39,13 @@ export type Transaction = {
 export type Notification = {
   id: string;
   user_id: string;
+  faculty_id: string | null;
   message: string;
   read_status: boolean;
   created_at: string;
 };
 
+// Listă statică de fallback (codurile sunt sincronizate cu seed-ul SQL)
 export const FACULTIES: { code: string; name: string }[] = [
   { code: "FSUL", name: "Facultatea de Științe Umaniste și Litere" },
   { code: "FDSP", name: "Facultatea de Drept și Științe Politice" },
