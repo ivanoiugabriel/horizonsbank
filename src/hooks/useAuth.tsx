@@ -45,10 +45,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshProfile: async () => {
       if (session?.user) await loadProfile(session.user.id);
     },
-    signInWithEmail: async (email: string) => {
-      const { error } = await supabase.auth.signInWithOtp({
+    signIn: async (email, password) => {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      return { error: error?.message ?? null };
+    },
+    signUp: async (email, password, fullName) => {
+      const { error } = await supabase.auth.signUp({
         email,
-        options: { emailRedirectTo: window.location.origin },
+        password,
+        options: { data: { full_name: fullName }, emailRedirectTo: window.location.origin },
       });
       return { error: error?.message ?? null };
     },
