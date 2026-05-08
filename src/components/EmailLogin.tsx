@@ -4,26 +4,36 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Mail, CheckCircle2 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Lock } from "lucide-react";
 import { toast } from "sonner";
 
 export function EmailLogin() {
-  const { signInWithEmail } = useAuth();
+  const { signIn, signUp } = useAuth();
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
-    setSending(true);
-    const { error } = await signInWithEmail(email.trim().toLowerCase());
-    setSending(false);
-    if (error) {
-      toast.error("Eroare: " + error);
+    if (!email || !password) return;
+    if (mode === "signup" && password.length < 6) {
+      toast.error("Parola trebuie să aibă minim 6 caractere.");
       return;
     }
-    setSent(true);
+    setLoading(true);
+    const res =
+      mode === "signin"
+        ? await signIn(email.trim().toLowerCase(), password)
+        : await signUp(email.trim().toLowerCase(), password, fullName.trim());
+    setLoading(false);
+    if (res.error) {
+      toast.error("Eroare: " + res.error);
+      return;
+    }
+    toast.success(mode === "signin" ? "Conectat cu succes" : "Cont creat. Te-ai conectat automat.");
   };
 
   return (
@@ -31,44 +41,65 @@ export function EmailLogin() {
       <Card className="w-full max-w-md border-border/50 bg-card/50 backdrop-blur">
         <CardHeader className="text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--mh-primary))] text-[hsl(var(--mh-gold))]">
-            <Mail className="h-6 w-6" />
+            <Lock className="h-6 w-6" />
           </div>
-          <CardTitle className="mt-2 text-2xl">Conectare Mine Horizons</CardTitle>
-          <CardDescription>
-            Introdu adresa de email. Vei primi un link magic pentru autentificare.
-          </CardDescription>
+          <CardTitle className="mt-2 text-2xl">Mine Horizons — Student</CardTitle>
+          <CardDescription>Conectează-te cu email și parolă sau creează un cont nou.</CardDescription>
         </CardHeader>
         <CardContent>
-          {sent ? (
-            <div className="flex flex-col items-center gap-3 py-6 text-center">
-              <CheckCircle2 className="h-10 w-10 text-emerald-400" />
-              <p className="font-semibold">Verifică-ți inbox-ul</p>
-              <p className="text-sm text-muted-foreground">
-                Am trimis un link de autentificare către <span className="text-foreground">{email}</span>.
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={submit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email instituțional sau personal</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nume.prenume@exemplu.ro"
-                />
-              </div>
-              <Button
-                type="submit"
-                disabled={sending}
-                className="w-full bg-[hsl(var(--mh-gold))] text-[hsl(var(--mh-primary))] hover:bg-[hsl(var(--mh-gold))]/90"
-              >
-                {sending ? "Se trimite..." : "Trimite link magic"}
-              </Button>
-            </form>
-          )}
+          <Tabs value={mode} onValueChange={(v) => setMode(v as "signin" | "signup")}>
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="signin">Conectare</TabsTrigger>
+              <TabsTrigger value="signup">Cont nou</TabsTrigger>
+            </TabsList>
+            <TabsContent value={mode}>
+              <form onSubmit={submit} className="mt-4 space-y-4">
+                {mode === "signup" && (
+                  <div className="space-y-2">
+                    <Label htmlFor="fullName">Nume complet</Label>
+                    <Input
+                      id="fullName"
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Ion Popescu"
+                    />
+                  </div>
+                )}
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="nume.prenume@exemplu.ro"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password">Parolă</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Minim 6 caractere"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-[hsl(var(--mh-gold))] text-[hsl(var(--mh-primary))] hover:bg-[hsl(var(--mh-gold))]/90"
+                >
+                  {loading ? "Se procesează..." : mode === "signin" ? "Conectare" : "Creează cont"}
+                </Button>
+              </form>
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
     </div>
