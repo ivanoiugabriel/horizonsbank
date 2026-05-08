@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase, type Profile } from "@/lib/supabase";
+import { supabase, type Profile, type Faculty } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -13,19 +13,43 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
+const ROLE_LABELS: Record<string, string> = {
+  admin: "Administrator",
+  dean: "Decan",
+  secretary: "Secretariat",
+  student: "Student",
+};
+
 function AdminPage() {
   const { profile, loading } = useAuth();
   const navigate = useNavigate();
   const [students, setStudents] = useState<Profile[]>([]);
+  const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [q, setQ] = useState("");
 
+  const isAdmin = profile?.role === "admin";
+  const isStaff = isAdmin || profile?.role === "dean" || profile?.role === "secretary";
+
   useEffect(() => {
-    if (!loading && profile && profile.role !== "admin") {
-      navigate({ to: "/" });
-    }
-  }, [loading, profile, navigate]);
+    if (!loading && profile && !isStaff) navigate({ to: "/" });
+  }, [loading, profile, isStaff, navigate]);
+
+  useEffect(() => {
+    supabase
+      .from("faculties")
+      .select("*")
+      .order("code")
+      .then(({ data }) => setFaculties((data as Faculty[]) ?? []));
+  }, []);
+
+  const facMap = useMemo(() => {
+    const m = new Map<string, Faculty>();
+    faculties.forEach((f) => m.set(f.id, f));
+    return m;
+  }, [faculties]);
 
   const load = async () => {
+    // RLS aplică filtrarea pe facultate pentru dean/secretary; admin vede tot.
     const { data } = await supabase
       .from("profiles")
       .select("*")
@@ -34,22 +58,25 @@ function AdminPage() {
   };
 
   useEffect(() => {
-    if (profile?.role === "admin") load();
-  }, [profile?.role]);
+    if (isStaff) load();
+  }, [isStaff]);
 
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (!s) return students;
-    return students.filter(
-      (p) =>
+    return students.filter((p) => {
+      const fac = p.faculty_id ? facMap.get(p.faculty_id) : null;
+      return (
         p.email.toLowerCase().includes(s) ||
         (p.full_name ?? "").toLowerCase().includes(s) ||
-        (p.faculty ?? "").toLowerCase().includes(s),
-    );
-  }, [students, q]);
+        (fac?.code.toLowerCase().includes(s) ?? false) ||
+        (fac?.name.toLowerCase().includes(s) ?? false)
+      );
+    });
+  }, [students, q, facMap]);
 
-  const pending = filtered.filter((p) => p.approval_status === "pending");
-  const approved = filtered.filter((p) => p.approval_status === "approved");
+  const pending = filtered.filter((p) => p.approval_status === "pending" && p.role === "student");
+  const approved = filtered.filter((p) => p.approval_status === "approved" && p.role === "student");
 
   const approve = async (id: string, email: string) => {
     const { error } = await supabase
@@ -68,22 +95,35 @@ function AdminPage() {
     load();
   };
 
-  if (loading || profile?.role !== "admin") return null;
+  if (loading || !isStaff) return null;
+
+  const facLabel = (id: string | null) => {
+    if (!id) return "Fără facultate";
+    const f = facMap.get(id);
+    return f ? `${f.code} — ${f.name}` : "—";
+  };
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <div className="flex items-center gap-3">
         <ShieldCheck className="h-7 w-7 text-[hsl(var(--mh-gold))]" />
-        <h1 className="text-3xl font-bold tracking-tight">Panou Admin</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Staff Dashboard</h1>
+        <Badge variant="secondary" className="ml-2">
+          {ROLE_LABELS[profile!.role]}
+        </Badge>
       </div>
-      <p className="mt-1 text-muted-foreground">Gestionează cererile studenților.</p>
+      <p className="mt-1 text-muted-foreground">
+        {isAdmin
+          ? "Vezi și aprobă cereri din toate facultățile."
+          : `Vezi și aprobă cererile facultății tale: ${facLabel(profile!.faculty_id)}.`}
+      </p>
 
       <div className="relative mt-6 max-w-md">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Caută după email, nume sau facultate..."
+          placeholder={isAdmin ? "Caută email, nume sau facultate..." : "Caută email sau nume..."}
           className="pl-9"
         />
       </div>
@@ -97,7 +137,9 @@ function AdminPage() {
         </CardHeader>
         <CardContent className="space-y-2">
           {pending.length === 0 && (
-            <p className="py-6 text-center text-sm text-muted-foreground">Nicio cerere în așteptare.</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Nicio cerere în așteptare.
+            </p>
           )}
           {pending.map((p) => (
             <div
@@ -107,7 +149,7 @@ function AdminPage() {
               <div>
                 <p className="font-medium">{p.full_name ?? p.email}</p>
                 <p className="text-xs text-muted-foreground">
-                  {p.email} · {p.faculty ?? "Fără facultate"}
+                  {p.email} · {facLabel(p.faculty_id)}
                 </p>
               </div>
               <Button
@@ -138,7 +180,7 @@ function AdminPage() {
               <div>
                 <p className="text-sm font-medium">{p.full_name ?? p.email}</p>
                 <p className="text-xs text-muted-foreground">
-                  {p.email} · {p.faculty ?? "—"}
+                  {p.email} · {facLabel(p.faculty_id)}
                 </p>
               </div>
               <Badge className="bg-emerald-500/15 text-emerald-400">Aprobat</Badge>

@@ -1,9 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { FacultySelect } from "@/components/FacultySelect";
+import { EmailLogin } from "@/components/EmailLogin";
 import { GraduationCap, Wallet, Sparkles } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -16,16 +18,38 @@ function Home() {
     return <div className="p-12 text-center text-muted-foreground">Se încarcă...</div>;
   }
 
-  if (!session) return <Landing />;
-  if (session && profile && !profile.faculty) return <FacultySelect />;
+  if (!session) return <EmailLogin />;
+  if (session && profile && (!profile.faculty_id || !profile.full_name)) return <FacultySelect />;
+
+  return <Dashboard />;
+}
+
+function Dashboard() {
+  const { profile } = useAuth();
+  const [facultyName, setFacultyName] = useState<string>("");
+
+  useEffect(() => {
+    if (!profile?.faculty_id) return;
+    supabase
+      .from("faculties")
+      .select("code, name")
+      .eq("id", profile.faculty_id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) setFacultyName(`${data.code} — ${data.name}`);
+      });
+  }, [profile?.faculty_id]);
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-12">
       <h1 className="text-3xl font-bold tracking-tight">
-        Bună, <span className="text-[hsl(var(--mh-gold))]">{profile?.full_name ?? profile?.email}</span>
+        Bună,{" "}
+        <span className="text-[hsl(var(--mh-gold))]">
+          {profile?.full_name ?? profile?.email}
+        </span>
       </h1>
       <p className="mt-2 text-muted-foreground">
-        Facultatea: <span className="font-semibold text-foreground">{profile?.faculty}</span>
+        Facultatea: <span className="font-semibold text-foreground">{facultyName || "—"}</span>
       </p>
 
       <div className="mt-10 grid gap-6 md:grid-cols-3">
@@ -75,28 +99,5 @@ function FeatureCard({
         </CardContent>
       </Card>
     </Link>
-  );
-}
-
-function Landing() {
-  return (
-    <main className="relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-[hsl(var(--mh-primary))] via-background to-background" />
-      <div className="relative mx-auto max-w-5xl px-4 py-24 text-center">
-        <div className="inline-flex rounded-full border border-[hsl(var(--mh-gold))]/30 bg-[hsl(var(--mh-gold))]/10 px-4 py-1.5 text-xs font-medium text-[hsl(var(--mh-gold))]">
-          Mine Horizons · Ecosistem studențesc
-        </div>
-        <h1 className="mt-6 text-5xl font-bold tracking-tight md:text-7xl">
-          Învață. Câștigă.{" "}
-          <span className="bg-gradient-to-r from-[hsl(var(--mh-gold))] to-[hsl(var(--mh-gold-light))] bg-clip-text text-transparent">
-            Colecționează.
-          </span>
-        </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-          Conectează-te cu contul tău Google pentru a-ți activa profilul de student și pentru a
-          accesa banca de credite Horizons.
-        </p>
-      </div>
-    </main>
   );
 }

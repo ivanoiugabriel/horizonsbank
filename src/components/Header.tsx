@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Bell, LogOut, GraduationCap } from "lucide-react";
+import { Bell, LogOut, GraduationCap, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase, type Notification } from "@/lib/supabase";
@@ -14,9 +14,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function Header() {
-  const { session, profile, signInGoogle, signOut } = useAuth();
+  const { session, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const [notifs, setNotifs] = useState<Notification[]>([]);
+
+  const isStaff = profile?.role === "admin" || profile?.role === "dean" || profile?.role === "secretary";
 
   useEffect(() => {
     if (!session?.user) return;
@@ -26,7 +28,7 @@ export function Header() {
         .select("*")
         .eq("user_id", session.user.id)
         .order("created_at", { ascending: false })
-        .limit(20);
+        .limit(30);
       setNotifs((data as Notification[]) ?? []);
     };
     load();
@@ -44,7 +46,6 @@ export function Header() {
   }, [session?.user?.id]);
 
   const unread = notifs.filter((n) => !n.read_status).length;
-  const isAdmin = profile?.role === "admin";
 
   const markAllRead = async () => {
     if (!session?.user) return;
@@ -85,18 +86,19 @@ export function Header() {
           >
             Card Game
           </Link>
-          {isAdmin && (
+          {isStaff && (
             <Link
               to="/admin"
-              className="rounded-md px-4 py-2 text-sm font-medium text-[hsl(var(--mh-gold))] transition-colors hover:bg-accent [&.active]:underline"
+              className="ml-2 inline-flex items-center gap-1.5 rounded-md border border-[hsl(var(--mh-gold))]/40 px-3 py-2 text-sm font-medium text-[hsl(var(--mh-gold))] transition-colors hover:bg-[hsl(var(--mh-gold))]/10 [&.active]:bg-[hsl(var(--mh-gold))]/15"
             >
-              Admin
+              <ShieldCheck className="h-4 w-4" />
+              Staff Dashboard
             </Link>
           )}
         </nav>
 
         <div className="flex items-center gap-2">
-          {session && isAdmin && (
+          {session && isStaff && (
             <DropdownMenu onOpenChange={(o) => !o && markAllRead()}>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="relative">
@@ -139,15 +141,7 @@ export function Header() {
               <LogOut className="mr-2 h-4 w-4" />
               Deconectare
             </Button>
-          ) : (
-            <Button
-              size="sm"
-              onClick={signInGoogle}
-              className="bg-[hsl(var(--mh-gold))] text-[hsl(var(--mh-primary))] hover:bg-[hsl(var(--mh-gold))]/90"
-            >
-              Conectare Google
-            </Button>
-          )}
+          ) : null}
         </div>
       </div>
     </header>

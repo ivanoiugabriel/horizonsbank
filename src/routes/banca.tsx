@@ -120,8 +120,19 @@ function CreditCard({
   profile,
 }: {
   locked: boolean;
-  profile: { full_name: string | null; email: string; credits: number; faculty: string | null } | null;
+  profile: { full_name: string | null; email: string; credits: number; faculty_id: string | null } | null;
 }) {
+  const [facultyCode, setFacultyCode] = useState<string>("—");
+  useEffect(() => {
+    if (!profile?.faculty_id) return;
+    supabase
+      .from("faculties")
+      .select("code")
+      .eq("id", profile.faculty_id)
+      .maybeSingle()
+      .then(({ data }) => data && setFacultyCode(data.code));
+  }, [profile?.faculty_id]);
+
   return (
     <div
       className={`relative h-56 w-full max-w-md overflow-hidden rounded-2xl p-6 shadow-2xl transition-all duration-500 ${
@@ -162,7 +173,7 @@ function CreditCard({
               locked ? "text-zinc-400" : "text-[hsl(var(--mh-gold))]"
             }`}
           >
-            {profile?.faculty ?? "—"}
+            {facultyCode}
           </p>
         </div>
       </div>
