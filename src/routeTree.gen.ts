@@ -10,8 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UpdatePasswordRouteImport } from './routes/update-password'
+import { Route as MagazinRouteImport } from './routes/magazin'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as CardGameRouteImport } from './routes/card-game'
 import { Route as BancaRouteImport } from './routes/banca'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
@@ -21,14 +21,14 @@ const UpdatePasswordRoute = UpdatePasswordRouteImport.update({
   path: '/update-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MagazinRoute = MagazinRouteImport.update({
+  id: '/magazin',
+  path: '/magazin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CardGameRoute = CardGameRouteImport.update({
-  id: '/card-game',
-  path: '/card-game',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BancaRoute = BancaRouteImport.update({
@@ -51,16 +51,16 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/banca': typeof BancaRoute
-  '/card-game': typeof CardGameRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/magazin': typeof MagazinRoute
   '/update-password': typeof UpdatePasswordRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/banca': typeof BancaRoute
-  '/card-game': typeof CardGameRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/magazin': typeof MagazinRoute
   '/update-password': typeof UpdatePasswordRoute
 }
 export interface FileRoutesById {
@@ -68,8 +68,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/banca': typeof BancaRoute
-  '/card-game': typeof CardGameRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/magazin': typeof MagazinRoute
   '/update-password': typeof UpdatePasswordRoute
 }
 export interface FileRouteTypes {
@@ -78,24 +78,24 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/banca'
-    | '/card-game'
     | '/forgot-password'
+    | '/magazin'
     | '/update-password'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/banca'
-    | '/card-game'
     | '/forgot-password'
+    | '/magazin'
     | '/update-password'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/banca'
-    | '/card-game'
     | '/forgot-password'
+    | '/magazin'
     | '/update-password'
   fileRoutesById: FileRoutesById
 }
@@ -103,8 +103,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   BancaRoute: typeof BancaRoute
-  CardGameRoute: typeof CardGameRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  MagazinRoute: typeof MagazinRoute
   UpdatePasswordRoute: typeof UpdatePasswordRoute
 }
 
@@ -117,18 +117,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UpdatePasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/magazin': {
+      id: '/magazin'
+      path: '/magazin'
+      fullPath: '/magazin'
+      preLoaderRoute: typeof MagazinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/forgot-password': {
       id: '/forgot-password'
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/card-game': {
-      id: '/card-game'
-      path: '/card-game'
-      fullPath: '/card-game'
-      preLoaderRoute: typeof CardGameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/banca': {
@@ -159,10 +159,20 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   BancaRoute: BancaRoute,
-  CardGameRoute: CardGameRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  MagazinRoute: MagazinRoute,
   UpdatePasswordRoute: UpdatePasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
