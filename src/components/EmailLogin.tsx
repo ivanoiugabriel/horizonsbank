@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -97,6 +98,16 @@ export function EmailLogin() {
                 >
                   {loading ? "Se procesează..." : mode === "signin" ? "Conectare" : "Creează cont"}
                 </Button>
+                {mode === "signin" && (
+                  <div className="text-center">
+                    <Link
+                      to="/forgot-password"
+                      className="text-sm text-muted-foreground underline-offset-4 hover:text-[hsl(var(--mh-gold))] hover:underline"
+                    >
+                      Ți-ai uitat parola?
+                    </Link>
+                  </div>
+                )}
               </form>
             </TabsContent>
           </Tabs>
