@@ -1,0 +1,333 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState, useCallback } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/lib/supabase";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ShoppingBag, Coins, Package, Sparkles, CheckCircle2, Lock } from "lucide-react";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/magazin")({
+  component: MagazinPage,
+});
+
+type ShopItem = {
+  id: string;
+  name: string;
+  description: string;
+  category: "titlu" | "scutire" | "cosmetic" | "avantaj" | "altele";
+  price: number;
+  image_url: string | null;
+  active: boolean;
+};
+
+type InventoryRow = {
+  id: string;
+  item_id: string;
+  used: boolean;
+  acquired_at: string;
+  shop_items: ShopItem | null;
+};
+
+const CATEGORY_LABEL: Record<ShopItem["category"], string> = {
+  titlu: "Titlu",
+  scutire: "Scutire",
+  cosmetic: "Cosmetic",
+  avantaj: "Avantaj",
+  altele: "Altele",
+};
+
+function categoryVariant(c: ShopItem["category"]) {
+  switch (c) {
+    case "titlu":
+      return "default";
+    case "scutire":
+      return "secondary";
+    case "cosmetic":
+      return "outline";
+    default:
+      return "secondary" as const;
+  }
+}
+
+function MagazinPage() {
+  const { session, profile, loading, refreshProfile } = useAuth();
+  const [items, setItems] = useState<ShopItem[]>([]);
+  const [inventory, setInventory] = useState<InventoryRow[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [fetching, setFetching] = useState(true);
+
+  const loadAll = useCallback(async () => {
+    setFetching(true);
+    const { data: shop } = await supabase
+      .from("shop_items")
+      .select("*")
+      .eq("active", true)
+      .order("price", { ascending: true });
+    setItems((shop as ShopItem[]) ?? []);
+    if (session?.user) {
+      const { data: inv } = await supabase
+        .from("inventory")
+        .select("id, item_id, used, acquired_at, shop_items(*)")
+        .eq("user_id", session.user.id)
+        .order("acquired_at", { ascending: false });
+      setInventory((inv as unknown as InventoryRow[]) ?? []);
+    }
+    setFetching(false);
+  }, [session?.user?.id]);
+
+  useEffect(() => {
+    loadAll();
+  }, [loadAll]);
+
+  const handleBuy = async (item: ShopItem) => {
+    if (!session?.user) {
+      toast.error("Conectează-te pentru a cumpăra.");
+      return;
+    }
+    if ((profile?.credits ?? 0) < item.price) {
+      toast.error("Credite insuficiente!");
+      return;
+    }
+    setBusy(item.id);
+    const { error } = await supabase.rpc("purchase_shop_item", { p_item: item.id });
+    setBusy(null);
+    if (error) {
+      if (error.message.toLowerCase().includes("insufficient")) toast.error("Credite insuficiente!");
+      else toast.error("Eroare la cumpărare: " + error.message);
+      return;
+    }
+    toast.success(`Ai cumpărat "${item.name}"!`);
+    await Promise.all([refreshProfile(), loadAll()]);
+  };
+
+  const handleUse = async (inv: InventoryRow) => {
+    if (!inv.shop_items) return;
+    setBusy(inv.id);
+    const { error } = await supabase.rpc("use_inventory_item", { p_inv: inv.id });
+    setBusy(null);
+    if (error) {
+      toast.error("Eroare: " + error.message);
+      return;
+    }
+    if (inv.shop_items.category === "scutire") {
+      toast.success("Cererea de scutire a fost trimisă către Decanat/Admin.");
+    } else {
+      toast.success("Articol folosit.");
+    }
+    await loadAll();
+  };
+
+  const handleActivateTitle = async (titleName: string) => {
+    const clean = titleName.replace(/^Titlu:\s*/i, "");
+    const { error } = await supabase.rpc("set_active_title", { p_title: clean });
+    if (error) return toast.error("Eroare: " + error.message);
+    toast.success(`Titlu activ: ${clean}`);
+    await refreshProfile();
+  };
+
+  if (loading) return <div className="p-12 text-center text-muted-foreground">Se încarcă...</div>;
+  if (!session)
+    return (
+      <main className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <ShoppingBag className="mx-auto mb-4 h-12 w-12 text-[hsl(var(--mh-gold))]" />
+        <h1 className="text-3xl font-bold">Magazin Universitar</h1>
+        <p className="mt-2 text-muted-foreground">Conectează-te pentru a accesa magazinul.</p>
+      </main>
+    );
+
+  const locked = profile?.approval_status !== "approved";
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
+            <ShoppingBag className="h-7 w-7 text-[hsl(var(--mh-gold))]" />
+            Magazin Universitar
+          </h1>
+          <p className="mt-1 text-muted-foreground">
+            Cheltuie creditele Horizons pe titluri, scutiri și cosmetice.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 rounded-full border border-[hsl(var(--mh-gold))]/40 bg-[hsl(var(--mh-gold))]/10 px-4 py-2">
+          <Coins className="h-4 w-4 text-[hsl(var(--mh-gold))]" />
+          <span className="text-sm text-muted-foreground">Credite:</span>
+          <span className="font-mono font-bold text-[hsl(var(--mh-gold))]">
+            {profile?.credits ?? 0} HC
+          </span>
+        </div>
+      </div>
+
+      {locked && (
+        <Card className="mt-6 border-amber-500/30 bg-amber-500/5">
+          <CardContent className="flex items-center gap-3 p-5">
+            <Lock className="h-5 w-5 text-amber-500" />
+            <p className="text-sm">
+              Contul tău este în curs de aprobare. Nu poți efectua cumpărături până la validare.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      <Tabs defaultValue="shop" className="mt-8">
+        <TabsList>
+          <TabsTrigger value="shop">
+            <ShoppingBag className="mr-2 h-4 w-4" /> Magazin
+          </TabsTrigger>
+          <TabsTrigger value="inventory">
+            <Package className="mr-2 h-4 w-4" /> Inventar ({inventory.length})
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="shop" className="mt-6">
+          {fetching ? (
+            <p className="py-12 text-center text-muted-foreground">Se încarcă articolele...</p>
+          ) : items.length === 0 ? (
+            <p className="py-12 text-center text-muted-foreground">Nu există articole disponibile.</p>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {items.map((item) => {
+                const canAfford = (profile?.credits ?? 0) >= item.price;
+                return (
+                  <Card
+                    key={item.id}
+                    className="flex flex-col overflow-hidden border-border/60 bg-card/60 transition-colors hover:border-[hsl(var(--mh-gold))]/50"
+                  >
+                    <CardHeader className="space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <Badge variant={categoryVariant(item.category)}>
+                          {CATEGORY_LABEL[item.category]}
+                        </Badge>
+                        <div className="flex items-center gap-1 text-[hsl(var(--mh-gold))]">
+                          <Coins className="h-4 w-4" />
+                          <span className="font-mono font-bold">{item.price}</span>
+                        </div>
+                      </div>
+                      <CardTitle className="text-lg">{item.name}</CardTitle>
+                      <CardDescription>{item.description}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="mt-auto space-y-3">
+                      {item.category === "titlu" && (
+                        <TitlePreview
+                          name={profile?.full_name ?? profile?.email ?? "Student"}
+                          title={item.name.replace(/^Titlu:\s*/i, "")}
+                        />
+                      )}
+                      <Button
+                        className="w-full bg-[hsl(var(--mh-gold))] text-[hsl(var(--mh-primary))] hover:bg-[hsl(var(--mh-gold))]/90"
+                        disabled={!canAfford || locked || busy === item.id}
+                        onClick={() => handleBuy(item)}
+                      >
+                        {busy === item.id
+                          ? "Se procesează..."
+                          : !canAfford
+                            ? "Credite insuficiente"
+                            : `Cumpără • ${item.price} HC`}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="inventory" className="mt-6">
+          {inventory.length === 0 ? (
+            <Card className="border-border/50 bg-card/50">
+              <CardContent className="flex flex-col items-center gap-3 p-12 text-center">
+                <Package className="h-10 w-10 text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">
+                  Nu ai încă articole. Vizitează magazinul pentru a cumpăra.
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {inventory.map((row) => {
+                const it = row.shop_items;
+                if (!it) return null;
+                const titleClean = it.name.replace(/^Titlu:\s*/i, "");
+                const isActiveTitle =
+                  it.category === "titlu" && profile?.active_title === titleClean;
+                return (
+                  <Card key={row.id} className="border-border/60 bg-card/60">
+                    <CardHeader className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Badge variant={categoryVariant(it.category)}>
+                          {CATEGORY_LABEL[it.category]}
+                        </Badge>
+                        {row.used && (
+                          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                            <CheckCircle2 className="h-3.5 w-3.5" /> Folosit
+                          </span>
+                        )}
+                      </div>
+                      <CardTitle className="text-base">{it.name}</CardTitle>
+                      <CardDescription className="text-xs">
+                        Achiziționat: {new Date(row.acquired_at).toLocaleDateString("ro-RO")}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      {it.category === "titlu" && (
+                        <>
+                          <TitlePreview
+                            name={profile?.full_name ?? profile?.email ?? "Student"}
+                            title={titleClean}
+                          />
+                          <Button
+                            variant={isActiveTitle ? "secondary" : "default"}
+                            className="w-full"
+                            disabled={isActiveTitle}
+                            onClick={() => handleActivateTitle(it.name)}
+                          >
+                            {isActiveTitle ? "Titlu activ" : "Activează titlu"}
+                          </Button>
+                        </>
+                      )}
+                      {it.category === "scutire" && !row.used && (
+                        <Button
+                          className="w-full"
+                          disabled={busy === row.id}
+                          onClick={() => handleUse(row)}
+                        >
+                          {busy === row.id ? "Se trimite..." : "Folosește"}
+                        </Button>
+                      )}
+                      {it.category !== "titlu" && it.category !== "scutire" && !row.used && (
+                        <Button
+                          variant="outline"
+                          className="w-full"
+                          disabled={busy === row.id}
+                          onClick={() => handleUse(row)}
+                        >
+                          Folosește
+                        </Button>
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
+    </main>
+  );
+}
+
+function TitlePreview({ name, title }: { name: string; title: string }) {
+  return (
+    <div className="rounded-lg border border-[hsl(var(--mh-gold))]/30 bg-[hsl(var(--mh-primary))]/40 p-3">
+      <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Previzualizare</p>
+      <p className="mt-1 text-sm">
+        <Sparkles className="mr-1 inline h-3.5 w-3.5 text-[hsl(var(--mh-gold))]" />
+        <span className="font-semibold text-[hsl(var(--mh-gold))]">{title}</span>{" "}
+        <span className="text-foreground/90">{name}</span>
+      </p>
+    </div>
+  );
+}

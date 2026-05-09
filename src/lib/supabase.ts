@@ -24,6 +24,7 @@ export type Profile = {
   role: Role;
   approval_status: "pending" | "approved";
   credits: number;
+  active_title: string | null;
   created_at: string;
 };
 
