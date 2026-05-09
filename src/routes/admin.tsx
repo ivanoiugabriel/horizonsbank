@@ -136,15 +136,27 @@ function AdminPage() {
           : `Vezi și aprobă cererile facultății tale: ${facLabel(profile!.faculty_id)}.`}
       </p>
 
-      <div className="relative mt-6 max-w-md">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={isAdmin ? "Caută email, nume sau facultate..." : "Caută email sau nume..."}
-          className="pl-9"
-        />
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="relative max-w-md flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={isAdmin ? "Caută email, nume sau facultate..." : "Caută email sau nume..."}
+            className="pl-9"
+          />
+        </div>
+        <Button variant="outline" size="sm" onClick={load} disabled={fetching}>
+          <RefreshCw className={`mr-2 h-4 w-4 ${fetching ? "animate-spin" : ""}`} />
+          Reîmprospătează
+        </Button>
       </div>
+
+      {fetchError && (
+        <div className="mt-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive">
+          Nu am putut încărca lista: {fetchError}. Verifică politicile RLS din Supabase pentru tabelul <code>profiles</code>.
+        </div>
+      )}
 
       <Card className="mt-6 border-border/50 bg-card/50">
         <CardHeader>
@@ -154,10 +166,11 @@ function AdminPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          {pending.length === 0 && (
+          {pending.length === 0 && !fetchError && (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Nicio cerere în așteptare.
+              {fetching ? "Se încarcă..." : "Nicio cerere în așteptare."}
             </p>
+          )}
           )}
           {pending.map((p) => (
             <div
