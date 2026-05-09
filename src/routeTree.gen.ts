@@ -9,11 +9,23 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UpdatePasswordRouteImport } from './routes/update-password'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as CardGameRouteImport } from './routes/card-game'
 import { Route as BancaRouteImport } from './routes/banca'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 
+const UpdatePasswordRoute = UpdatePasswordRouteImport.update({
+  id: '/update-password',
+  path: '/update-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CardGameRoute = CardGameRouteImport.update({
   id: '/card-game',
   path: '/card-game',
@@ -40,12 +52,16 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/banca': typeof BancaRoute
   '/card-game': typeof CardGameRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/update-password': typeof UpdatePasswordRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/banca': typeof BancaRoute
   '/card-game': typeof CardGameRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/update-password': typeof UpdatePasswordRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +69,34 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/banca': typeof BancaRoute
   '/card-game': typeof CardGameRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/update-password': typeof UpdatePasswordRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/banca' | '/card-game'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/banca'
+    | '/card-game'
+    | '/forgot-password'
+    | '/update-password'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/banca' | '/card-game'
-  id: '__root__' | '/' | '/admin' | '/banca' | '/card-game'
+  to:
+    | '/'
+    | '/admin'
+    | '/banca'
+    | '/card-game'
+    | '/forgot-password'
+    | '/update-password'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/banca'
+    | '/card-game'
+    | '/forgot-password'
+    | '/update-password'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,10 +104,26 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   BancaRoute: typeof BancaRoute
   CardGameRoute: typeof CardGameRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  UpdatePasswordRoute: typeof UpdatePasswordRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/update-password': {
+      id: '/update-password'
+      path: '/update-password'
+      fullPath: '/update-password'
+      preLoaderRoute: typeof UpdatePasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/card-game': {
       id: '/card-game'
       path: '/card-game'
@@ -107,7 +160,19 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   BancaRoute: BancaRoute,
   CardGameRoute: CardGameRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  UpdatePasswordRoute: UpdatePasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
