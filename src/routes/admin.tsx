@@ -171,7 +171,6 @@ function AdminPage() {
               {fetching ? "Se încarcă..." : "Nicio cerere în așteptare."}
             </p>
           )}
-          )}
           {pending.map((p) => (
             <div
               key={p.id}
