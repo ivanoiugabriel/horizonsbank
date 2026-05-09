@@ -60,10 +60,10 @@ function Dashboard() {
           desc="Gestionează creditele Horizons și vezi istoricul tranzacțiilor."
         />
         <FeatureCard
-          to="/card-game"
+          to="/magazin"
           icon={<Sparkles className="h-6 w-6" />}
-          title="Card Game"
-          desc="Colecționează cărți TCG și schimbă creditele pe recompense."
+          title="Magazin"
+          desc="Cheltuie creditele Horizons pe titluri, scutiri și cosmetice."
         />
         <FeatureCard
           to="/"

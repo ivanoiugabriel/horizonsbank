@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Bell, LogOut, GraduationCap, ShieldCheck } from "lucide-react";
+import { Bell, LogOut, GraduationCap, ShieldCheck, ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase, type Notification } from "@/lib/supabase";
@@ -81,10 +81,11 @@ export function Header() {
             Bancă
           </Link>
           <Link
-            to="/card-game"
-            className="rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground [&.active]:text-[hsl(var(--mh-gold))]"
+            to="/magazin"
+            className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground [&.active]:text-[hsl(var(--mh-gold))]"
           >
-            Card Game
+            <ShoppingBag className="h-4 w-4" />
+            Magazin
           </Link>
           {isStaff && (
             <Link
