@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Search, ShieldCheck } from "lucide-react";
+import { RefreshCw, Search, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -26,6 +26,8 @@ function AdminPage() {
   const [students, setStudents] = useState<Profile[]>([]);
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [q, setQ] = useState("");
+  const [fetching, setFetching] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const isAdmin = profile?.role === "admin";
   const isStaff = isAdmin || profile?.role === "dean" || profile?.role === "secretary";
@@ -49,11 +51,27 @@ function AdminPage() {
   }, [faculties]);
 
   const load = async () => {
-    // RLS aplică filtrarea pe facultate pentru dean/secretary; admin vede tot.
-    const { data } = await supabase
+    setFetching(true);
+    setFetchError(null);
+    // Admin: fără filtre (RLS permite vizualizarea tuturor).
+    // Dean/Secretary: RLS restrânge automat la facultatea proprie.
+    let query = supabase
       .from("profiles")
       .select("*")
       .order("created_at", { ascending: false });
+    if (!isAdmin && profile?.faculty_id) {
+      // Filtru explicit suplimentar pentru staff de facultate.
+      query = query.eq("faculty_id", profile.faculty_id);
+    }
+    const { data, error } = await query;
+    setFetching(false);
+    if (error) {
+      console.error("[admin] eroare la încărcarea profilurilor:", error);
+      setFetchError(error.message);
+      setStudents([]);
+      toast.error("Eroare la încărcarea cererilor: " + error.message);
+      return;
+    }
     setStudents((data as Profile[]) ?? []);
   };
 
