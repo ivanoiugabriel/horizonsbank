@@ -62,13 +62,15 @@ function MagazinPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [fetching, setFetching] = useState(true);
 
+  const isAdmin = profile?.role === "admin";
+
   const loadAll = useCallback(async () => {
     setFetching(true);
-    const { data: shop } = await supabase
-      .from("shop_items")
-      .select("*")
-      .eq("active", true)
-      .order("price", { ascending: true });
+    let q = supabase.from("shop_items").select("*").order("price", { ascending: true });
+    if (!isAdmin) {
+      q = q.eq("active", true).eq("is_archived", false).gt("total_stock", 0);
+    }
+    const { data: shop } = await q;
     setItems((shop as ShopItem[]) ?? []);
     if (session?.user) {
       const { data: inv } = await supabase
@@ -79,15 +81,21 @@ function MagazinPage() {
       setInventory((inv as unknown as InventoryRow[]) ?? []);
     }
     setFetching(false);
-  }, [session?.user?.id]);
+  }, [session?.user?.id, isAdmin]);
 
   useEffect(() => {
     loadAll();
   }, [loadAll]);
 
+  const ownedIds = new Set(inventory.map((i) => i.item_id));
+
   const handleBuy = async (item: ShopItem) => {
     if (!session?.user) {
       toast.error("Conectează-te pentru a cumpăra.");
+      return;
+    }
+    if (ownedIds.has(item.id)) {
+      toast.error("Deja deținut!");
       return;
     }
     if ((profile?.credits ?? 0) < item.price) {
@@ -95,10 +103,13 @@ function MagazinPage() {
       return;
     }
     setBusy(item.id);
-    const { error } = await supabase.rpc("purchase_shop_item", { p_item: item.id });
+    const { error } = await supabase.rpc("purchase_item", { p_item: item.id });
     setBusy(null);
     if (error) {
-      if (error.message.toLowerCase().includes("insufficient")) toast.error("Credite insuficiente!");
+      const m = error.message.toLowerCase();
+      if (m.includes("insufficient")) toast.error("Credite insuficiente!");
+      else if (m.includes("already owned")) toast.error("Deja deținut!");
+      else if (m.includes("out of stock")) toast.error("Stoc epuizat!");
       else toast.error("Eroare la cumpărare: " + error.message);
       return;
     }
