@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShoppingBag, Coins, Package, Sparkles, CheckCircle2, Lock, Archive } from "lucide-react";
+import { ShoppingBag, Coins, Package, Sparkles, CheckCircle2, Lock, Archive, Layers } from "lucide-react";
 import { toast } from "sonner";
 import { AddShopItemForm } from "@/components/AddShopItemForm";
 
