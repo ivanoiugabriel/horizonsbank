@@ -6,8 +6,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShoppingBag, Coins, Package, Sparkles, CheckCircle2, Lock } from "lucide-react";
+import { ShoppingBag, Coins, Package, Sparkles, CheckCircle2, Lock, Archive } from "lucide-react";
 import { toast } from "sonner";
+import { AddShopItemForm } from "@/components/AddShopItemForm";
 
 export const Route = createFileRoute("/magazin")({
   component: MagazinPage,
@@ -21,6 +22,8 @@ type ShopItem = {
   price: number;
   image_url: string | null;
   active: boolean;
+  total_stock: number;
+  is_archived: boolean;
 };
 
 type InventoryRow = {
@@ -59,13 +62,15 @@ function MagazinPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [fetching, setFetching] = useState(true);
 
+  const isAdmin = profile?.role === "admin";
+
   const loadAll = useCallback(async () => {
     setFetching(true);
-    const { data: shop } = await supabase
-      .from("shop_items")
-      .select("*")
-      .eq("active", true)
-      .order("price", { ascending: true });
+    let q = supabase.from("shop_items").select("*").order("price", { ascending: true });
+    if (!isAdmin) {
+      q = q.eq("active", true).eq("is_archived", false).gt("total_stock", 0);
+    }
+    const { data: shop } = await q;
     setItems((shop as ShopItem[]) ?? []);
     if (session?.user) {
       const { data: inv } = await supabase
@@ -76,15 +81,21 @@ function MagazinPage() {
       setInventory((inv as unknown as InventoryRow[]) ?? []);
     }
     setFetching(false);
-  }, [session?.user?.id]);
+  }, [session?.user?.id, isAdmin]);
 
   useEffect(() => {
     loadAll();
   }, [loadAll]);
 
+  const ownedIds = new Set(inventory.map((i) => i.item_id));
+
   const handleBuy = async (item: ShopItem) => {
     if (!session?.user) {
       toast.error("Conectează-te pentru a cumpăra.");
+      return;
+    }
+    if (ownedIds.has(item.id)) {
+      toast.error("Deja deținut!");
       return;
     }
     if ((profile?.credits ?? 0) < item.price) {
@@ -92,10 +103,13 @@ function MagazinPage() {
       return;
     }
     setBusy(item.id);
-    const { error } = await supabase.rpc("purchase_shop_item", { p_item: item.id });
+    const { error } = await supabase.rpc("purchase_item", { p_item: item.id });
     setBusy(null);
     if (error) {
-      if (error.message.toLowerCase().includes("insufficient")) toast.error("Credite insuficiente!");
+      const m = error.message.toLowerCase();
+      if (m.includes("insufficient")) toast.error("Credite insuficiente!");
+      else if (m.includes("already owned")) toast.error("Deja deținut!");
+      else if (m.includes("out of stock")) toast.error("Stoc epuizat!");
       else toast.error("Eroare la cumpărare: " + error.message);
       return;
     }
@@ -172,6 +186,12 @@ function MagazinPage() {
         </Card>
       )}
 
+      {isAdmin && (
+        <div className="mt-6">
+          <AddShopItemForm onCreated={loadAll} />
+        </div>
+      )}
+
       <Tabs defaultValue="shop" className="mt-8">
         <TabsList>
           <TabsTrigger value="shop">
@@ -191,16 +211,30 @@ function MagazinPage() {
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((item) => {
                 const canAfford = (profile?.credits ?? 0) >= item.price;
+                const owned = ownedIds.has(item.id);
+                const outOfStock = item.total_stock <= 0 || item.is_archived;
                 return (
                   <Card
                     key={item.id}
                     className="flex flex-col overflow-hidden border-border/60 bg-card/60 transition-colors hover:border-[hsl(var(--mh-gold))]/50"
                   >
+                    {item.image_url && (
+                      <div className="aspect-video w-full overflow-hidden bg-muted">
+                        <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
+                      </div>
+                    )}
                     <CardHeader className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
-                        <Badge variant={categoryVariant(item.category)}>
-                          {CATEGORY_LABEL[item.category]}
-                        </Badge>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Badge variant={categoryVariant(item.category)}>
+                            {CATEGORY_LABEL[item.category]}
+                          </Badge>
+                          {outOfStock && (
+                            <Badge variant="destructive" className="gap-1">
+                              <Archive className="h-3 w-3" /> Arhivat
+                            </Badge>
+                          )}
+                        </div>
                         <div className="flex items-center gap-1 text-[hsl(var(--mh-gold))]">
                           <Coins className="h-4 w-4" />
                           <span className="font-mono font-bold">{item.price}</span>
@@ -208,6 +242,9 @@ function MagazinPage() {
                       </div>
                       <CardTitle className="text-lg">{item.name}</CardTitle>
                       <CardDescription>{item.description}</CardDescription>
+                      <p className="text-xs text-muted-foreground">
+                        {item.total_stock > 0 ? `${item.total_stock} rămase` : "Stoc epuizat"}
+                      </p>
                     </CardHeader>
                     <CardContent className="mt-auto space-y-3">
                       {item.category === "titlu" && (
@@ -218,14 +255,18 @@ function MagazinPage() {
                       )}
                       <Button
                         className="w-full bg-[hsl(var(--mh-gold))] text-[hsl(var(--mh-primary))] hover:bg-[hsl(var(--mh-gold))]/90"
-                        disabled={!canAfford || locked || busy === item.id}
+                        disabled={owned || outOfStock || !canAfford || locked || busy === item.id}
                         onClick={() => handleBuy(item)}
                       >
                         {busy === item.id
                           ? "Se procesează..."
-                          : !canAfford
-                            ? "Credite insuficiente"
-                            : `Cumpără • ${item.price} HC`}
+                          : owned
+                            ? "Deja deținut"
+                            : outOfStock
+                              ? "Stoc epuizat"
+                              : !canAfford
+                                ? "Credite insuficiente"
+                                : `Cumpără • ${item.price} HC`}
                       </Button>
                     </CardContent>
                   </Card>
