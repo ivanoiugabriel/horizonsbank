@@ -28,10 +28,19 @@ type ShopItem = {
 
 type InventoryRow = {
   id: string;
-  item_id: string;
+  item_id: string | null;
+  card_id: string | null;
   used: boolean;
   acquired_at: string;
   shop_items: ShopItem | null;
+};
+
+type CardRow = {
+  id: string;
+  name: string | null;
+  description: string | null;
+  image_url: string | null;
+  rarity: string | null;
 };
 
 const CATEGORY_LABEL: Record<ShopItem["category"], string> = {
