@@ -71,6 +71,8 @@ function MagazinPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [fetching, setFetching] = useState(true);
 
+  const [cards, setCards] = useState<Record<string, CardRow>>({});
+
   const isAdmin = profile?.role === "admin";
 
   const loadAll = useCallback(async () => {
@@ -81,13 +83,41 @@ function MagazinPage() {
     }
     const { data: shop } = await q;
     setItems((shop as ShopItem[]) ?? []);
+
     if (session?.user) {
-      const { data: inv } = await supabase
+      // Fetch inventory rows fără join (evităm RLS-ul restrictiv pe shop_items)
+      const { data: invRaw } = await supabase
         .from("inventory")
-        .select("id, item_id, used, acquired_at, shop_items(*)")
+        .select("id, item_id, card_id, used, acquired_at")
         .eq("user_id", session.user.id)
         .order("acquired_at", { ascending: false });
-      setInventory((inv as unknown as InventoryRow[]) ?? []);
+      const invRows = (invRaw as Omit<InventoryRow, "shop_items">[]) ?? [];
+
+      // Fetch shop_items pentru toate item_id-urile (RLS permite owner-ilor)
+      const itemIds = Array.from(new Set(invRows.map((r) => r.item_id).filter(Boolean) as string[]));
+      let itemsMap: Record<string, ShopItem> = {};
+      if (itemIds.length > 0) {
+        const { data: ownedItems } = await supabase
+          .from("shop_items")
+          .select("*")
+          .in("id", itemIds);
+        for (const it of (ownedItems as ShopItem[]) ?? []) itemsMap[it.id] = it;
+      }
+
+      // Fetch card-uri TCG (dacă tabela există)
+      const cardIds = Array.from(new Set(invRows.map((r) => r.card_id).filter(Boolean) as string[]));
+      let cardsMap: Record<string, CardRow> = {};
+      if (cardIds.length > 0) {
+        const { data: cardData } = await supabase.from("cards").select("*").in("id", cardIds);
+        for (const c of (cardData as CardRow[]) ?? []) cardsMap[c.id] = c;
+      }
+      setCards(cardsMap);
+
+      const merged: InventoryRow[] = invRows.map((r) => ({
+        ...r,
+        shop_items: r.item_id ? (itemsMap[r.item_id] ?? null) : null,
+      }));
+      setInventory(merged);
     }
     setFetching(false);
   }, [session?.user?.id, isAdmin]);
@@ -96,7 +126,9 @@ function MagazinPage() {
     loadAll();
   }, [loadAll]);
 
-  const ownedIds = new Set(inventory.map((i) => i.item_id));
+  const ownedIds = new Set(inventory.map((i) => i.item_id).filter(Boolean) as string[]);
+  const shopInventory = inventory.filter((r) => r.item_id);
+  const cardInventory = inventory.filter((r) => r.card_id);
 
   const handleBuy = async (item: ShopItem) => {
     if (!session?.user) {
