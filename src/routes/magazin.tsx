@@ -318,7 +318,9 @@ function MagazinPage() {
         </TabsContent>
 
         <TabsContent value="inventory" className="mt-6">
-          {inventory.length === 0 ? (
+          {fetching ? (
+            <p className="py-12 text-center text-muted-foreground">Se încarcă inventarul...</p>
+          ) : shopInventory.length === 0 && cardInventory.length === 0 ? (
             <Card className="border-border/50 bg-card/50">
               <CardContent className="flex flex-col items-center gap-3 p-12 text-center">
                 <Package className="h-10 w-10 text-muted-foreground" />
@@ -328,72 +330,150 @@ function MagazinPage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {inventory.map((row) => {
-                const it = row.shop_items;
-                if (!it) return null;
-                const titleClean = it.name.replace(/^Titlu:\s*/i, "");
-                const isActiveTitle =
-                  it.category === "titlu" && profile?.active_title === titleClean;
-                return (
-                  <Card key={row.id} className="border-border/60 bg-card/60">
-                    <CardHeader className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <Badge variant={categoryVariant(it.category)}>
-                          {CATEGORY_LABEL[it.category]}
-                        </Badge>
-                        {row.used && (
-                          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                            <CheckCircle2 className="h-3.5 w-3.5" /> Folosit
-                          </span>
-                        )}
-                      </div>
-                      <CardTitle className="text-base">{it.name}</CardTitle>
-                      <CardDescription className="text-xs">
-                        Achiziționat: {new Date(row.acquired_at).toLocaleDateString("ro-RO")}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                      {it.category === "titlu" && (
-                        <>
-                          <TitlePreview
-                            name={profile?.full_name ?? profile?.email ?? "Student"}
-                            title={titleClean}
-                          />
-                          <Button
-                            variant={isActiveTitle ? "secondary" : "default"}
-                            className="w-full"
-                            disabled={isActiveTitle}
-                            onClick={() => handleActivateTitle(it.name)}
-                          >
-                            {isActiveTitle ? "Titlu activ" : "Activează titlu"}
-                          </Button>
-                        </>
-                      )}
-                      {it.category === "scutire" && !row.used && (
-                        <Button
-                          className="w-full"
-                          disabled={busy === row.id}
-                          onClick={() => handleUse(row)}
-                        >
-                          {busy === row.id ? "Se trimite..." : "Folosește"}
-                        </Button>
-                      )}
-                      {it.category !== "titlu" && it.category !== "scutire" && !row.used && (
-                        <Button
-                          variant="outline"
-                          className="w-full"
-                          disabled={busy === row.id}
-                          onClick={() => handleUse(row)}
-                        >
-                          Folosește
-                        </Button>
-                      )}
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
+            <Tabs defaultValue="obiecte" className="w-full">
+              <TabsList>
+                <TabsTrigger value="obiecte">
+                  <ShoppingBag className="mr-2 h-4 w-4" /> Obiecte Magazin ({shopInventory.length})
+                </TabsTrigger>
+                <TabsTrigger value="carduri">
+                  <Layers className="mr-2 h-4 w-4" /> Colecție Carduri ({cardInventory.length})
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="obiecte" className="mt-6">
+                {shopInventory.length === 0 ? (
+                  <p className="py-8 text-center text-sm text-muted-foreground">
+                    Nu ai încă obiecte din magazin.
+                  </p>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {shopInventory.map((row) => {
+                      const it = row.shop_items;
+                      const name = it?.name ?? "Articol indisponibil";
+                      const category = it?.category ?? "altele";
+                      const titleClean = name.replace(/^Titlu:\s*/i, "");
+                      const isActiveTitle =
+                        category === "titlu" && profile?.active_title === titleClean;
+                      return (
+                        <Card key={row.id} className="overflow-hidden border-border/60 bg-card/60">
+                          {it?.image_url && (
+                            <div className="aspect-video w-full overflow-hidden bg-muted">
+                              <img
+                                src={it.image_url}
+                                alt={name}
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                          )}
+                          <CardHeader className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <Badge variant={categoryVariant(category)}>
+                                {CATEGORY_LABEL[category]}
+                              </Badge>
+                              {row.used && (
+                                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                                  <CheckCircle2 className="h-3.5 w-3.5" /> Folosit
+                                </span>
+                              )}
+                            </div>
+                            <CardTitle className="text-base">{name}</CardTitle>
+                            {it?.description && (
+                              <CardDescription className="text-xs">
+                                {it.description}
+                              </CardDescription>
+                            )}
+                            <p className="text-[11px] text-muted-foreground">
+                              Achiziționat: {new Date(row.acquired_at).toLocaleDateString("ro-RO")}
+                            </p>
+                          </CardHeader>
+                          <CardContent className="space-y-2">
+                            {category === "titlu" && it && (
+                              <>
+                                <TitlePreview
+                                  name={profile?.full_name ?? profile?.email ?? "Student"}
+                                  title={titleClean}
+                                />
+                                <Button
+                                  variant={isActiveTitle ? "secondary" : "default"}
+                                  className="w-full"
+                                  disabled={isActiveTitle}
+                                  onClick={() => handleActivateTitle(name)}
+                                >
+                                  {isActiveTitle ? "Titlu activ" : "Activează titlu"}
+                                </Button>
+                              </>
+                            )}
+                            {category === "scutire" && !row.used && it && (
+                              <Button
+                                className="w-full"
+                                disabled={busy === row.id}
+                                onClick={() => handleUse(row)}
+                              >
+                                {busy === row.id ? "Se trimite..." : "Folosește"}
+                              </Button>
+                            )}
+                            {category !== "titlu" && category !== "scutire" && !row.used && it && (
+                              <Button
+                                variant="outline"
+                                className="w-full"
+                                disabled={busy === row.id}
+                                onClick={() => handleUse(row)}
+                              >
+                                Folosește
+                              </Button>
+                            )}
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                )}
+              </TabsContent>
+
+              <TabsContent value="carduri" className="mt-6">
+                {cardInventory.length === 0 ? (
+                  <p className="py-8 text-center text-sm text-muted-foreground">
+                    Nu ai încă carduri în colecție.
+                  </p>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {cardInventory.map((row) => {
+                      const c = row.card_id ? cards[row.card_id] : null;
+                      return (
+                        <Card key={row.id} className="overflow-hidden border-border/60 bg-card/60">
+                          {c?.image_url && (
+                            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+                              <img
+                                src={c.image_url}
+                                alt={c.name ?? "Card"}
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                          )}
+                          <CardHeader className="space-y-1">
+                            <div className="flex items-center justify-between">
+                              <Badge variant="outline">Card</Badge>
+                              {c?.rarity && <Badge variant="secondary">{c.rarity}</Badge>}
+                            </div>
+                            <CardTitle className="text-base">
+                              {c?.name ?? "Card indisponibil"}
+                            </CardTitle>
+                            {c?.description && (
+                              <CardDescription className="text-xs">
+                                {c.description}
+                              </CardDescription>
+                            )}
+                            <p className="text-[11px] text-muted-foreground">
+                              Obținut: {new Date(row.acquired_at).toLocaleDateString("ro-RO")}
+                            </p>
+                          </CardHeader>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                )}
+              </TabsContent>
+            </Tabs>
           )}
         </TabsContent>
       </Tabs>
