@@ -186,6 +186,12 @@ function MagazinPage() {
         </Card>
       )}
 
+      {isAdmin && (
+        <div className="mt-6">
+          <AddShopItemForm onCreated={loadAll} />
+        </div>
+      )}
+
       <Tabs defaultValue="shop" className="mt-8">
         <TabsList>
           <TabsTrigger value="shop">
@@ -205,16 +211,30 @@ function MagazinPage() {
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((item) => {
                 const canAfford = (profile?.credits ?? 0) >= item.price;
+                const owned = ownedIds.has(item.id);
+                const outOfStock = item.total_stock <= 0 || item.is_archived;
                 return (
                   <Card
                     key={item.id}
                     className="flex flex-col overflow-hidden border-border/60 bg-card/60 transition-colors hover:border-[hsl(var(--mh-gold))]/50"
                   >
+                    {item.image_url && (
+                      <div className="aspect-video w-full overflow-hidden bg-muted">
+                        <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
+                      </div>
+                    )}
                     <CardHeader className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
-                        <Badge variant={categoryVariant(item.category)}>
-                          {CATEGORY_LABEL[item.category]}
-                        </Badge>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Badge variant={categoryVariant(item.category)}>
+                            {CATEGORY_LABEL[item.category]}
+                          </Badge>
+                          {outOfStock && (
+                            <Badge variant="destructive" className="gap-1">
+                              <Archive className="h-3 w-3" /> Arhivat
+                            </Badge>
+                          )}
+                        </div>
                         <div className="flex items-center gap-1 text-[hsl(var(--mh-gold))]">
                           <Coins className="h-4 w-4" />
                           <span className="font-mono font-bold">{item.price}</span>
@@ -222,6 +242,9 @@ function MagazinPage() {
                       </div>
                       <CardTitle className="text-lg">{item.name}</CardTitle>
                       <CardDescription>{item.description}</CardDescription>
+                      <p className="text-xs text-muted-foreground">
+                        {item.total_stock > 0 ? `${item.total_stock} rămase` : "Stoc epuizat"}
+                      </p>
                     </CardHeader>
                     <CardContent className="mt-auto space-y-3">
                       {item.category === "titlu" && (
@@ -232,14 +255,18 @@ function MagazinPage() {
                       )}
                       <Button
                         className="w-full bg-[hsl(var(--mh-gold))] text-[hsl(var(--mh-primary))] hover:bg-[hsl(var(--mh-gold))]/90"
-                        disabled={!canAfford || locked || busy === item.id}
+                        disabled={owned || outOfStock || !canAfford || locked || busy === item.id}
                         onClick={() => handleBuy(item)}
                       >
                         {busy === item.id
                           ? "Se procesează..."
-                          : !canAfford
-                            ? "Credite insuficiente"
-                            : `Cumpără • ${item.price} HC`}
+                          : owned
+                            ? "Deja deținut"
+                            : outOfStock
+                              ? "Stoc epuizat"
+                              : !canAfford
+                                ? "Credite insuficiente"
+                                : `Cumpără • ${item.price} HC`}
                       </Button>
                     </CardContent>
                   </Card>
