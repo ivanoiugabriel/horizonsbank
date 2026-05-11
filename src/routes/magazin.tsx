@@ -85,38 +85,58 @@ function MagazinPage() {
     setItems((shop as ShopItem[]) ?? []);
 
     if (session?.user) {
-      // Fetch inventory rows fără join (evităm RLS-ul restrictiv pe profile_shop_items)
-      const { data: invRaw } = await supabase
+      // Fetch tot inventarul cu join pe profile_shop_items și cards
+      const { data: invRaw, error: invErr } = await supabase
         .from("profile_inventory")
-        .select("id, item_id, card_id, used, acquired_at")
+        .select("*, profile_shop_items(*), cards(*)")
         .eq("user_id", session.user.id)
         .order("acquired_at", { ascending: false });
-      const invRows = (invRaw as Omit<InventoryRow, "shop_items">[]) ?? [];
+      console.log("[inventory] raw:", invRaw, "err:", invErr);
 
-      // Fetch profile_shop_items pentru toate item_id-urile (RLS permite owner-ilor)
-      const itemIds = Array.from(new Set(invRows.map((r) => r.item_id).filter(Boolean) as string[]));
-      let itemsMap: Record<string, ShopItem> = {};
-      if (itemIds.length > 0) {
+      type RawRow = {
+        id: string;
+        item_id: string | null;
+        card_id: string | null;
+        used: boolean;
+        acquired_at: string;
+        profile_shop_items: ShopItem | null;
+        cards: CardRow | null;
+      };
+      const rawRows = (invRaw as RawRow[]) ?? [];
+
+      // Fallback: dacă join-ul vine null pentru rânduri cu item_id (RLS), refacem fetch direct
+      const missingItemIds = Array.from(
+        new Set(
+          rawRows
+            .filter((r) => r.item_id && !r.profile_shop_items)
+            .map((r) => r.item_id as string),
+        ),
+      );
+      const itemsMap: Record<string, ShopItem> = {};
+      if (missingItemIds.length > 0) {
         const { data: ownedItems } = await supabase
           .from("profile_shop_items")
           .select("*")
-          .in("id", itemIds);
+          .in("id", missingItemIds);
         for (const it of (ownedItems as ShopItem[]) ?? []) itemsMap[it.id] = it;
       }
 
-      // Fetch card-uri TCG (dacă tabela există)
-      const cardIds = Array.from(new Set(invRows.map((r) => r.card_id).filter(Boolean) as string[]));
-      let cardsMap: Record<string, CardRow> = {};
-      if (cardIds.length > 0) {
-        const { data: cardData } = await supabase.from("cards").select("*").in("id", cardIds);
-        for (const c of (cardData as CardRow[]) ?? []) cardsMap[c.id] = c;
+      const cardsMap: Record<string, CardRow> = {};
+      for (const r of rawRows) {
+        if (r.card_id && r.cards) cardsMap[r.card_id] = r.cards;
       }
       setCards(cardsMap);
 
-      const merged: InventoryRow[] = invRows.map((r) => ({
-        ...r,
-        shop_items: r.item_id ? (itemsMap[r.item_id] ?? null) : null,
+      const merged: InventoryRow[] = rawRows.map((r) => ({
+        id: r.id,
+        item_id: r.item_id,
+        card_id: r.card_id,
+        used: r.used,
+        acquired_at: r.acquired_at,
+        shop_items:
+          r.profile_shop_items ?? (r.item_id ? (itemsMap[r.item_id] ?? null) : null),
       }));
+      console.log("[inventory] merged:", merged);
       setInventory(merged);
     }
     setFetching(false);
