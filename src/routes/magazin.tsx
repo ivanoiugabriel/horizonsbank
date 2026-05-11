@@ -32,7 +32,7 @@ type InventoryRow = {
   card_id: string | null;
   used: boolean;
   acquired_at: string;
-  shop_items: ShopItem | null;
+  profile_shop_items: ShopItem | null;
 };
 
 type CardRow = {
@@ -85,13 +85,13 @@ function MagazinPage() {
     setItems((shop as ShopItem[]) ?? []);
 
     if (session?.user) {
-      // Fetch tot inventarul cu join pe profile_shop_items și cards
+      // Fetch tot inventarul fără a elimina rândurile unde card_id este null.
       const { data: invRaw, error: invErr } = await supabase
         .from("profile_inventory")
-        .select("*, profile_shop_items(*), cards(*)")
+        .select("*, profile_shop_items(*)")
         .eq("user_id", session.user.id)
         .order("acquired_at", { ascending: false });
-      console.log("[inventory] raw:", invRaw, "err:", invErr);
+      if (invErr || !invRaw?.length) console.log("[inventory] profile_inventory:", invRaw, invErr);
 
       type RawRow = {
         id: string;
@@ -100,30 +100,14 @@ function MagazinPage() {
         used: boolean;
         acquired_at: string;
         profile_shop_items: ShopItem | null;
-        cards: CardRow | null;
       };
       const rawRows = (invRaw as RawRow[]) ?? [];
 
-      // Fallback: dacă join-ul vine null pentru rânduri cu item_id (RLS), refacem fetch direct
-      const missingItemIds = Array.from(
-        new Set(
-          rawRows
-            .filter((r) => r.item_id && !r.profile_shop_items)
-            .map((r) => r.item_id as string),
-        ),
-      );
-      const itemsMap: Record<string, ShopItem> = {};
-      if (missingItemIds.length > 0) {
-        const { data: ownedItems } = await supabase
-          .from("profile_shop_items")
-          .select("*")
-          .in("id", missingItemIds);
-        for (const it of (ownedItems as ShopItem[]) ?? []) itemsMap[it.id] = it;
-      }
-
       const cardsMap: Record<string, CardRow> = {};
-      for (const r of rawRows) {
-        if (r.card_id && r.cards) cardsMap[r.card_id] = r.cards;
+      const cardIds = Array.from(new Set(rawRows.map((r) => r.card_id).filter(Boolean) as string[]));
+      if (cardIds.length > 0) {
+        const { data: cardRows } = await supabase.from("cards").select("*").in("id", cardIds);
+        for (const card of (cardRows as CardRow[]) ?? []) cardsMap[card.id] = card;
       }
       setCards(cardsMap);
 
@@ -133,10 +117,8 @@ function MagazinPage() {
         card_id: r.card_id,
         used: r.used,
         acquired_at: r.acquired_at,
-        shop_items:
-          r.profile_shop_items ?? (r.item_id ? (itemsMap[r.item_id] ?? null) : null),
+        profile_shop_items: r.profile_shop_items,
       }));
-      console.log("[inventory] merged:", merged);
       setInventory(merged);
     }
     setFetching(false);
