@@ -77,7 +77,7 @@ function MagazinPage() {
 
   const loadAll = useCallback(async () => {
     setFetching(true);
-    let q = supabase.from("shop_items").select("*").order("price", { ascending: true });
+    let q = supabase.from("profile_shop_items").select("*").order("price", { ascending: true });
     if (!isAdmin) {
       q = q.eq("active", true).eq("is_archived", false).gt("total_stock", 0);
     }
