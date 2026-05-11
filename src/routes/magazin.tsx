@@ -85,20 +85,20 @@ function MagazinPage() {
     setItems((shop as ShopItem[]) ?? []);
 
     if (session?.user) {
-      // Fetch inventory rows fără join (evităm RLS-ul restrictiv pe shop_items)
+      // Fetch inventory rows fără join (evităm RLS-ul restrictiv pe profile_shop_items)
       const { data: invRaw } = await supabase
-        .from("inventory")
+        .from("profile_inventory")
         .select("id, item_id, card_id, used, acquired_at")
         .eq("user_id", session.user.id)
         .order("acquired_at", { ascending: false });
       const invRows = (invRaw as Omit<InventoryRow, "shop_items">[]) ?? [];
 
-      // Fetch shop_items pentru toate item_id-urile (RLS permite owner-ilor)
+      // Fetch profile_shop_items pentru toate item_id-urile (RLS permite owner-ilor)
       const itemIds = Array.from(new Set(invRows.map((r) => r.item_id).filter(Boolean) as string[]));
       let itemsMap: Record<string, ShopItem> = {};
       if (itemIds.length > 0) {
         const { data: ownedItems } = await supabase
-          .from("shop_items")
+          .from("profile_shop_items")
           .select("*")
           .in("id", itemIds);
         for (const it of (ownedItems as ShopItem[]) ?? []) itemsMap[it.id] = it;
