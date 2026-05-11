@@ -6,7 +6,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShoppingBag, Coins, Package, Sparkles, CheckCircle2, Lock, Archive, Layers } from "lucide-react";
+import {
+  ShoppingBag,
+  Coins,
+  Package,
+  Sparkles,
+  CheckCircle2,
+  Lock,
+  Archive,
+  Layers,
+} from "lucide-react";
 import { toast } from "sonner";
 import { AddShopItemForm } from "@/components/AddShopItemForm";
 
@@ -115,11 +124,15 @@ function MagazinPage() {
           .order("acquired_at", { ascending: false });
         if (baseErr) console.log("Inventory fallback error:", baseErr);
 
-        const fallbackRows = ((baseRows as Omit<RawRow, "profile_shop_items">[]) ?? []).map((row) => ({
-          ...row,
-          profile_shop_items: null,
-        }));
-        const itemIds = Array.from(new Set(fallbackRows.map((r) => r.item_id).filter(Boolean) as string[]));
+        const fallbackRows = ((baseRows as Omit<RawRow, "profile_shop_items">[]) ?? []).map(
+          (row) => ({
+            ...row,
+            profile_shop_items: null,
+          }),
+        );
+        const itemIds = Array.from(
+          new Set(fallbackRows.map((r) => r.item_id).filter(Boolean) as string[]),
+        );
         const shopItemsById: Record<string, ShopItem> = {};
         if (itemIds.length > 0) {
           const { data: fallbackItems, error: itemsErr } = await supabase
@@ -131,12 +144,14 @@ function MagazinPage() {
         }
         rawRows = fallbackRows.map((row) => ({
           ...row,
-          profile_shop_items: row.item_id ? shopItemsById[row.item_id] ?? null : null,
+          profile_shop_items: row.item_id ? (shopItemsById[row.item_id] ?? null) : null,
         }));
       }
 
       const cardsMap: Record<string, CardRow> = {};
-      const cardIds = Array.from(new Set(rawRows.map((r) => r.card_id).filter(Boolean) as string[]));
+      const cardIds = Array.from(
+        new Set(rawRows.map((r) => r.card_id).filter(Boolean) as string[]),
+      );
       if (cardIds.length > 0) {
         const { data: cardRows } = await supabase.from("cards").select("*").in("id", cardIds);
         for (const card of (cardRows as CardRow[]) ?? []) cardsMap[card.id] = card;
@@ -281,7 +296,9 @@ function MagazinPage() {
           {fetching ? (
             <p className="py-12 text-center text-muted-foreground">Se încarcă articolele...</p>
           ) : items.length === 0 ? (
-            <p className="py-12 text-center text-muted-foreground">Nu există articole disponibile.</p>
+            <p className="py-12 text-center text-muted-foreground">
+              Nu există articole disponibile.
+            </p>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((item) => {
@@ -295,7 +312,11 @@ function MagazinPage() {
                   >
                     {item.image_url && (
                       <div className="aspect-video w-full overflow-hidden bg-muted">
-                        <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
+                        <img
+                          src={item.image_url}
+                          alt={item.name}
+                          className="h-full w-full object-cover"
+                        />
                       </div>
                     )}
                     <CardHeader className="space-y-3">
@@ -493,9 +514,7 @@ function MagazinPage() {
                               {c?.name ?? "Card indisponibil"}
                             </CardTitle>
                             {c?.description && (
-                              <CardDescription className="text-xs">
-                                {c.description}
-                              </CardDescription>
+                              <CardDescription className="text-xs">{c.description}</CardDescription>
                             )}
                             <p className="text-[11px] text-muted-foreground">
                               Obținut: {new Date(row.acquired_at).toLocaleDateString("ro-RO")}
