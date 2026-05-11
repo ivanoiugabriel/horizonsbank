@@ -53,7 +53,7 @@ export function AddShopItemForm({ onCreated }: Props) {
         const { data } = supabase.storage.from("shop-images").getPublicUrl(path);
         image_url = data.publicUrl;
       }
-      const { error } = await supabase.from("shop_items").insert({
+      const { error } = await supabase.from("profile_shop_items").insert({
         name: name.trim(),
         description: description.trim() || null,
         category,
