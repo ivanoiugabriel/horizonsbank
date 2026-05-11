@@ -74,6 +74,7 @@ function MagazinPage() {
   const [cards, setCards] = useState<Record<string, CardRow>>({});
 
   const isAdmin = profile?.role === "admin";
+  const userId = session?.user?.id;
 
   const loadAll = useCallback(async () => {
     setFetching(true);
@@ -84,7 +85,7 @@ function MagazinPage() {
     const { data: shop } = await q;
     setItems((shop as ShopItem[]) ?? []);
 
-    if (session?.user) {
+    if (userId) {
       type RawRow = {
         id: string;
         item_id: string | null;
@@ -98,7 +99,7 @@ function MagazinPage() {
       const { data, error: invErr } = await supabase
         .from("profile_inventory")
         .select("*, profile_shop_items(*)")
-        .eq("user_id", session.user.id);
+        .eq("user_id", userId);
       console.log("Inventory Data:", data);
       if (invErr) console.log("Inventory Error:", invErr);
 
@@ -110,7 +111,7 @@ function MagazinPage() {
         const { data: baseRows, error: baseErr } = await supabase
           .from("profile_inventory")
           .select("*")
-          .eq("user_id", session.user.id)
+          .eq("user_id", userId)
           .order("acquired_at", { ascending: false });
         if (baseErr) console.log("Inventory fallback error:", baseErr);
 
@@ -153,7 +154,7 @@ function MagazinPage() {
       setInventory(merged);
     }
     setFetching(false);
-  }, [session?.user?.id, isAdmin]);
+  }, [userId, isAdmin]);
 
   useEffect(() => {
     loadAll();
