@@ -6,7 +6,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShoppingBag, Coins, Package, Sparkles, CheckCircle2, Lock, Archive, Layers } from "lucide-react";
+import {
+  ShoppingBag,
+  Coins,
+  Package,
+  Sparkles,
+  CheckCircle2,
+  Lock,
+  Archive,
+  Layers,
+} from "lucide-react";
 import { toast } from "sonner";
 import { AddShopItemForm } from "@/components/AddShopItemForm";
 
@@ -74,6 +83,7 @@ function MagazinPage() {
   const [cards, setCards] = useState<Record<string, CardRow>>({});
 
   const isAdmin = profile?.role === "admin";
+  const userId = session?.user?.id;
 
   const loadAll = useCallback(async () => {
     setFetching(true);
@@ -84,15 +94,7 @@ function MagazinPage() {
     const { data: shop } = await q;
     setItems((shop as ShopItem[]) ?? []);
 
-    if (session?.user) {
-      // Fetch tot inventarul fără a elimina rândurile unde card_id este null.
-      const { data: invRaw, error: invErr } = await supabase
-        .from("profile_inventory")
-        .select("*, profile_shop_items(*)")
-        .eq("user_id", session.user.id)
-        .order("acquired_at", { ascending: false });
-      if (invErr || !invRaw?.length) console.log("[inventory] profile_inventory:", invRaw, invErr);
-
+    if (userId) {
       type RawRow = {
         id: string;
         item_id: string | null;
@@ -101,10 +103,55 @@ function MagazinPage() {
         acquired_at: string;
         profile_shop_items: ShopItem | null;
       };
-      const rawRows = (invRaw as RawRow[]) ?? [];
+
+      // Fetch tot inventarul fără a elimina rândurile unde card_id este null.
+      const { data, error: invErr } = await supabase
+        .from("profile_inventory")
+        .select("*, profile_shop_items(*)")
+        .eq("user_id", userId);
+      console.log("Inventory Data:", data);
+      if (invErr) console.log("Inventory Error:", invErr);
+
+      let rawRows = ((data as RawRow[]) ?? []).sort(
+        (a, b) => new Date(b.acquired_at).getTime() - new Date(a.acquired_at).getTime(),
+      );
+
+      if (invErr) {
+        const { data: baseRows, error: baseErr } = await supabase
+          .from("profile_inventory")
+          .select("*")
+          .eq("user_id", userId)
+          .order("acquired_at", { ascending: false });
+        if (baseErr) console.log("Inventory fallback error:", baseErr);
+
+        const fallbackRows = ((baseRows as Omit<RawRow, "profile_shop_items">[]) ?? []).map(
+          (row) => ({
+            ...row,
+            profile_shop_items: null,
+          }),
+        );
+        const itemIds = Array.from(
+          new Set(fallbackRows.map((r) => r.item_id).filter(Boolean) as string[]),
+        );
+        const shopItemsById: Record<string, ShopItem> = {};
+        if (itemIds.length > 0) {
+          const { data: fallbackItems, error: itemsErr } = await supabase
+            .from("profile_shop_items")
+            .select("*")
+            .in("id", itemIds);
+          if (itemsErr) console.log("Inventory shop item fallback error:", itemsErr);
+          for (const item of (fallbackItems as ShopItem[]) ?? []) shopItemsById[item.id] = item;
+        }
+        rawRows = fallbackRows.map((row) => ({
+          ...row,
+          profile_shop_items: row.item_id ? (shopItemsById[row.item_id] ?? null) : null,
+        }));
+      }
 
       const cardsMap: Record<string, CardRow> = {};
-      const cardIds = Array.from(new Set(rawRows.map((r) => r.card_id).filter(Boolean) as string[]));
+      const cardIds = Array.from(
+        new Set(rawRows.map((r) => r.card_id).filter(Boolean) as string[]),
+      );
       if (cardIds.length > 0) {
         const { data: cardRows } = await supabase.from("cards").select("*").in("id", cardIds);
         for (const card of (cardRows as CardRow[]) ?? []) cardsMap[card.id] = card;
@@ -122,7 +169,7 @@ function MagazinPage() {
       setInventory(merged);
     }
     setFetching(false);
-  }, [session?.user?.id, isAdmin]);
+  }, [userId, isAdmin]);
 
   useEffect(() => {
     loadAll();
@@ -249,7 +296,9 @@ function MagazinPage() {
           {fetching ? (
             <p className="py-12 text-center text-muted-foreground">Se încarcă articolele...</p>
           ) : items.length === 0 ? (
-            <p className="py-12 text-center text-muted-foreground">Nu există articole disponibile.</p>
+            <p className="py-12 text-center text-muted-foreground">
+              Nu există articole disponibile.
+            </p>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((item) => {
@@ -263,7 +312,11 @@ function MagazinPage() {
                   >
                     {item.image_url && (
                       <div className="aspect-video w-full overflow-hidden bg-muted">
-                        <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
+                        <img
+                          src={item.image_url}
+                          alt={item.name}
+                          className="h-full w-full object-cover"
+                        />
                       </div>
                     )}
                     <CardHeader className="space-y-3">
@@ -461,9 +514,7 @@ function MagazinPage() {
                               {c?.name ?? "Card indisponibil"}
                             </CardTitle>
                             {c?.description && (
-                              <CardDescription className="text-xs">
-                                {c.description}
-                              </CardDescription>
+                              <CardDescription className="text-xs">{c.description}</CardDescription>
                             )}
                             <p className="text-[11px] text-muted-foreground">
                               Obținut: {new Date(row.acquired_at).toLocaleDateString("ro-RO")}
