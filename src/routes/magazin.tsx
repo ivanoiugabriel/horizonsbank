@@ -85,14 +85,6 @@ function MagazinPage() {
     setItems((shop as ShopItem[]) ?? []);
 
     if (session?.user) {
-      // Fetch tot inventarul fără a elimina rândurile unde card_id este null.
-      const { data: invRaw, error: invErr } = await supabase
-        .from("profile_inventory")
-        .select("*, profile_shop_items(*)")
-        .eq("user_id", session.user.id)
-        .order("acquired_at", { ascending: false });
-      if (invErr || !invRaw?.length) console.log("[inventory] profile_inventory:", invRaw, invErr);
-
       type RawRow = {
         id: string;
         item_id: string | null;
@@ -101,7 +93,46 @@ function MagazinPage() {
         acquired_at: string;
         profile_shop_items: ShopItem | null;
       };
-      const rawRows = (invRaw as RawRow[]) ?? [];
+
+      // Fetch tot inventarul fără a elimina rândurile unde card_id este null.
+      const { data, error: invErr } = await supabase
+        .from("profile_inventory")
+        .select("*, profile_shop_items(*)")
+        .eq("user_id", session.user.id);
+      console.log("Inventory Data:", data);
+      if (invErr) console.log("Inventory Error:", invErr);
+
+      let rawRows = ((data as RawRow[]) ?? []).sort(
+        (a, b) => new Date(b.acquired_at).getTime() - new Date(a.acquired_at).getTime(),
+      );
+
+      if (invErr) {
+        const { data: baseRows, error: baseErr } = await supabase
+          .from("profile_inventory")
+          .select("*")
+          .eq("user_id", session.user.id)
+          .order("acquired_at", { ascending: false });
+        if (baseErr) console.log("Inventory fallback error:", baseErr);
+
+        const fallbackRows = ((baseRows as Omit<RawRow, "profile_shop_items">[]) ?? []).map((row) => ({
+          ...row,
+          profile_shop_items: null,
+        }));
+        const itemIds = Array.from(new Set(fallbackRows.map((r) => r.item_id).filter(Boolean) as string[]));
+        const shopItemsById: Record<string, ShopItem> = {};
+        if (itemIds.length > 0) {
+          const { data: fallbackItems, error: itemsErr } = await supabase
+            .from("profile_shop_items")
+            .select("*")
+            .in("id", itemIds);
+          if (itemsErr) console.log("Inventory shop item fallback error:", itemsErr);
+          for (const item of (fallbackItems as ShopItem[]) ?? []) shopItemsById[item.id] = item;
+        }
+        rawRows = fallbackRows.map((row) => ({
+          ...row,
+          profile_shop_items: row.item_id ? shopItemsById[row.item_id] ?? null : null,
+        }));
+      }
 
       const cardsMap: Record<string, CardRow> = {};
       const cardIds = Array.from(new Set(rawRows.map((r) => r.card_id).filter(Boolean) as string[]));
