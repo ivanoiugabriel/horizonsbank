@@ -161,7 +161,7 @@ function MagazinPage() {
   };
 
   const handleUse = async (inv: InventoryRow) => {
-    if (!inv.shop_items) return;
+    if (!inv.profile_shop_items) return;
     setBusy(inv.id);
     const { error } = await supabase.rpc("use_inventory_item", { p_inv: inv.id });
     setBusy(null);
@@ -169,7 +169,7 @@ function MagazinPage() {
       toast.error("Eroare: " + error.message);
       return;
     }
-    if (inv.shop_items.category === "scutire") {
+    if (inv.profile_shop_items.category === "scutire") {
       toast.success("Cererea de scutire a fost trimisă către Decanat/Admin.");
     } else {
       toast.success("Articol folosit.");
@@ -350,9 +350,9 @@ function MagazinPage() {
                 ) : (
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {shopInventory.map((row) => {
-                      const it = row.shop_items;
+                      const it = row.profile_shop_items;
                       const name = it?.name ?? "Articol indisponibil";
-                      const category = it?.category ?? "altele";
+                      const category: ShopItem["category"] = it?.category ?? "altele";
                       const titleClean = name.replace(/^Titlu:\s*/i, "");
                       const isActiveTitle =
                         category === "titlu" && profile?.active_title === titleClean;
