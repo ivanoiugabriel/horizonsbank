@@ -32,9 +32,10 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 
 const UNIVERSITATE_URL = "https://academic-horizons.lovable.app";
 const CARD_GAME_URL = "https://tcg-horizons.lovable.app";
+const MERCH_URL = "https://merch-horizons.lovable.app";
 
 type LocalLink = {
-  to: "/" | "/banca" | "/teste" | "/clasament" | "/purchase-credits" | "/admin";
+  to: "/" | "/banca" | "/teste" | "/clasament" | "/purchase-credits" | "/magazin" | "/admin";
   label: string;
   icon: ComponentType<{ className?: string }>;
   exact?: boolean;
@@ -47,6 +48,7 @@ const LOCAL_LINKS: LocalLink[] = [
   { to: "/teste", label: "Teste", icon: GraduationCap },
   { to: "/clasament", label: "Clasament", icon: Trophy },
   { to: "/purchase-credits", label: "Purchase Credits", icon: CreditCard },
+  { to: "/magazin", label: "Magazin", icon: ShoppingBag },
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, adminOnly: true },
 ];
 
@@ -87,12 +89,12 @@ export function Header() {
             >
               Card Game
             </a>
-            <Link
-              to="/magazin"
+            <a
+              href={MERCH_URL}
               className="rounded-md px-3 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
             >
               Magazin
-            </Link>
+            </a>
           </nav>
 
           {/* Right: User dropdown OR mobile menu */}
@@ -170,7 +172,7 @@ export function Header() {
 
       {/* ========== SECONDARY BAR (Local Site Features) — DESKTOP ONLY ========== */}
       <div className="hidden border-b border-[hsl(var(--mh-gold))]/20 bg-[hsl(var(--mh-primary))] md:block">
-        <div className="mx-auto flex h-12 max-w-7xl items-center gap-1 px-4">
+        <div className="mx-auto flex h-12 max-w-7xl items-center justify-center gap-1 px-4">
           {localLinks.map((l) => {
             const Icon = l.icon;
             return (
@@ -182,7 +184,7 @@ export function Header() {
               >
                 <Icon className="h-4 w-4" />
                 {l.label}
-                <span className="pointer-events-none absolute inset-x-2 bottom-0 h-[3px] rounded-t-sm bg-[hsl(var(--mh-gold))] opacity-0 transition-opacity group-[.active]:opacity-100" />
+                <span className="pointer-events-none absolute bottom-0 left-1/2 h-[3px] w-8 -translate-x-1/2 rounded-t-sm bg-[hsl(var(--mh-gold))] opacity-0 transition-opacity group-[.active]:opacity-100" />
               </Link>
             );
           })}
@@ -223,7 +225,7 @@ function MobileMenu({
         <ExternalRow href={UNIVERSITATE_URL} icon={Building2} label="Universitate" />
         <InternalRow to="/" icon={UserCircle} label="Profile" exact onClose={onClose} active />
         <ExternalRow href={CARD_GAME_URL} icon={Gamepad2} label="Card Game" />
-        <InternalRow to="/magazin" icon={ShoppingBag} label="Magazin" onClose={onClose} />
+        <ExternalRow href={MERCH_URL} icon={ShoppingBag} label="Magazin" />
       </Section>
 
       {/* Section 2: Site Navigation */}
