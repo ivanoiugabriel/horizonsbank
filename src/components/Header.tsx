@@ -89,12 +89,12 @@ export function Header() {
             >
               Card Game
             </a>
-            <Link
-              to="/magazin"
+            <a
+              href={MERCH_URL}
               className="rounded-md px-3 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
             >
               Magazin
-            </Link>
+            </a>
           </nav>
 
           {/* Right: User dropdown OR mobile menu */}
