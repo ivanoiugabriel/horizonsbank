@@ -48,7 +48,7 @@ const LOCAL_LINKS: LocalLink[] = [
   { to: "/teste", label: "Teste", icon: GraduationCap },
   { to: "/clasament", label: "Clasament", icon: Trophy },
   { to: "/purchase-credits", label: "Purchase Credits", icon: CreditCard },
-  { to: "/magazin", label: "Magazin", icon: ShoppingBag },
+  { to: "/magazin", label: "Local Digital Shop", icon: ShoppingBag },
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, adminOnly: true },
 ];
 
@@ -62,11 +62,11 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50">
       {/* ========== TOP BAR (Global Ecosystem) ========== */}
-      <div className="border-b border-[hsl(var(--mh-gold))]/20 bg-[hsl(var(--mh-primary))] text-white">
+      <div className="bg-[#0A0E1A] text-white">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-gradient-to-br from-[hsl(var(--mh-gold))] to-[hsl(var(--mh-gold-light))] text-[hsl(var(--mh-primary))]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-gradient-to-br from-[hsl(var(--mh-gold))] to-[hsl(var(--mh-gold-light))] text-[#0A0E1A]">
               <Sparkles className="h-4 w-4" />
             </div>
             <span className="font-bold tracking-tight">Horizons</span>
@@ -93,7 +93,7 @@ export function Header() {
               href={MERCH_URL}
               className="rounded-md px-3 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
             >
-              Magazin
+              Physical Shop
             </a>
           </nav>
 
@@ -171,8 +171,8 @@ export function Header() {
       </div>
 
       {/* ========== SECONDARY BAR (Local Site Features) — DESKTOP ONLY ========== */}
-      <div className="hidden border-b border-[hsl(var(--mh-gold))]/20 bg-[hsl(var(--mh-primary))] md:block">
-        <div className="mx-auto flex h-12 max-w-7xl items-center justify-center gap-1 px-4">
+      <div className="hidden bg-[#1A2238] md:block">
+        <div className="mx-auto flex h-12 max-w-7xl items-center justify-center gap-8 px-4">
           {localLinks.map((l) => {
             const Icon = l.icon;
             return (
@@ -180,11 +180,11 @@ export function Header() {
                 key={l.to}
                 to={l.to}
                 activeOptions={l.exact ? { exact: true } : undefined}
-                className="group relative inline-flex items-center gap-2 px-4 py-3 text-sm font-medium text-white/70 transition-colors hover:text-white [&.active]:text-[hsl(var(--mh-gold))]"
+                className="group relative inline-flex h-12 items-center gap-2 text-sm font-medium text-white/70 transition-colors hover:text-white [&.active]:text-[#D4AF37]"
               >
                 <Icon className="h-4 w-4" />
                 {l.label}
-                <span className="pointer-events-none absolute bottom-0 left-1/2 h-[3px] w-8 -translate-x-1/2 rounded-t-sm bg-[hsl(var(--mh-gold))] opacity-0 transition-opacity group-[.active]:opacity-100" />
+                <span className="pointer-events-none absolute bottom-0 left-1/2 h-[3px] w-10 -translate-x-1/2 rounded-t-sm bg-[#D4AF37] opacity-0 transition-opacity group-[.active]:opacity-100" />
               </Link>
             );
           })}
@@ -225,7 +225,7 @@ function MobileMenu({
         <ExternalRow href={UNIVERSITATE_URL} icon={Building2} label="Universitate" />
         <InternalRow to="/" icon={UserCircle} label="Profile" exact onClose={onClose} active />
         <ExternalRow href={CARD_GAME_URL} icon={Gamepad2} label="Card Game" />
-        <ExternalRow href={MERCH_URL} icon={ShoppingBag} label="Magazin" />
+        <ExternalRow href={MERCH_URL} icon={ShoppingBag} label="Physical Shop" />
       </Section>
 
       {/* Section 2: Site Navigation */}
