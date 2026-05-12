@@ -48,7 +48,7 @@ const LOCAL_LINKS: LocalLink[] = [
   { to: "/teste", label: "Teste", icon: GraduationCap },
   { to: "/clasament", label: "Clasament", icon: Trophy },
   { to: "/purchase-credits", label: "Purchase Credits", icon: CreditCard },
-  { to: "/magazin", label: "Magazin", icon: ShoppingBag },
+  { to: "/magazin", label: "Local Digital Shop", icon: ShoppingBag },
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, adminOnly: true },
 ];
 
