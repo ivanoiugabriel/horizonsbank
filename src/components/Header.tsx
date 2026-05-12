@@ -32,9 +32,10 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 
 const UNIVERSITATE_URL = "https://academic-horizons.lovable.app";
 const CARD_GAME_URL = "https://tcg-horizons.lovable.app";
+const MERCH_URL = "https://merch-horizons.lovable.app";
 
 type LocalLink = {
-  to: "/" | "/banca" | "/teste" | "/clasament" | "/purchase-credits" | "/admin";
+  to: "/" | "/banca" | "/teste" | "/clasament" | "/purchase-credits" | "/magazin" | "/admin";
   label: string;
   icon: ComponentType<{ className?: string }>;
   exact?: boolean;
@@ -47,6 +48,7 @@ const LOCAL_LINKS: LocalLink[] = [
   { to: "/teste", label: "Teste", icon: GraduationCap },
   { to: "/clasament", label: "Clasament", icon: Trophy },
   { to: "/purchase-credits", label: "Purchase Credits", icon: CreditCard },
+  { to: "/magazin", label: "Magazin", icon: ShoppingBag },
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, adminOnly: true },
 ];
 
