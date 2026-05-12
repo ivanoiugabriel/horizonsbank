@@ -172,7 +172,7 @@ export function Header() {
 
       {/* ========== SECONDARY BAR (Local Site Features) — DESKTOP ONLY ========== */}
       <div className="hidden border-b border-[hsl(var(--mh-gold))]/20 bg-[hsl(var(--mh-primary))] md:block">
-        <div className="mx-auto flex h-12 max-w-7xl items-center gap-1 px-4">
+        <div className="mx-auto flex h-12 max-w-7xl items-center justify-center gap-1 px-4">
           {localLinks.map((l) => {
             const Icon = l.icon;
             return (
@@ -184,7 +184,7 @@ export function Header() {
               >
                 <Icon className="h-4 w-4" />
                 {l.label}
-                <span className="pointer-events-none absolute inset-x-2 bottom-0 h-[3px] rounded-t-sm bg-[hsl(var(--mh-gold))] opacity-0 transition-opacity group-[.active]:opacity-100" />
+                <span className="pointer-events-none absolute bottom-0 left-1/2 h-[3px] w-8 -translate-x-1/2 rounded-t-sm bg-[hsl(var(--mh-gold))] opacity-0 transition-opacity group-[.active]:opacity-100" />
               </Link>
             );
           })}
