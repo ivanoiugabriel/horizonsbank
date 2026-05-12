@@ -10,8 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UpdatePasswordRouteImport } from './routes/update-password'
+import { Route as TesteRouteImport } from './routes/teste'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as PurchaseCreditsRouteImport } from './routes/purchase-credits'
+import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as MagazinRouteImport } from './routes/magazin'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as ClasamentRouteImport } from './routes/clasament'
+import { Route as BillingRouteImport } from './routes/billing'
 import { Route as BancaRouteImport } from './routes/banca'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
@@ -19,6 +25,26 @@ import { Route as IndexRouteImport } from './routes/index'
 const UpdatePasswordRoute = UpdatePasswordRouteImport.update({
   id: '/update-password',
   path: '/update-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TesteRoute = TesteRouteImport.update({
+  id: '/teste',
+  path: '/teste',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PurchaseCreditsRoute = PurchaseCreditsRouteImport.update({
+  id: '/purchase-credits',
+  path: '/purchase-credits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilRoute = ProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MagazinRoute = MagazinRouteImport.update({
@@ -29,6 +55,16 @@ const MagazinRoute = MagazinRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClasamentRoute = ClasamentRouteImport.update({
+  id: '/clasament',
+  path: '/clasament',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BillingRoute = BillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BancaRoute = BancaRouteImport.update({
@@ -51,16 +87,28 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/banca': typeof BancaRoute
+  '/billing': typeof BillingRoute
+  '/clasament': typeof ClasamentRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/magazin': typeof MagazinRoute
+  '/profil': typeof ProfilRoute
+  '/purchase-credits': typeof PurchaseCreditsRoute
+  '/settings': typeof SettingsRoute
+  '/teste': typeof TesteRoute
   '/update-password': typeof UpdatePasswordRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/banca': typeof BancaRoute
+  '/billing': typeof BillingRoute
+  '/clasament': typeof ClasamentRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/magazin': typeof MagazinRoute
+  '/profil': typeof ProfilRoute
+  '/purchase-credits': typeof PurchaseCreditsRoute
+  '/settings': typeof SettingsRoute
+  '/teste': typeof TesteRoute
   '/update-password': typeof UpdatePasswordRoute
 }
 export interface FileRoutesById {
@@ -68,8 +116,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/banca': typeof BancaRoute
+  '/billing': typeof BillingRoute
+  '/clasament': typeof ClasamentRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/magazin': typeof MagazinRoute
+  '/profil': typeof ProfilRoute
+  '/purchase-credits': typeof PurchaseCreditsRoute
+  '/settings': typeof SettingsRoute
+  '/teste': typeof TesteRoute
   '/update-password': typeof UpdatePasswordRoute
 }
 export interface FileRouteTypes {
@@ -78,24 +132,42 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/banca'
+    | '/billing'
+    | '/clasament'
     | '/forgot-password'
     | '/magazin'
+    | '/profil'
+    | '/purchase-credits'
+    | '/settings'
+    | '/teste'
     | '/update-password'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/banca'
+    | '/billing'
+    | '/clasament'
     | '/forgot-password'
     | '/magazin'
+    | '/profil'
+    | '/purchase-credits'
+    | '/settings'
+    | '/teste'
     | '/update-password'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/banca'
+    | '/billing'
+    | '/clasament'
     | '/forgot-password'
     | '/magazin'
+    | '/profil'
+    | '/purchase-credits'
+    | '/settings'
+    | '/teste'
     | '/update-password'
   fileRoutesById: FileRoutesById
 }
@@ -103,8 +175,14 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   BancaRoute: typeof BancaRoute
+  BillingRoute: typeof BillingRoute
+  ClasamentRoute: typeof ClasamentRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   MagazinRoute: typeof MagazinRoute
+  ProfilRoute: typeof ProfilRoute
+  PurchaseCreditsRoute: typeof PurchaseCreditsRoute
+  SettingsRoute: typeof SettingsRoute
+  TesteRoute: typeof TesteRoute
   UpdatePasswordRoute: typeof UpdatePasswordRoute
 }
 
@@ -115,6 +193,34 @@ declare module '@tanstack/react-router' {
       path: '/update-password'
       fullPath: '/update-password'
       preLoaderRoute: typeof UpdatePasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/teste': {
+      id: '/teste'
+      path: '/teste'
+      fullPath: '/teste'
+      preLoaderRoute: typeof TesteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/purchase-credits': {
+      id: '/purchase-credits'
+      path: '/purchase-credits'
+      fullPath: '/purchase-credits'
+      preLoaderRoute: typeof PurchaseCreditsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profil': {
+      id: '/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof ProfilRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/magazin': {
@@ -129,6 +235,20 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clasament': {
+      id: '/clasament'
+      path: '/clasament'
+      fullPath: '/clasament'
+      preLoaderRoute: typeof ClasamentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/billing': {
+      id: '/billing'
+      path: '/billing'
+      fullPath: '/billing'
+      preLoaderRoute: typeof BillingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/banca': {
@@ -159,10 +279,26 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   BancaRoute: BancaRoute,
+  BillingRoute: BillingRoute,
+  ClasamentRoute: ClasamentRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   MagazinRoute: MagazinRoute,
+  ProfilRoute: ProfilRoute,
+  PurchaseCreditsRoute: PurchaseCreditsRoute,
+  SettingsRoute: SettingsRoute,
+  TesteRoute: TesteRoute,
   UpdatePasswordRoute: UpdatePasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
