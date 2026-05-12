@@ -225,7 +225,7 @@ function MobileMenu({
         <ExternalRow href={UNIVERSITATE_URL} icon={Building2} label="Universitate" />
         <InternalRow to="/" icon={UserCircle} label="Profile" exact onClose={onClose} active />
         <ExternalRow href={CARD_GAME_URL} icon={Gamepad2} label="Card Game" />
-        <InternalRow to="/magazin" icon={ShoppingBag} label="Magazin" onClose={onClose} />
+        <ExternalRow href={MERCH_URL} icon={ShoppingBag} label="Magazin" />
       </Section>
 
       {/* Section 2: Site Navigation */}
