@@ -1,31 +1,44 @@
 import { createClient } from "@supabase/supabase-js";
 
+// Shared Supabase project across the Horizons ecosystem (University, Arena,
+// Card Game, Profile). The same anon key is used everywhere so SSO sessions
+// can be passed via URL hash from horizons-auth.
 const SUPABASE_URL = "https://nmwcaxxgmwybsmjjuryw.supabase.co";
 const SUPABASE_ANON_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5td2NheHhnbXd5YnNtamp1cnl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxNzM0MjYsImV4cCI6MjA5Mzc0OTQyNn0.nSHvrGYhIVGvl-dDIKQciM1Domj3wwVtHX2YER8poKo";
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
-    persistSession: typeof window !== "undefined",
-    autoRefreshToken: true,
     detectSessionInUrl: true,
+    flowType: "implicit",
+    autoRefreshToken: true,
+    persistSession: typeof window !== "undefined",
   },
 });
 
 export type Role = "admin" | "dean" | "secretary" | "student";
 
-export type Faculty = { id: string; code: string; name: string };
+export type SectorKey = "red" | "blue" | "green" | "yellow";
+
+export type Faculty = {
+  id: string;
+  code: string;
+  name: string;
+  sector?: string | null;
+};
 
 export type Profile = {
   id: string;
   email: string;
   full_name: string | null;
+  username?: string | null;
   faculty_id: string | null;
   role: Role;
   approval_status: "pending" | "approved";
   credits: number;
   active_title: string | null;
   created_at: string;
+  faculty?: Faculty | null;
 };
 
 export type Transaction = {
@@ -45,6 +58,33 @@ export type Notification = {
   read_status: boolean;
   created_at: string;
 };
+
+/** Parse a sector string like "Red Sector: Expression & Energy" into a color key. */
+export function parseSectorKey(sector: string | null | undefined): SectorKey | null {
+  if (!sector) return null;
+  const first = sector.trim().split(/[\s:]/, 1)[0]?.toLowerCase();
+  if (first === "red" || first === "blue" || first === "green" || first === "yellow") return first;
+  return null;
+}
+
+export const SECTOR_TOKENS: Record<
+  SectorKey,
+  {
+    label: string;
+    hex: string;
+    dotClass: string;
+    borderClass: string;
+    textClass: string;
+    bgSoftClass: string;
+  }
+> = {
+  red: { label: "Red Sector", hex: "#DC2626", dotClass: "bg-red-600", borderClass: "border-red-600", textClass: "text-red-400", bgSoftClass: "bg-red-600/10" },
+  blue: { label: "Blue Sector", hex: "#2563EB", dotClass: "bg-blue-600", borderClass: "border-blue-600", textClass: "text-blue-400", bgSoftClass: "bg-blue-600/10" },
+  green: { label: "Green Sector", hex: "#16A34A", dotClass: "bg-green-600", borderClass: "border-green-600", textClass: "text-green-400", bgSoftClass: "bg-green-600/10" },
+  yellow: { label: "Yellow Sector", hex: "#CA8A04", dotClass: "bg-yellow-500", borderClass: "border-yellow-500", textClass: "text-yellow-400", bgSoftClass: "bg-yellow-500/10" },
+};
+
+export const SECTOR_ORDER: SectorKey[] = ["red", "blue", "green", "yellow"];
 
 // Listă statică de fallback (codurile sunt sincronizate cu seed-ul SQL)
 export const FACULTIES: { code: string; name: string }[] = [

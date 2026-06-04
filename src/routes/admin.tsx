@@ -1,223 +1,249 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
+import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase, type Profile, type Faculty } from "@/lib/supabase";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
-import { RefreshCw, Search, ShieldCheck } from "lucide-react";
+
+const ADMIN_ROLES = new Set(["admin", "administrator"]);
 
 export const Route = createFileRoute("/admin")({
-  component: AdminPage,
+  component: AdminDashboard,
+  head: () => ({
+    meta: [
+      { title: "Staff Dashboard — Horizons Profile" },
+      { name: "description", content: "Aprobă cereri în ecosistemul Horizons." },
+      { name: "robots", content: "noindex,nofollow" },
+    ],
+  }),
 });
 
-const ROLE_LABELS: Record<string, string> = {
-  admin: "Administrator",
-  dean: "Decan",
-  secretary: "Secretariat",
-  student: "Student",
-};
+type Row = Profile & { faculty?: Faculty | null };
 
-function AdminPage() {
-  const { profile, loading } = useAuth();
+function AdminDashboard() {
+  const { profile, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const [students, setStudents] = useState<Profile[]>([]);
-  const [faculties, setFaculties] = useState<Faculty[]>([]);
-  const [q, setQ] = useState("");
-  const [fetching, setFetching] = useState(false);
-  const [fetchError, setFetchError] = useState<string | null>(null);
-
-  const isAdmin = profile?.role === "admin";
-  const isStaff = isAdmin || profile?.role === "dean" || profile?.role === "secretary";
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [error, setError] = useState<{ code: string; message: string } | null>(null);
 
   useEffect(() => {
-    if (!loading && profile && !isStaff) navigate({ to: "/" });
-  }, [loading, profile, isStaff, navigate]);
+    if (authLoading) return;
+    const role = profile?.role?.toLowerCase();
+    if (!role || !ADMIN_ROLES.has(role)) navigate({ to: "/" });
+  }, [profile, authLoading, navigate]);
 
-  useEffect(() => {
-    supabase
-      .from("faculties")
-      .select("*")
-      .order("code")
-      .then(({ data }) => setFaculties((data as Faculty[]) ?? []));
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const { data, error: fetchErr } = await supabase
+      .from("profiles")
+      .select("*, faculty:faculties(id, code, name, sector)")
+      .order("created_at", { ascending: false });
+
+    if (fetchErr) {
+      console.error("Admin Fetch Error:", fetchErr);
+      setError({ code: fetchErr.code ?? "DB_PROFILES", message: fetchErr.message });
+      setLoading(false);
+      return;
+    }
+    setRows((data as Row[]) ?? []);
+    setLoading(false);
   }, []);
 
-  const facMap = useMemo(() => {
-    const m = new Map<string, Faculty>();
-    faculties.forEach((f) => m.set(f.id, f));
-    return m;
-  }, [faculties]);
+  useEffect(() => {
+    const role = profile?.role?.toLowerCase();
+    if (role && ADMIN_ROLES.has(role)) fetchData();
+  }, [profile, fetchData]);
 
-  const load = async () => {
-    setFetching(true);
-    setFetchError(null);
-    // Admin: fără filtre (RLS permite vizualizarea tuturor).
-    // Dean/Secretary: RLS restrânge automat la facultatea proprie.
-    let query = supabase
-      .from("profiles")
-      .select("*")
-      .order("created_at", { ascending: false });
-    if (!isAdmin && profile?.faculty_id) {
-      // Filtru explicit suplimentar pentru staff de facultate.
-      query = query.eq("faculty_id", profile.faculty_id);
-    }
-    const { data, error } = await query;
-    setFetching(false);
-    if (error) {
-      console.error("[admin] eroare la încărcarea profilurilor:", error);
-      setFetchError(error.message);
-      setStudents([]);
-      toast.error("Eroare la încărcarea cererilor: " + error.message);
+  const updateStatus = async (id: string, status: "approved" | "rejected") => {
+    setError(null);
+    const prev = rows;
+    setRows((rs) =>
+      rs.map((r) => (r.id === id ? { ...r, approval_status: status as Profile["approval_status"] } : r)),
+    );
+    const { error: dbErr } = await supabase.from("profiles").update({ approval_status: status }).eq("id", id);
+    if (dbErr) {
+      console.error("Admin Update Error:", dbErr);
+      setRows(prev);
+      setError({ code: dbErr.code ?? "DB_UPDATE", message: dbErr.message });
       return;
     }
-    setStudents((data as Profile[]) ?? []);
+    fetchData();
   };
-
-  useEffect(() => {
-    if (isStaff) load();
-  }, [isStaff]);
 
   const filtered = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    if (!s) return students;
-    return students.filter((p) => {
-      const fac = p.faculty_id ? facMap.get(p.faculty_id) : null;
+    const q = query.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter((r) => {
+      const fac = r.faculty ? `${r.faculty.code} ${r.faculty.name}` : "";
       return (
-        p.email.toLowerCase().includes(s) ||
-        (p.full_name ?? "").toLowerCase().includes(s) ||
-        (fac?.code.toLowerCase().includes(s) ?? false) ||
-        (fac?.name.toLowerCase().includes(s) ?? false)
+        (r.full_name ?? "").toLowerCase().includes(q) ||
+        (r.email ?? "").toLowerCase().includes(q) ||
+        fac.toLowerCase().includes(q) ||
+        (r.username ?? "").toLowerCase().includes(q)
       );
     });
-  }, [students, q, facMap]);
+  }, [rows, query]);
 
-  const pending = filtered.filter((p) => p.approval_status === "pending" && p.role === "student");
-  const approved = filtered.filter((p) => p.approval_status === "approved" && p.role === "student");
+  const pending = filtered.filter((r) => r.approval_status === "pending");
+  const approved = filtered.filter((r) => r.approval_status === "approved");
 
-  const approve = async (id: string, email: string) => {
-    const { error } = await supabase
-      .from("profiles")
-      .update({ approval_status: "approved" })
-      .eq("id", id);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    await supabase.from("notifications").insert({
-      user_id: id,
-      message: "Contul tău a fost aprobat. Bun venit!",
-    });
-    toast.success(`${email} aprobat`);
-    load();
-  };
-
-  if (loading || !isStaff) return null;
-
-  const facLabel = (id: string | null) => {
-    if (!id) return "Fără facultate";
-    const f = facMap.get(id);
-    return f ? `${f.code} — ${f.name}` : "—";
-  };
+  if (authLoading || !profile) {
+    return (
+      <div className="min-h-screen bg-midnight-deep flex items-center justify-center text-white/60 font-serif tracking-[0.3em] text-xs uppercase">
+        Verifying credentials…
+      </div>
+    );
+  }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
-      <div className="flex items-center gap-3">
-        <ShieldCheck className="h-7 w-7 text-[hsl(var(--mh-gold))]" />
-        <h1 className="text-3xl font-bold tracking-tight">Staff Dashboard</h1>
-        <Badge variant="secondary" className="ml-2">
-          {ROLE_LABELS[profile!.role]}
-        </Badge>
-      </div>
-      <p className="mt-1 text-muted-foreground">
-        {isAdmin
-          ? "Vezi și aprobă cereri din toate facultățile."
-          : `Vezi și aprobă cererile facultății tale: ${facLabel(profile!.faculty_id)}.`}
-      </p>
-
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div className="relative max-w-md flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={isAdmin ? "Caută email, nume sau facultate..." : "Caută email sau nume..."}
-            className="pl-9"
-          />
+    <div className="min-h-screen bg-midnight-deep text-white">
+      <div className="mx-auto max-w-7xl px-6 py-16 md:py-24">
+        <div className="flex items-start gap-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-sm border border-gold/40 bg-midnight text-gold">
+            <ShieldCheck className="h-6 w-6" />
+          </div>
+          <div className="flex-1">
+            <div className="flex items-center gap-3 flex-wrap">
+              <h1 className="font-serif text-4xl md:text-5xl text-white">Staff Dashboard</h1>
+              <span className="inline-flex items-center rounded-full bg-gold/15 border border-gold/40 px-3 py-1 font-serif text-[10px] uppercase tracking-[0.3em] text-gold">
+                Administrator
+              </span>
+            </div>
+            <p className="mt-2 text-white/60 text-sm">Aprobă cereri din toate facultățile.</p>
+          </div>
         </div>
-        <Button variant="outline" size="sm" onClick={load} disabled={fetching}>
-          <RefreshCw className={`mr-2 h-4 w-4 ${fetching ? "animate-spin" : ""}`} />
-          Reîmprospătează
-        </Button>
-      </div>
 
-      {fetchError && (
-        <div className="mt-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive">
-          Nu am putut încărca lista: {fetchError}. Verifică politicile RLS din Supabase pentru tabelul <code>profiles</code>.
+        <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-center">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Caută email, nume sau facultate…"
+              className="w-full rounded-md border border-white/10 bg-midnight/60 pl-11 pr-4 py-3 text-sm text-white placeholder:text-white/40 focus:border-gold focus:outline-none"
+            />
+          </div>
+          <button
+            onClick={fetchData}
+            disabled={loading}
+            className="inline-flex items-center justify-center gap-2 rounded-md border border-white/10 bg-midnight/60 px-5 py-3 font-serif text-xs uppercase tracking-[0.25em] text-white/85 transition-colors hover:border-gold/50 hover:text-gold disabled:opacity-60"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            Reîmprospătează
+          </button>
         </div>
-      )}
 
-      <Card className="mt-6 border-border/50 bg-card/50">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            Cereri în așteptare
-            <Badge variant="secondary">{pending.length}</Badge>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {pending.length === 0 && !fetchError && (
-            <p className="py-6 text-center text-sm text-muted-foreground">
-              {fetching ? "Se încarcă..." : "Nicio cerere în așteptare."}
-            </p>
+        {error && (
+          <div className="mt-6 rounded-md border border-[#e57373]/40 bg-[#e57373]/10 px-4 py-3 text-sm text-[#e57373]">
+            <strong>{error.code}:</strong> {error.message}
+          </div>
+        )}
+
+        <SectionCard title="Cereri în așteptare" count={pending.length} className="mt-10">
+          {pending.length === 0 ? (
+            <EmptyState label="Nicio cerere în așteptare." />
+          ) : (
+            <ul className="divide-y divide-white/5">
+              {pending.map((r) => (
+                <RowItem
+                  key={r.id}
+                  row={r}
+                  actions={
+                    <>
+                      <button
+                        onClick={() => updateStatus(r.id, "approved")}
+                        className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-400/40 bg-emerald-400/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-emerald-300 hover:bg-emerald-400/20"
+                      >
+                        <Check className="h-3.5 w-3.5" /> Aprobă
+                      </button>
+                      <button
+                        onClick={() => updateStatus(r.id, "rejected")}
+                        className="inline-flex items-center gap-1.5 rounded-sm border border-[#e57373]/40 bg-[#e57373]/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-[#e57373] hover:bg-[#e57373]/20"
+                      >
+                        <X className="h-3.5 w-3.5" /> Respinge
+                      </button>
+                    </>
+                  }
+                />
+              ))}
+            </ul>
           )}
-          {pending.map((p) => (
-            <div
-              key={p.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/50 bg-background/50 p-4"
-            >
-              <div>
-                <p className="font-medium">{p.full_name ?? p.email}</p>
-                <p className="text-xs text-muted-foreground">
-                  {p.email} · {facLabel(p.faculty_id)}
-                </p>
-              </div>
-              <Button
-                size="sm"
-                onClick={() => approve(p.id, p.email)}
-                className="bg-[hsl(var(--mh-gold))] text-[hsl(var(--mh-primary))] hover:bg-[hsl(var(--mh-gold))]/90"
-              >
-                Aprobă
-              </Button>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+        </SectionCard>
 
-      <Card className="mt-6 border-border/50 bg-card/50">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            Studenți aprobați
-            <Badge variant="secondary">{approved.length}</Badge>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {approved.map((p) => (
-            <div
-              key={p.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/50 bg-background/50 p-3"
-            >
-              <div>
-                <p className="text-sm font-medium">{p.full_name ?? p.email}</p>
-                <p className="text-xs text-muted-foreground">
-                  {p.email} · {facLabel(p.faculty_id)}
-                </p>
-              </div>
-              <Badge className="bg-emerald-500/15 text-emerald-400">Aprobat</Badge>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-    </main>
+        <SectionCard title="Utilizatori aprobați" count={approved.length} className="mt-8">
+          {approved.length === 0 ? (
+            <EmptyState label="Niciun utilizator aprobat." />
+          ) : (
+            <ul className="divide-y divide-white/5">
+              {approved.map((r) => (
+                <RowItem key={r.id} row={r} />
+              ))}
+            </ul>
+          )}
+        </SectionCard>
+      </div>
+    </div>
+  );
+}
+
+function SectionCard({
+  title,
+  count,
+  children,
+  className = "",
+}: {
+  title: string;
+  count: number;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={`rounded-lg border border-white/10 bg-midnight/60 backdrop-blur-sm ${className}`}>
+      <header className="flex items-center gap-3 border-b border-white/5 px-6 py-4">
+        <h2 className="font-serif text-lg text-white">{title}</h2>
+        <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-white/10 px-2 py-0.5 font-sans text-xs font-semibold text-white/85">
+          {count}
+        </span>
+      </header>
+      <div className="px-2 py-2 md:px-4 md:py-3">{children}</div>
+    </section>
+  );
+}
+
+function EmptyState({ label }: { label: string }) {
+  return <div className="flex items-center justify-center px-6 py-14 text-sm text-white/45">{label}</div>;
+}
+
+function RowItem({ row, actions }: { row: Row; actions?: React.ReactNode }) {
+  const name = row.full_name ?? row.username ?? "Unnamed";
+  const inits = (name || row.email || "?")
+    .trim()
+    .split(/\s+/)
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+  return (
+    <li className="flex flex-col gap-3 px-4 py-4 md:flex-row md:items-center md:gap-4">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-midnight text-xs font-semibold uppercase text-gold">
+        {inits}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-serif text-base text-white">{name}</p>
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/55">
+          <span className="inline-flex items-center gap-1">
+            <Mail className="h-3 w-3" /> {row.email}
+          </span>
+          {row.faculty && (
+            <span className="inline-flex items-center gap-1">
+              <GraduationCap className="h-3 w-3" /> {row.faculty.code} — {row.faculty.name}
+            </span>
+          )}
+        </div>
+      </div>
+      {actions && <div className="flex items-center gap-2 md:justify-end">{actions}</div>}
+    </li>
   );
 }

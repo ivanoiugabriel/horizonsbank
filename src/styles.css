@@ -98,11 +98,20 @@
 }
 
 :root {
-  /* Mine Horizons brand */
-  --mh-primary: 213 64% 19%;          /* #112E4E Midnight Blue */
+  /* Horizons brand (legacy hsl tokens) */
+  --mh-primary: 213 64% 19%;
   --mh-primary-light: 213 50% 30%;
-  --mh-gold: 41 50% 56%;              /* #C6A357 Gold */
+  --mh-gold: 41 50% 56%;
   --mh-gold-light: 41 70% 70%;
+}
+
+@theme {
+  --color-midnight: #112E4E;
+  --color-midnight-deep: #0A1A2F;
+  --color-gold: #C6A357;
+  --color-gold-light: #E0C282;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 .dark, html {
