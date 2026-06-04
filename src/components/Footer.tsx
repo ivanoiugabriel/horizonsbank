@@ -1,0 +1,131 @@
+import { Link } from "@tanstack/react-router";
+import { Sparkles, Facebook, Instagram, Youtube } from "lucide-react";
+
+const UNIVERSITY_URL = "https://horizons-university.lovable.app";
+const ARENA_URL = "https://horizons-arena.lovable.app";
+const TCG_URL = "https://horizons-cardgame.lovable.app";
+
+const ECOSYSTEM = [
+  { label: "University", href: UNIVERSITY_URL, external: true },
+  { label: "Profile", href: "/", external: false },
+  { label: "Arena", href: ARENA_URL, external: true },
+  { label: "Card Game", href: TCG_URL, external: true },
+];
+
+const NAVIGATION: { to: string; label: string }[] = [
+  { to: "/", label: "Home" },
+  { to: "/banca", label: "Bancă" },
+  { to: "/teste", label: "Teste" },
+  { to: "/clasament", label: "Clasament" },
+  { to: "/magazin", label: "Magazin" },
+];
+
+const LEGAL: { to: string; label: string }[] = [
+  { to: "/", label: "Terms & Conditions" },
+  { to: "/", label: "Privacy Policy" },
+];
+
+function TikTokIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M16.6 5.82a4.28 4.28 0 0 1-3.77-2.04V14.9a3.6 3.6 0 1 1-3.6-3.6c.2 0 .4.02.6.05v-2.5a6.1 6.1 0 1 0 5.5 6.06V9.1a6.74 6.74 0 0 0 4.02 1.32V7.9a4.28 4.28 0 0 1-2.75-2.08z" />
+    </svg>
+  );
+}
+
+const SOCIALS: { label: string; Icon: (p: { className?: string }) => React.ReactElement }[] = [
+  { label: "Facebook", Icon: ({ className }) => <Facebook className={className} /> },
+  { label: "Instagram", Icon: ({ className }) => <Instagram className={className} /> },
+  { label: "TikTok", Icon: ({ className }) => <TikTokIcon className={className} /> },
+  { label: "YouTube", Icon: ({ className }) => <Youtube className={className} /> },
+];
+
+const linkCls = "font-sans text-sm text-[#F8F9FA]/75 transition-colors hover:text-gold";
+const headerCls = "mb-5 font-serif text-xs uppercase tracking-[0.3em] text-gold";
+
+export function Footer() {
+  return (
+    <footer className="bg-midnight-deep text-[#F8F9FA] border-t border-gold/20">
+      <div className="mx-auto max-w-7xl px-6 py-16">
+        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-sm border border-gold/40 bg-midnight text-gold">
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <span className="font-serif text-lg font-semibold tracking-wide">
+                Horizons <span className="text-gold">Profile</span>
+              </span>
+            </div>
+            <p className="mb-6 max-w-xs font-sans text-sm leading-relaxed text-[#F8F9FA]/70">
+              Hub-ul personal al ecosistemului Horizons. Gestionează creditele, testele și progresul tău academic într-un singur loc.
+            </p>
+            <div className="flex items-center gap-3">
+              {SOCIALS.map(({ label, Icon }) => (
+                <a
+                  key={label}
+                  href="#"
+                  aria-label={label}
+                  className="flex h-9 w-9 items-center justify-center rounded-sm border border-gold/30 text-[#F8F9FA]/75 transition-colors hover:border-gold hover:bg-gold/10 hover:text-gold"
+                >
+                  <Icon className="h-4 w-4" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h4 className={headerCls}>Ecosystem</h4>
+            <ul className="space-y-3">
+              {ECOSYSTEM.map((l) => (
+                <li key={l.label}>
+                  {l.external ? (
+                    <a href={l.href} className={linkCls} target="_blank" rel="noreferrer">
+                      {l.label}
+                    </a>
+                  ) : (
+                    <Link to={l.href as never} className={linkCls}>
+                      {l.label}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className={headerCls}>Navigation</h4>
+            <ul className="space-y-3">
+              {NAVIGATION.map((l, i) => (
+                <li key={`${l.label}-${i}`}>
+                  <Link to={l.to as never} className={linkCls}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className={headerCls}>Legal</h4>
+            <ul className="space-y-3">
+              {LEGAL.map((l, i) => (
+                <li key={i}>
+                  <Link to={l.to as never} className={linkCls}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-14 border-t border-gold/15 pt-6">
+          <p className="text-center font-sans text-xs tracking-wide text-[#F8F9FA]/55">
+            © 2026 Horizons Profile. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
