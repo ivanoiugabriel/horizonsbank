@@ -24,7 +24,7 @@ function BancaPage() {
   useEffect(() => {
     if (!session?.user) return;
     supabase
-      .from("profile_transactions")
+      .from("arena_transactions")
       .select("*")
       .eq("user_id", session.user.id)
       .order("created_at", { ascending: false })
