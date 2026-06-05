@@ -166,8 +166,15 @@ function AdminDashboard() {
                       >
                         <X className="h-3.5 w-3.5" /> Respinge
                       </button>
+                      <button
+                        onClick={() => toast("Edit mode coming soon")}
+                        className="inline-flex items-center gap-1.5 rounded-sm border border-gold/40 bg-gold/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold hover:bg-gold/20"
+                      >
+                        <Pencil className="h-3.5 w-3.5" /> Edit
+                      </button>
                     </>
                   }
+
                 />
               ))}
             </ul>
