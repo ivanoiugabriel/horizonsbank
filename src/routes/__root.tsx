@@ -12,6 +12,7 @@ import appCss from "../styles.css?url";
 import { AuthProvider } from "@/hooks/useAuth";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { MaintenanceGate } from "@/components/MaintenanceGate";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
