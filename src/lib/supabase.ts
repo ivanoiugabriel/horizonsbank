@@ -12,9 +12,12 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     detectSessionInUrl: true,
     flowType: "implicit",
     autoRefreshToken: true,
-    persistSession: typeof window !== "undefined",
+    persistSession: true,
+    storage: typeof window !== "undefined" ? window.localStorage : undefined,
+    storageKey: "horizons-auth",
   },
 });
+
 
 export type Role = "admin" | "dean" | "secretary" | "student";
 
