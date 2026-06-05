@@ -53,7 +53,7 @@ export function Footer() {
                 <Sparkles className="h-5 w-5" />
               </div>
               <span className="font-serif text-lg font-semibold tracking-wide">
-                Horizons <span className="text-gold">Profile</span>
+                Horizons <span className="text-gold">Arena</span>
               </span>
             </div>
             <p className="mb-6 max-w-xs font-sans text-sm leading-relaxed text-[#F8F9FA]/70">
