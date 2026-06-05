@@ -2,28 +2,27 @@ import { Link } from "@tanstack/react-router";
 import { Sparkles, Facebook, Instagram, Youtube } from "lucide-react";
 
 const UNIVERSITY_URL = "https://horizons-university.lovable.app";
-const ARENA_URL = "https://horizons-arena.lovable.app";
 const TCG_URL = "https://horizons-cardgame.lovable.app";
 
 const ECOSYSTEM = [
   { label: "University", href: UNIVERSITY_URL, external: true },
-  { label: "Profile", href: "/", external: false },
-  { label: "Arena", href: ARENA_URL, external: true },
+  { label: "Arena", href: "/", external: false },
   { label: "Card Game", href: TCG_URL, external: true },
 ];
 
 const NAVIGATION: { to: string; label: string }[] = [
   { to: "/", label: "Home" },
-  { to: "/banca", label: "Bancă" },
-  { to: "/teste", label: "Teste" },
-  { to: "/clasament", label: "Clasament" },
-  { to: "/magazin", label: "Magazin" },
+  { to: "/banca", label: "Bank" },
+  { to: "/teste", label: "Tests" },
+  { to: "/clasament", label: "Leaderboard" },
+  { to: "/magazin", label: "Shop" },
 ];
 
 const LEGAL: { to: string; label: string }[] = [
-  { to: "/", label: "Terms & Conditions" },
-  { to: "/", label: "Privacy Policy" },
+  { to: "/terms", label: "Terms & Conditions" },
+  { to: "/privacy", label: "Privacy Policy" },
 ];
+
 
 function TikTokIcon({ className }: { className?: string }) {
   return (
