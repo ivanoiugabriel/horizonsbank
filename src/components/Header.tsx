@@ -55,8 +55,9 @@ export function Header() {
               <Sparkles className="h-5 w-5" />
             </div>
             <span className="font-serif text-lg font-semibold tracking-wide text-white">
-              Horizons <span className="text-gold">Profile</span>
+              Horizons <span className="text-gold">Arena</span>
             </span>
+
           </a>
 
           <nav className="hidden items-center gap-1 md:flex">
