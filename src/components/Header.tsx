@@ -20,8 +20,7 @@ const AUTH_SITE_URL = "https://horizons-auth.lovable.app";
 
 const GLOBAL_LINKS = [
   { label: "University", href: UNIVERSITY_URL, external: true, active: false },
-  { label: "Profile", href: "/", external: false, active: true },
-  { label: "Arena", href: ARENA_URL, external: true, active: false },
+  { label: "Arena", href: "/", external: false, active: true },
   { label: "Card Game", href: TCG_URL, external: true, active: false },
 ];
 
@@ -33,12 +32,13 @@ function redirectToAuth() {
 
 const LOCAL_LINKS: { to: string; label: string; exact?: boolean }[] = [
   { to: "/", label: "Home", exact: true },
-  { to: "/banca", label: "Bancă" },
-  { to: "/teste", label: "Teste" },
-  { to: "/clasament", label: "Clasament" },
-  { to: "/magazin", label: "Magazin" },
-  { to: "/purchase-credits", label: "Credite" },
+  { to: "/banca", label: "Bank" },
+  { to: "/teste", label: "Tests" },
+  { to: "/clasament", label: "Leaderboard" },
+  { to: "/magazin", label: "Shop" },
+  { to: "/purchase-credits", label: "Credits" },
 ];
+
 
 const ADMIN_ROLES = new Set(["admin", "administrator"]);
 
