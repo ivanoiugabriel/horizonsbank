@@ -121,7 +121,7 @@ export function Footer() {
 
         <div className="mt-14 border-t border-gold/15 pt-6">
           <p className="text-center font-sans text-xs tracking-wide text-[#F8F9FA]/55">
-            © 2026 Horizons Profile. All rights reserved.
+            © 2026 Horizons Arena. All rights reserved.
           </p>
         </div>
       </div>
