@@ -152,8 +152,9 @@ function MobileMenu({ onNavigate }: { onNavigate: () => void }) {
             <Sparkles className="h-5 w-5" />
           </div>
           <span className="font-serif text-base font-semibold text-white">
-            Horizons <span className="text-gold">Profile</span>
+            Horizons <span className="text-gold">Arena</span>
           </span>
+
         </div>
       </div>
 
