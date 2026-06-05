@@ -126,13 +126,15 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <div className="flex min-h-screen flex-col bg-midnight-deep">
-          <Header />
-          <main className="flex-1">
-            <Outlet />
-          </main>
-          <Footer />
-        </div>
+        <MaintenanceGate>
+          <div className="flex min-h-screen flex-col bg-midnight-deep">
+            <Header />
+            <main className="flex-1">
+              <Outlet />
+            </main>
+            <Footer />
+          </div>
+        </MaintenanceGate>
         <Toaster theme="dark" richColors />
       </AuthProvider>
     </QueryClientProvider>
