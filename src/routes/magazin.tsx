@@ -41,7 +41,7 @@ type InventoryRow = {
   card_id: string | null;
   used: boolean;
   acquired_at: string;
-  profile_shop_items: ShopItem | null;
+  arena_shop_items: ShopItem | null;
 };
 
 type CardRow = {
@@ -87,7 +87,7 @@ function MagazinPage() {
 
   const loadAll = useCallback(async () => {
     setFetching(true);
-    let q = supabase.from("profile_shop_items").select("*").order("price", { ascending: true });
+    let q = supabase.from("arena_shop_items").select("*").order("price", { ascending: true });
     if (!isAdmin) {
       q = q.eq("active", true).eq("is_archived", false).gt("total_stock", 0);
     }
@@ -101,13 +101,13 @@ function MagazinPage() {
         card_id: string | null;
         used: boolean;
         acquired_at: string;
-        profile_shop_items: ShopItem | null;
+        arena_shop_items: ShopItem | null;
       };
 
       // Fetch tot inventarul fără a elimina rândurile unde card_id este null.
       const { data, error: invErr } = await supabase
-        .from("profile_inventory")
-        .select("*, profile_shop_items(*)")
+        .from("arena_inventory")
+        .select("*, arena_shop_items(*)")
         .eq("user_id", userId);
       console.log("Inventory Data:", data);
       if (invErr) console.log("Inventory Error:", invErr);
@@ -118,16 +118,16 @@ function MagazinPage() {
 
       if (invErr) {
         const { data: baseRows, error: baseErr } = await supabase
-          .from("profile_inventory")
+          .from("arena_inventory")
           .select("*")
           .eq("user_id", userId)
           .order("acquired_at", { ascending: false });
         if (baseErr) console.log("Inventory fallback error:", baseErr);
 
-        const fallbackRows = ((baseRows as Omit<RawRow, "profile_shop_items">[]) ?? []).map(
+        const fallbackRows = ((baseRows as Omit<RawRow, "arena_shop_items">[]) ?? []).map(
           (row) => ({
             ...row,
-            profile_shop_items: null,
+            arena_shop_items: null,
           }),
         );
         const itemIds = Array.from(
@@ -136,7 +136,7 @@ function MagazinPage() {
         const shopItemsById: Record<string, ShopItem> = {};
         if (itemIds.length > 0) {
           const { data: fallbackItems, error: itemsErr } = await supabase
-            .from("profile_shop_items")
+            .from("arena_shop_items")
             .select("*")
             .in("id", itemIds);
           if (itemsErr) console.log("Inventory shop item fallback error:", itemsErr);
@@ -144,7 +144,7 @@ function MagazinPage() {
         }
         rawRows = fallbackRows.map((row) => ({
           ...row,
-          profile_shop_items: row.item_id ? (shopItemsById[row.item_id] ?? null) : null,
+          arena_shop_items: row.item_id ? (shopItemsById[row.item_id] ?? null) : null,
         }));
       }
 
@@ -164,7 +164,7 @@ function MagazinPage() {
         card_id: r.card_id,
         used: r.used,
         acquired_at: r.acquired_at,
-        profile_shop_items: r.profile_shop_items,
+        arena_shop_items: r.arena_shop_items,
       }));
       setInventory(merged);
     }
@@ -208,7 +208,7 @@ function MagazinPage() {
   };
 
   const handleUse = async (inv: InventoryRow) => {
-    if (!inv.profile_shop_items) return;
+    if (!inv.arena_shop_items) return;
     setBusy(inv.id);
     const { error } = await supabase.rpc("use_inventory_item", { p_inv: inv.id });
     setBusy(null);
@@ -216,7 +216,7 @@ function MagazinPage() {
       toast.error("Eroare: " + error.message);
       return;
     }
-    if (inv.profile_shop_items.category === "scutire") {
+    if (inv.arena_shop_items.category === "scutire") {
       toast.success("Cererea de scutire a fost trimisă către Decanat/Admin.");
     } else {
       toast.success("Articol folosit.");
@@ -403,7 +403,7 @@ function MagazinPage() {
                 ) : (
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {shopInventory.map((row) => {
-                      const it = row.profile_shop_items;
+                      const it = row.arena_shop_items;
                       const name = it?.name ?? "Articol indisponibil";
                       const category: ShopItem["category"] = it?.category ?? "altele";
                       const titleClean = name.replace(/^Titlu:\s*/i, "");

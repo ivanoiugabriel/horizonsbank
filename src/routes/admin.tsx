@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap } from "lucide-react";
+import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, Pencil } from "lucide-react";
+import { toast } from "sonner";
+
 import { useAuth } from "@/hooks/useAuth";
 import { supabase, type Profile, type Faculty } from "@/lib/supabase";
 
@@ -164,8 +166,15 @@ function AdminDashboard() {
                       >
                         <X className="h-3.5 w-3.5" /> Respinge
                       </button>
+                      <button
+                        onClick={() => toast("Edit mode coming soon")}
+                        className="inline-flex items-center gap-1.5 rounded-sm border border-gold/40 bg-gold/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold hover:bg-gold/20"
+                      >
+                        <Pencil className="h-3.5 w-3.5" /> Edit
+                      </button>
                     </>
                   }
+
                 />
               ))}
             </ul>
@@ -178,7 +187,19 @@ function AdminDashboard() {
           ) : (
             <ul className="divide-y divide-white/5">
               {approved.map((r) => (
-                <RowItem key={r.id} row={r} />
+                <RowItem
+                  key={r.id}
+                  row={r}
+                  actions={
+                    <button
+                      onClick={() => toast("Edit mode coming soon")}
+                      className="inline-flex items-center gap-1.5 rounded-sm border border-gold/40 bg-gold/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold hover:bg-gold/20"
+                    >
+                      <Pencil className="h-3.5 w-3.5" /> Edit
+                    </button>
+                  }
+                />
+
               ))}
             </ul>
           )}

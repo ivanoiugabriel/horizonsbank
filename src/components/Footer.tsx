@@ -2,28 +2,27 @@ import { Link } from "@tanstack/react-router";
 import { Sparkles, Facebook, Instagram, Youtube } from "lucide-react";
 
 const UNIVERSITY_URL = "https://horizons-university.lovable.app";
-const ARENA_URL = "https://horizons-arena.lovable.app";
 const TCG_URL = "https://horizons-cardgame.lovable.app";
 
 const ECOSYSTEM = [
   { label: "University", href: UNIVERSITY_URL, external: true },
-  { label: "Profile", href: "/", external: false },
-  { label: "Arena", href: ARENA_URL, external: true },
+  { label: "Arena", href: "/", external: false },
   { label: "Card Game", href: TCG_URL, external: true },
 ];
 
 const NAVIGATION: { to: string; label: string }[] = [
   { to: "/", label: "Home" },
-  { to: "/banca", label: "Bancă" },
-  { to: "/teste", label: "Teste" },
-  { to: "/clasament", label: "Clasament" },
-  { to: "/magazin", label: "Magazin" },
+  { to: "/banca", label: "Bank" },
+  { to: "/teste", label: "Tests" },
+  { to: "/clasament", label: "Leaderboard" },
+  { to: "/magazin", label: "Shop" },
 ];
 
 const LEGAL: { to: string; label: string }[] = [
-  { to: "/", label: "Terms & Conditions" },
-  { to: "/", label: "Privacy Policy" },
+  { to: "/terms", label: "Terms & Conditions" },
+  { to: "/privacy", label: "Privacy Policy" },
 ];
+
 
 function TikTokIcon({ className }: { className?: string }) {
   return (
@@ -54,11 +53,11 @@ export function Footer() {
                 <Sparkles className="h-5 w-5" />
               </div>
               <span className="font-serif text-lg font-semibold tracking-wide">
-                Horizons <span className="text-gold">Profile</span>
+                Horizons <span className="text-gold">Arena</span>
               </span>
             </div>
             <p className="mb-6 max-w-xs font-sans text-sm leading-relaxed text-[#F8F9FA]/70">
-              Hub-ul personal al ecosistemului Horizons. Gestionează creditele, testele și progresul tău academic într-un singur loc.
+              The competitive arena of the Horizons ecosystem. Manage credits, take tests, and climb the leaderboard — all in one place.
             </p>
             <div className="flex items-center gap-3">
               {SOCIALS.map(({ label, Icon }) => (
@@ -122,7 +121,7 @@ export function Footer() {
 
         <div className="mt-14 border-t border-gold/15 pt-6">
           <p className="text-center font-sans text-xs tracking-wide text-[#F8F9FA]/55">
-            © 2026 Horizons Profile. All rights reserved.
+            © 2026 Horizons Arena. All rights reserved.
           </p>
         </div>
       </div>

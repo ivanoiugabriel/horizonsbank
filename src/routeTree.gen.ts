@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UpdatePasswordRouteImport } from './routes/update-password'
 import { Route as TesteRouteImport } from './routes/teste'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as PurchaseCreditsRouteImport } from './routes/purchase-credits'
 import { Route as ProfilRouteImport } from './routes/profil'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as MagazinRouteImport } from './routes/magazin'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ClasamentRouteImport } from './routes/clasament'
@@ -32,6 +34,11 @@ const TesteRoute = TesteRouteImport.update({
   path: '/teste',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -45,6 +52,11 @@ const PurchaseCreditsRoute = PurchaseCreditsRouteImport.update({
 const ProfilRoute = ProfilRouteImport.update({
   id: '/profil',
   path: '/profil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MagazinRoute = MagazinRouteImport.update({
@@ -91,9 +103,11 @@ export interface FileRoutesByFullPath {
   '/clasament': typeof ClasamentRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/magazin': typeof MagazinRoute
+  '/privacy': typeof PrivacyRoute
   '/profil': typeof ProfilRoute
   '/purchase-credits': typeof PurchaseCreditsRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/teste': typeof TesteRoute
   '/update-password': typeof UpdatePasswordRoute
 }
@@ -105,9 +119,11 @@ export interface FileRoutesByTo {
   '/clasament': typeof ClasamentRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/magazin': typeof MagazinRoute
+  '/privacy': typeof PrivacyRoute
   '/profil': typeof ProfilRoute
   '/purchase-credits': typeof PurchaseCreditsRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/teste': typeof TesteRoute
   '/update-password': typeof UpdatePasswordRoute
 }
@@ -120,9 +136,11 @@ export interface FileRoutesById {
   '/clasament': typeof ClasamentRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/magazin': typeof MagazinRoute
+  '/privacy': typeof PrivacyRoute
   '/profil': typeof ProfilRoute
   '/purchase-credits': typeof PurchaseCreditsRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/teste': typeof TesteRoute
   '/update-password': typeof UpdatePasswordRoute
 }
@@ -136,9 +154,11 @@ export interface FileRouteTypes {
     | '/clasament'
     | '/forgot-password'
     | '/magazin'
+    | '/privacy'
     | '/profil'
     | '/purchase-credits'
     | '/settings'
+    | '/terms'
     | '/teste'
     | '/update-password'
   fileRoutesByTo: FileRoutesByTo
@@ -150,9 +170,11 @@ export interface FileRouteTypes {
     | '/clasament'
     | '/forgot-password'
     | '/magazin'
+    | '/privacy'
     | '/profil'
     | '/purchase-credits'
     | '/settings'
+    | '/terms'
     | '/teste'
     | '/update-password'
   id:
@@ -164,9 +186,11 @@ export interface FileRouteTypes {
     | '/clasament'
     | '/forgot-password'
     | '/magazin'
+    | '/privacy'
     | '/profil'
     | '/purchase-credits'
     | '/settings'
+    | '/terms'
     | '/teste'
     | '/update-password'
   fileRoutesById: FileRoutesById
@@ -179,9 +203,11 @@ export interface RootRouteChildren {
   ClasamentRoute: typeof ClasamentRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   MagazinRoute: typeof MagazinRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfilRoute: typeof ProfilRoute
   PurchaseCreditsRoute: typeof PurchaseCreditsRoute
   SettingsRoute: typeof SettingsRoute
+  TermsRoute: typeof TermsRoute
   TesteRoute: typeof TesteRoute
   UpdatePasswordRoute: typeof UpdatePasswordRoute
 }
@@ -200,6 +226,13 @@ declare module '@tanstack/react-router' {
       path: '/teste'
       fullPath: '/teste'
       preLoaderRoute: typeof TesteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -221,6 +254,13 @@ declare module '@tanstack/react-router' {
       path: '/profil'
       fullPath: '/profil'
       preLoaderRoute: typeof ProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/magazin': {
@@ -283,9 +323,11 @@ const rootRouteChildren: RootRouteChildren = {
   ClasamentRoute: ClasamentRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   MagazinRoute: MagazinRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfilRoute: ProfilRoute,
   PurchaseCreditsRoute: PurchaseCreditsRoute,
   SettingsRoute: SettingsRoute,
+  TermsRoute: TermsRoute,
   TesteRoute: TesteRoute,
   UpdatePasswordRoute: UpdatePasswordRoute,
 }
