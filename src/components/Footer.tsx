@@ -57,7 +57,7 @@ export function Footer() {
               </span>
             </div>
             <p className="mb-6 max-w-xs font-sans text-sm leading-relaxed text-[#F8F9FA]/70">
-              Hub-ul personal al ecosistemului Horizons. Gestionează creditele, testele și progresul tău academic într-un singur loc.
+              The competitive arena of the Horizons ecosystem. Manage credits, take tests, and climb the leaderboard — all in one place.
             </p>
             <div className="flex items-center gap-3">
               {SOCIALS.map(({ label, Icon }) => (
