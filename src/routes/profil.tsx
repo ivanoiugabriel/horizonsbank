@@ -1,92 +1,463 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Wallet, Sparkles, GraduationCap, type LucideIcon } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import {
+  User,
+  GraduationCap,
+  Crown,
+  Grid,
+  LogOut,
+  Check,
+  ExternalLink,
+  Loader2,
+  ShieldCheck,
+} from "lucide-react";
+import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase, parseSectorKey, SECTOR_TOKENS } from "@/lib/supabase";
 
 export const Route = createFileRoute("/profil")({
-  component: Profil,
+  component: ProfilePage,
   head: () => ({
     meta: [{ title: "My Profile — Horizons Arena" }],
   }),
 });
 
-type Card = {
-  to: string;
-  title: string;
-  description: string;
-  Icon: LucideIcon;
-};
+type TabKey = "settings" | "academic" | "subs" | "hub";
 
-const CARDS: Card[] = [
-  {
-    to: "/banca",
-    title: "Bank",
-    description: "Manage Horizons credits and view transaction history.",
-    Icon: Wallet,
-  },
-  {
-    to: "/magazin",
-    title: "Shop",
-    description: "Spend Horizons credits on titles and cosmetics.",
-    Icon: Sparkles,
-  },
-  {
-    to: "/profil",
-    title: "Profile",
-    description: "Your academic profile and faculty info.",
-    Icon: GraduationCap,
-  },
+const TABS: { key: TabKey; label: string; Icon: typeof User }[] = [
+  { key: "settings", label: "Profile Settings", Icon: User },
+  { key: "academic", label: "Academic Status", Icon: GraduationCap },
+  { key: "subs", label: "Subscriptions & Endowments", Icon: Crown },
+  { key: "hub", label: "Ecosystem Hub", Icon: Grid },
 ];
 
-function Profil() {
-  const { profile, session } = useAuth();
-  const name =
-    profile?.full_name?.trim() ||
-    session?.user?.email?.split("@")[0] ||
-    "Student";
-  const faculty = profile?.faculty
-    ? `${profile.faculty.code} — ${profile.faculty.name}`
-    : "No faculty assigned";
+const UNIVERSITY_URL = "https://horizons-university.lovable.app";
+const ARENA_URL = "https://horizons-arena.lovable.app";
+const TCG_URL = "https://horizons-cardgame.lovable.app";
+const SHOP_URL = "https://horizons-shop.lovable.app";
+
+function initials(name: string | null | undefined, email: string | null | undefined) {
+  const src = (name || email || "?").trim();
+  const parts = src.split(/\s+/).filter(Boolean);
+  const letters = parts.length >= 2 ? parts[0][0] + parts[1][0] : src.slice(0, 2);
+  return letters.toUpperCase();
+}
+
+function ProfilePage() {
+  const { session, profile, loading, signOut, refreshProfile } = useAuth();
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<TabKey>("settings");
+
+  useEffect(() => {
+    if (!loading && !session?.user) {
+      navigate({ to: "/" });
+    }
+  }, [loading, session, navigate]);
+
+  if (loading || !session?.user) {
+    return (
+      <div className="min-h-screen bg-midnight-deep flex items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-gold" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-midnight-deep text-white">
-      <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
-        <header className="border-b border-gold/20 pb-10 mb-12">
+      <div className="mx-auto max-w-7xl px-6 py-12 md:py-16">
+        {/* Header */}
+        <header className="border-b border-gold/20 pb-8 mb-10">
           <p className="font-serif text-xs uppercase tracking-[0.35em] text-gold mb-3">
-            My Profile
+            Arena Profile
           </p>
-          <h1 className="font-serif text-4xl md:text-5xl text-white">
-            Hello, <span className="text-gold">{name}</span>
-          </h1>
-          <p className="mt-3 font-sans text-base text-white/70">
-            <span className="text-white/50">Faculty:</span> {faculty}
+          <h1 className="font-serif text-4xl md:text-5xl text-white">My Profile</h1>
+          <p className="mt-3 font-sans text-base text-white/65 max-w-2xl">
+            Manage your gladiator identity, faculty standing, and arena privileges.
           </p>
-          {typeof profile?.credits === "number" && (
-            <p className="mt-2 font-serif text-sm uppercase tracking-[0.25em] text-gold/90">
-              {profile.credits} Credits
-            </p>
-          )}
         </header>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {CARDS.map(({ to, title, description, Icon }) => (
-            <Link
-              key={title}
-              to={to as never}
-              className="group flex flex-col rounded-md border border-gold/20 bg-midnight/60 p-8 transition-all hover:border-gold hover:bg-midnight hover:-translate-y-1"
+        <div className="grid grid-cols-1 md:grid-cols-[250px_1fr] gap-10">
+          {/* Sidebar */}
+          <aside className="space-y-1">
+            {TABS.map(({ key, label, Icon }) => {
+              const isActive = activeTab === key;
+              return (
+                <button
+                  key={key}
+                  onClick={() => setActiveTab(key)}
+                  className={`flex w-full items-center gap-3 border-l-2 px-4 py-3 text-left font-serif text-sm uppercase tracking-[0.15em] transition-colors ${
+                    isActive
+                      ? "border-gold text-gold bg-gold/5"
+                      : "border-transparent text-white/65 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+
+            <div className="my-4 border-t border-gold/15" />
+
+            <button
+              onClick={async () => {
+                await signOut();
+                navigate({ to: "/" });
+              }}
+              className="flex w-full items-center gap-3 border-l-2 border-transparent px-4 py-3 text-left font-serif text-sm uppercase tracking-[0.15em] text-[#e57373] transition-colors hover:bg-[#e57373]/10"
             >
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-sm border border-gold/40 bg-midnight-deep text-gold transition-colors group-hover:bg-gold group-hover:text-midnight">
-                <Icon className="h-6 w-6" />
-              </div>
-              <h3 className="font-serif text-2xl text-white mb-2 group-hover:text-gold transition-colors">
-                {title}
-              </h3>
-              <p className="font-sans text-sm leading-relaxed text-white/65">
-                {description}
-              </p>
-            </Link>
-          ))}
+              <LogOut className="h-4 w-4 shrink-0" />
+              <span>Sign Out</span>
+            </button>
+          </aside>
+
+          {/* Content */}
+          <section>
+            {activeTab === "settings" && (
+              <ProfileSettings
+                session={session}
+                profile={profile}
+                refreshProfile={refreshProfile}
+              />
+            )}
+            {activeTab === "academic" && (
+              <AcademicStatus session={session} profile={profile} />
+            )}
+            {activeTab === "subs" && <Subscriptions />}
+            {activeTab === "hub" && <EcosystemHub />}
+          </section>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* -------------------- Tab 1: Profile Settings -------------------- */
+
+function ProfileSettings({
+  session,
+  profile,
+  refreshProfile,
+}: {
+  session: NonNullable<ReturnType<typeof useAuth>["session"]>;
+  profile: ReturnType<typeof useAuth>["profile"];
+  refreshProfile: ReturnType<typeof useAuth>["refreshProfile"];
+}) {
+  const email = session.user.email ?? "";
+  const [fullName, setFullName] = useState(profile?.full_name ?? "");
+  const [username, setUsername] = useState(profile?.username ?? "");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setFullName(profile?.full_name ?? "");
+    setUsername(profile?.username ?? "");
+  }, [profile?.full_name, profile?.username]);
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        full_name: fullName.trim() || null,
+        username: username.trim() || null,
+      })
+      .eq("id", session.user.id);
+    setSaving(false);
+    if (error) {
+      toast.error("Failed to update profile", { description: error.message });
+    } else {
+      toast.success("Profile updated");
+      await refreshProfile();
+    }
+  };
+
+  const name = fullName || profile?.full_name || email;
+
+  return (
+    <div className="rounded-md border border-gold/20 bg-midnight/40 p-8">
+      <div className="flex items-center gap-5 border-b border-gold/15 pb-6 mb-8">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full border border-gold/50 bg-midnight text-base font-semibold uppercase tracking-wider text-gold">
+          {initials(name, email)}
+        </div>
+        <div className="min-w-0">
+          <h2 className="font-serif text-2xl text-white truncate">
+            {profile?.full_name || email.split("@")[0]}
+          </h2>
+          <p className="font-sans text-sm text-white/55 truncate">{email}</p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSave} className="space-y-6 max-w-xl">
+        <Field label="Email">
+          <input
+            type="email"
+            value={email}
+            disabled
+            className="w-full rounded-sm border border-white/10 bg-midnight-deep/60 px-4 py-2.5 font-sans text-sm text-white/50 cursor-not-allowed"
+          />
+        </Field>
+
+        <Field label="Display Name">
+          <input
+            type="text"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="Your full name"
+            className="w-full rounded-sm border border-gold/20 bg-midnight-deep/60 px-4 py-2.5 font-sans text-sm text-white placeholder:text-white/30 focus:border-gold focus:outline-none"
+          />
+        </Field>
+
+        <Field label="Username">
+          <input
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="username"
+            className="w-full rounded-sm border border-gold/20 bg-midnight-deep/60 px-4 py-2.5 font-sans text-sm text-white placeholder:text-white/30 focus:border-gold focus:outline-none"
+          />
+        </Field>
+
+        <button
+          type="submit"
+          disabled={saving}
+          className="inline-flex items-center gap-2 rounded-sm bg-gold px-6 py-2.5 font-serif text-sm uppercase tracking-[0.25em] text-midnight-deep transition-colors hover:bg-gold-light disabled:opacity-60"
+        >
+          {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+          Save Changes
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="block font-serif text-xs uppercase tracking-[0.25em] text-gold/80 mb-2">
+        {label}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+/* -------------------- Tab 2: Academic Status -------------------- */
+
+function AcademicStatus({
+  session,
+  profile,
+}: {
+  session: NonNullable<ReturnType<typeof useAuth>["session"]>;
+  profile: ReturnType<typeof useAuth>["profile"];
+}) {
+  const email = session.user.email ?? "";
+  const name = profile?.full_name || email.split("@")[0];
+  const role = profile?.role ?? "student";
+  const faculty = profile?.faculty;
+  const sectorKey = parseSectorKey(faculty?.sector);
+  const sector = sectorKey ? SECTOR_TOKENS[sectorKey] : null;
+
+  return (
+    <div className="rounded-md border border-gold/30 bg-gradient-to-br from-midnight to-midnight-deep p-8 shadow-[0_0_40px_-15px_rgba(198,163,87,0.4)]">
+      <div className="flex items-start justify-between border-b border-gold/20 pb-5 mb-6">
+        <div>
+          <p className="font-serif text-[10px] uppercase tracking-[0.35em] text-gold/80">
+            Horizons Registry
+          </p>
+          <h2 className="font-serif text-2xl text-white mt-1">Scholar ID Card</h2>
+        </div>
+        <ShieldCheck className="h-8 w-8 text-gold" />
+      </div>
+
+      <dl className="space-y-5">
+        <Row label="Scholar">
+          <p className="font-serif text-lg text-white">{name}</p>
+          <p className="font-sans text-xs text-white/55">{email}</p>
+        </Row>
+
+        <Row label="Role">
+          <div className="flex items-center gap-3">
+            <span className="font-serif text-base text-white capitalize">{role}</span>
+            <span className="inline-flex items-center gap-1 rounded-sm border border-green-500/40 bg-green-500/10 px-2 py-0.5 font-serif text-[10px] uppercase tracking-[0.2em] text-green-400">
+              <Check className="h-3 w-3" /> Approved
+            </span>
+          </div>
+        </Row>
+
+        <Row label="Faculty">
+          {faculty ? (
+            <div>
+              <p className="font-serif text-base text-white">{faculty.name}</p>
+              <p className="font-sans text-xs text-white/55">Code: {faculty.code}</p>
+            </div>
+          ) : (
+            <p className="font-sans text-sm text-white/50">No faculty assigned</p>
+          )}
+        </Row>
+
+        <Row label="Color Sector">
+          {sector ? (
+            <div className="flex items-center gap-3">
+              <span className={`h-4 w-4 rounded-full ${sector.dotClass}`} />
+              <span className={`font-serif text-base ${sector.textClass}`}>
+                {sector.label}
+              </span>
+            </div>
+          ) : (
+            <p className="font-sans text-sm text-white/50">—</p>
+          )}
+        </Row>
+
+        <Row label="Credits">
+          <p className="font-serif text-xl text-gold">
+            {typeof profile?.credits === "number" ? profile.credits : 0}
+          </p>
+        </Row>
+      </dl>
+    </div>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[140px_1fr] gap-4 items-start">
+      <dt className="font-serif text-[10px] uppercase tracking-[0.25em] text-gold/70 pt-1">
+        {label}
+      </dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+/* -------------------- Tab 3: Subscriptions -------------------- */
+
+function Subscriptions() {
+  const tiers = [
+    {
+      name: "Free Academic",
+      price: "$0",
+      period: "forever",
+      features: ["Arena access", "Basic profile", "Standard support"],
+      cta: "Current Plan",
+      disabled: true,
+      premium: false,
+    },
+    {
+      name: "Silver Quill",
+      price: "$9",
+      period: "/ month",
+      features: ["All Free perks", "Silver title", "Priority support"],
+      cta: "Endow This Tier",
+      disabled: false,
+      premium: false,
+    },
+    {
+      name: "Golden Laureate",
+      price: "$29",
+      period: "/ month",
+      features: [
+        "All Silver perks",
+        "Exclusive gold cosmetics",
+        "Early access to events",
+        "Laureate badge",
+      ],
+      cta: "Endow This Tier",
+      disabled: false,
+      premium: true,
+    },
+  ];
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      {tiers.map((t) => (
+        <div
+          key={t.name}
+          className={`rounded-md p-6 flex flex-col ${
+            t.premium
+              ? "border border-gold bg-gradient-to-b from-gold/10 to-midnight shadow-[0_0_30px_-5px_rgba(198,163,87,0.5)]"
+              : "border border-gold/20 bg-midnight/40"
+          }`}
+        >
+          <h3 className="font-serif text-xl text-white">{t.name}</h3>
+          <div className="mt-3 mb-5">
+            <span className="font-serif text-4xl text-gold">{t.price}</span>
+            <span className="font-sans text-xs text-white/55 ml-1">{t.period}</span>
+          </div>
+          <ul className="space-y-2 mb-6 flex-1">
+            {t.features.map((f) => (
+              <li
+                key={f}
+                className="flex items-start gap-2 font-sans text-sm text-white/75"
+              >
+                <Check className="h-4 w-4 text-gold mt-0.5 shrink-0" />
+                {f}
+              </li>
+            ))}
+          </ul>
+          <button
+            disabled={t.disabled}
+            onClick={() => !t.disabled && toast("Endowment coming soon")}
+            className={`w-full rounded-sm py-2.5 font-serif text-xs uppercase tracking-[0.25em] transition-colors ${
+              t.disabled
+                ? "border border-white/15 text-white/40 cursor-not-allowed"
+                : t.premium
+                  ? "bg-gold text-midnight-deep hover:bg-gold-light"
+                  : "border border-gold text-gold hover:bg-gold hover:text-midnight-deep"
+            }`}
+          >
+            {t.cta}
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* -------------------- Tab 4: Ecosystem Hub -------------------- */
+
+function EcosystemHub() {
+  const cards = [
+    {
+      title: "Horizons University",
+      description: "Lectures, courses, and academic life.",
+      href: UNIVERSITY_URL,
+    },
+    {
+      title: "TCG Hub",
+      description: "Collect, trade, and battle with cards.",
+      href: TCG_URL,
+    },
+    {
+      title: "Arena",
+      description: "Compete, climb the leaderboard.",
+      href: ARENA_URL,
+    },
+    {
+      title: "Physical Shop",
+      description: "Merch, books, and collectibles.",
+      href: SHOP_URL,
+    },
+  ];
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {cards.map((c) => (
+        <a
+          key={c.title}
+          href={c.href}
+          target="_blank"
+          rel="noreferrer"
+          className="group flex items-start justify-between gap-4 rounded-md border border-gold/20 bg-midnight/40 p-6 transition-all hover:border-gold hover:bg-midnight hover:-translate-y-1"
+        >
+          <div>
+            <h3 className="font-serif text-xl text-white group-hover:text-gold transition-colors">
+              {c.title}
+            </h3>
+            <p className="mt-2 font-sans text-sm text-white/65">{c.description}</p>
+          </div>
+          <ExternalLink className="h-5 w-5 text-gold/70 shrink-0 mt-1" />
+        </a>
+      ))}
     </div>
   );
 }
