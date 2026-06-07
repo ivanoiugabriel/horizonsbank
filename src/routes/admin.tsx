@@ -32,6 +32,8 @@ function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<{ code: string; message: string } | null>(null);
+  const [tab, setTab] = useState<AdminTab>("users");
+
 
   useEffect(() => {
     if (authLoading) return;
