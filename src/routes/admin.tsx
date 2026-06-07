@@ -263,6 +263,33 @@ function EmptyState({ label }: { label: string }) {
   return <div className="flex items-center justify-center px-6 py-14 text-sm text-white/45">{label}</div>;
 }
 
+function TabButton({
+  active,
+  onClick,
+  icon,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`inline-flex items-center gap-2 px-5 py-3 font-serif text-xs uppercase tracking-[0.25em] border-b-2 transition-colors ${
+        active
+          ? "border-gold text-gold bg-gold/5"
+          : "border-transparent text-white/55 hover:text-white"
+      }`}
+    >
+      {icon}
+      {children}
+    </button>
+  );
+}
+
+
 function RowItem({ row, actions }: { row: Row; actions?: React.ReactNode }) {
   const name = row.full_name ?? row.username ?? "Unnamed";
   const inits = (name || row.email || "?")
