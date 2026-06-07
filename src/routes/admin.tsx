@@ -1,12 +1,16 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, Pencil } from "lucide-react";
+import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, Pencil, Users, Gamepad2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/useAuth";
 import { supabase, type Profile, type Faculty } from "@/lib/supabase";
+import { RouletteManager } from "@/components/admin/RouletteManager";
+import { QuizManager } from "@/components/admin/QuizManager";
 
 const ADMIN_ROLES = new Set(["admin", "administrator"]);
+type AdminTab = "users" | "games";
+
 
 export const Route = createFileRoute("/admin")({
   component: AdminDashboard,
@@ -28,6 +32,8 @@ function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<{ code: string; message: string } | null>(null);
+  const [tab, setTab] = useState<AdminTab>("users");
+
 
   useEffect(() => {
     if (authLoading) return;
@@ -117,96 +123,116 @@ function AdminDashboard() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-center">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Caută email, nume sau facultate…"
-              className="w-full rounded-md border border-white/10 bg-midnight/60 pl-11 pr-4 py-3 text-sm text-white placeholder:text-white/40 focus:border-gold focus:outline-none"
-            />
-          </div>
-          <button
-            onClick={fetchData}
-            disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-md border border-white/10 bg-midnight/60 px-5 py-3 font-serif text-xs uppercase tracking-[0.25em] text-white/85 transition-colors hover:border-gold/50 hover:text-gold disabled:opacity-60"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-            Reîmprospătează
-          </button>
+        {/* Tab Navigation */}
+        <div className="mt-8 flex border-b border-white/10">
+          <TabButton active={tab === "users"} onClick={() => setTab("users")} icon={<Users className="h-4 w-4" />}>
+            User Management
+          </TabButton>
+          <TabButton active={tab === "games"} onClick={() => setTab("games")} icon={<Gamepad2 className="h-4 w-4" />}>
+            Game Manager
+          </TabButton>
         </div>
 
-        {error && (
-          <div className="mt-6 rounded-md border border-[#e57373]/40 bg-[#e57373]/10 px-4 py-3 text-sm text-[#e57373]">
-            <strong>{error.code}:</strong> {error.message}
-          </div>
+        {tab === "users" && (
+          <>
+            <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-center">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Caută email, nume sau facultate…"
+                  className="w-full rounded-md border border-white/10 bg-midnight/60 pl-11 pr-4 py-3 text-sm text-white placeholder:text-white/40 focus:border-gold focus:outline-none"
+                />
+              </div>
+              <button
+                onClick={fetchData}
+                disabled={loading}
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-white/10 bg-midnight/60 px-5 py-3 font-serif text-xs uppercase tracking-[0.25em] text-white/85 transition-colors hover:border-gold/50 hover:text-gold disabled:opacity-60"
+              >
+                <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+                Reîmprospătează
+              </button>
+            </div>
+
+            {error && (
+              <div className="mt-6 rounded-md border border-[#e57373]/40 bg-[#e57373]/10 px-4 py-3 text-sm text-[#e57373]">
+                <strong>{error.code}:</strong> {error.message}
+              </div>
+            )}
+
+            <SectionCard title="Cereri în așteptare" count={pending.length} className="mt-10">
+              {pending.length === 0 ? (
+                <EmptyState label="Nicio cerere în așteptare." />
+              ) : (
+                <ul className="divide-y divide-white/5">
+                  {pending.map((r) => (
+                    <RowItem
+                      key={r.id}
+                      row={r}
+                      actions={
+                        <>
+                          <button
+                            onClick={() => updateStatus(r.id, "approved")}
+                            className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-400/40 bg-emerald-400/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-emerald-300 hover:bg-emerald-400/20"
+                          >
+                            <Check className="h-3.5 w-3.5" /> Aprobă
+                          </button>
+                          <button
+                            onClick={() => updateStatus(r.id, "rejected")}
+                            className="inline-flex items-center gap-1.5 rounded-sm border border-[#e57373]/40 bg-[#e57373]/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-[#e57373] hover:bg-[#e57373]/20"
+                          >
+                            <X className="h-3.5 w-3.5" /> Respinge
+                          </button>
+                          <button
+                            onClick={() => toast("Edit mode coming soon")}
+                            className="inline-flex items-center gap-1.5 rounded-sm border border-gold/40 bg-gold/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold hover:bg-gold/20"
+                          >
+                            <Pencil className="h-3.5 w-3.5" /> Edit
+                          </button>
+                        </>
+                      }
+                    />
+                  ))}
+                </ul>
+              )}
+            </SectionCard>
+
+            <SectionCard title="Utilizatori aprobați" count={approved.length} className="mt-8">
+              {approved.length === 0 ? (
+                <EmptyState label="Niciun utilizator aprobat." />
+              ) : (
+                <ul className="divide-y divide-white/5">
+                  {approved.map((r) => (
+                    <RowItem
+                      key={r.id}
+                      row={r}
+                      actions={
+                        <button
+                          onClick={() => toast("Edit mode coming soon")}
+                          className="inline-flex items-center gap-1.5 rounded-sm border border-gold/40 bg-gold/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold hover:bg-gold/20"
+                        >
+                          <Pencil className="h-3.5 w-3.5" /> Edit
+                        </button>
+                      }
+                    />
+                  ))}
+                </ul>
+              )}
+            </SectionCard>
+          </>
         )}
 
-        <SectionCard title="Cereri în așteptare" count={pending.length} className="mt-10">
-          {pending.length === 0 ? (
-            <EmptyState label="Nicio cerere în așteptare." />
-          ) : (
-            <ul className="divide-y divide-white/5">
-              {pending.map((r) => (
-                <RowItem
-                  key={r.id}
-                  row={r}
-                  actions={
-                    <>
-                      <button
-                        onClick={() => updateStatus(r.id, "approved")}
-                        className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-400/40 bg-emerald-400/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-emerald-300 hover:bg-emerald-400/20"
-                      >
-                        <Check className="h-3.5 w-3.5" /> Aprobă
-                      </button>
-                      <button
-                        onClick={() => updateStatus(r.id, "rejected")}
-                        className="inline-flex items-center gap-1.5 rounded-sm border border-[#e57373]/40 bg-[#e57373]/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-[#e57373] hover:bg-[#e57373]/20"
-                      >
-                        <X className="h-3.5 w-3.5" /> Respinge
-                      </button>
-                      <button
-                        onClick={() => toast("Edit mode coming soon")}
-                        className="inline-flex items-center gap-1.5 rounded-sm border border-gold/40 bg-gold/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold hover:bg-gold/20"
-                      >
-                        <Pencil className="h-3.5 w-3.5" /> Edit
-                      </button>
-                    </>
-                  }
-
-                />
-              ))}
-            </ul>
-          )}
-        </SectionCard>
-
-        <SectionCard title="Utilizatori aprobați" count={approved.length} className="mt-8">
-          {approved.length === 0 ? (
-            <EmptyState label="Niciun utilizator aprobat." />
-          ) : (
-            <ul className="divide-y divide-white/5">
-              {approved.map((r) => (
-                <RowItem
-                  key={r.id}
-                  row={r}
-                  actions={
-                    <button
-                      onClick={() => toast("Edit mode coming soon")}
-                      className="inline-flex items-center gap-1.5 rounded-sm border border-gold/40 bg-gold/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold hover:bg-gold/20"
-                    >
-                      <Pencil className="h-3.5 w-3.5" /> Edit
-                    </button>
-                  }
-                />
-
-              ))}
-            </ul>
-          )}
-        </SectionCard>
+        {tab === "games" && (
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <RouletteManager />
+            <QuizManager />
+          </div>
+        )}
       </div>
     </div>
   );
+
 }
 
 function SectionCard({
@@ -236,6 +262,33 @@ function SectionCard({
 function EmptyState({ label }: { label: string }) {
   return <div className="flex items-center justify-center px-6 py-14 text-sm text-white/45">{label}</div>;
 }
+
+function TabButton({
+  active,
+  onClick,
+  icon,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`inline-flex items-center gap-2 px-5 py-3 font-serif text-xs uppercase tracking-[0.25em] border-b-2 transition-colors ${
+        active
+          ? "border-gold text-gold bg-gold/5"
+          : "border-transparent text-white/55 hover:text-white"
+      }`}
+    >
+      {icon}
+      {children}
+    </button>
+  );
+}
+
 
 function RowItem({ row, actions }: { row: Row; actions?: React.ReactNode }) {
   const name = row.full_name ?? row.username ?? "Unnamed";
