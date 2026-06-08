@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase, type Profile, type Faculty } from "@/lib/supabase";
 import { RouletteManager } from "@/components/admin/RouletteManager";
 import { QuizManager } from "@/components/admin/QuizManager";
+import { ExistingTests } from "@/components/admin/ExistingTests";
 
 const ADMIN_ROLES = new Set(["admin", "administrator"]);
 type AdminTab = "users" | "games";
