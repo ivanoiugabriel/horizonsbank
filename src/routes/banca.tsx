@@ -3,15 +3,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase, type Transaction } from "@/lib/supabase";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Lock, ArrowDownLeft, ArrowUpRight, Wifi } from "lucide-react";
+import { Lock, Wifi } from "lucide-react";
 
 export const Route = createFileRoute("/banca")({
   component: BancaPage,
@@ -20,15 +12,26 @@ export const Route = createFileRoute("/banca")({
 function BancaPage() {
   const { session, profile, loading } = useAuth();
   const [txs, setTxs] = useState<Transaction[]>([]);
+  const [txLoading, setTxLoading] = useState(true);
+  const [txError, setTxError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!session?.user) return;
+    setTxLoading(true);
+    setTxError(null);
     supabase
       .from("arena_transactions")
-      .select("*")
+      .select("id, user_id, amount, description, type, created_at")
       .eq("user_id", session.user.id)
       .order("created_at", { ascending: false })
-      .then(({ data }) => setTxs((data as Transaction[]) ?? []));
+      .then(({ data, error }) => {
+        if (error) {
+          console.error("[banca] failed to load transactions:", error);
+          setTxError(error.message);
+        }
+        setTxs((data as Transaction[]) ?? []);
+        setTxLoading(false);
+      });
   }, [session?.user?.id]);
 
   if (loading) return <div className="p-12 text-center text-muted-foreground">Se încarcă...</div>;
