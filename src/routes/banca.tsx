@@ -65,51 +65,52 @@ function BancaPage() {
             <CardTitle>Istoric tranzacții</CardTitle>
             <CardDescription>Toate creditele câștigate și cheltuite.</CardDescription>
           </CardHeader>
-          <CardContent>
-            {txs.length === 0 ? (
+          <CardContent className="p-0">
+            {txLoading ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">Se încarcă...</p>
+            ) : txError ? (
+              <p className="py-8 text-center text-sm text-rose-400">
+                Eroare la încărcare: {txError}
+              </p>
+            ) : txs.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
                 Nicio tranzacție încă.
               </p>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Data</TableHead>
-                    <TableHead>Descriere</TableHead>
-                    <TableHead>Tip</TableHead>
-                    <TableHead className="text-right">Sumă</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {txs.map((t) => (
-                    <TableRow key={t.id}>
-                      <TableCell className="text-muted-foreground">
-                        {new Date(t.created_at).toLocaleDateString("ro-RO")}
-                      </TableCell>
-                      <TableCell>{t.description}</TableCell>
-                      <TableCell>
-                        {t.type === "earn" ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-400">
-                            <ArrowDownLeft className="h-4 w-4" /> Câștigat
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-rose-400">
-                            <ArrowUpRight className="h-4 w-4" /> Cheltuit
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell
-                        className={`text-right font-mono font-semibold ${
-                          t.type === "earn" ? "text-emerald-400" : "text-rose-400"
+              <ul className="divide-y divide-white/5">
+                {txs.map((t) => {
+                  const isEarn = t.type === "earn" || (t.amount ?? 0) > 0;
+                  const abs = Math.abs(t.amount ?? 0);
+                  return (
+                    <li
+                      key={t.id}
+                      className="flex items-center justify-between gap-4 border-b border-white/5 px-5 py-4 last:border-b-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-sans text-sm font-medium text-white">
+                          {t.description || (isEarn ? "Credite primite" : "Cheltuială")}
+                        </p>
+                        <p className="mt-1 text-xs text-white/50">
+                          {new Date(t.created_at).toLocaleString("ro-RO", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </p>
+                      </div>
+                      <div
+                        className={`font-mono text-base font-semibold tabular-nums ${
+                          isEarn ? "text-emerald-400" : "text-white/80"
                         }`}
                       >
-                        {t.type === "earn" ? "+" : "-"}
-                        {t.amount}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                        {isEarn ? "+" : "-"} {abs} HC
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </CardContent>
         </Card>
