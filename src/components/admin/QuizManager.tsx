@@ -127,7 +127,7 @@ export function QuizManager() {
     const rows = questions.map((q, i) => ({
       quiz_id: quiz.id,
       question_text: q.question_text.trim(),
-      is_multiple: q.is_multiple,
+      is_multiple_choice: q.is_multiple,
       options: q.options.map((o) => o.trim()).filter(Boolean),
       correct_options: q.correct_options,
       position: i,

@@ -4,13 +4,14 @@ import { Sparkles, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
 
-type PrizeCategory = "credits" | "item";
+type PrizeType = "credits" | "item";
 type Prize = {
   id: string;
   name: string;
   stock: number;
-  category: PrizeCategory;
-  value: number;
+  prize_type: PrizeType;
+  reward_amount: number | null;
+  item_id: string | null;
 };
 
 const SECTOR_COLORS = ["#C6A357", "#112E4E", "#E0C282", "#0A1A2F", "#8B6F2E", "#1E3A5F"];
@@ -18,7 +19,7 @@ const SECTOR_COLORS = ["#C6A357", "#112E4E", "#E0C282", "#0A1A2F", "#8B6F2E", "#
 const SIZE = 360;
 const CENTER = SIZE / 2;
 const RADIUS = CENTER - 6;
-const LABEL_RADIUS = RADIUS * 0.62;
+const LABEL_RADIUS = RADIUS * 0.65;
 
 function polar(cx: number, cy: number, r: number, deg: number) {
   const rad = ((deg - 90) * Math.PI) / 180;
@@ -32,6 +33,10 @@ function slicePath(cx: number, cy: number, r: number, startDeg: number, endDeg: 
   return `M ${cx} ${cy} L ${start.x} ${start.y} A ${r} ${r} 0 ${large} 0 ${end.x} ${end.y} Z`;
 }
 
+function truncate(s: string, max: number) {
+  return s.length > max ? s.slice(0, max - 1) + "…" : s;
+}
+
 export function Roulette() {
   const { refreshProfile } = useAuth();
   const [prizes, setPrizes] = useState<Prize[]>([]);
@@ -43,7 +48,7 @@ export function Roulette() {
   const load = async () => {
     const { data, error } = await supabase
       .from("arena_roulette_prizes")
-      .select("id, name, stock, category, value")
+      .select("id, name, stock, prize_type, reward_amount, item_id")
       .gt("stock", 0)
       .order("created_at", { ascending: false });
     if (error) {
@@ -58,23 +63,21 @@ export function Roulette() {
   }, []);
 
   const grantReward = async (winner: Prize) => {
-    if (winner.category === "credits") {
-      const amount = winner.value && winner.value > 0
-        ? winner.value
-        : parseInt(winner.name.match(/\d+/)?.[0] ?? "0", 10);
+    if (winner.prize_type === "credits") {
+      const amount = winner.reward_amount ?? 0;
       if (amount <= 0) {
         toast.error("Premiu invalid: valoare 0.");
         return;
       }
       const { error } = await supabase.rpc("add_arena_credits", {
         p_amount: amount,
-        p_description: `Ruletă: ${winner.name}`,
+        p_description: `Roulette Win: ${winner.name}`,
       });
       if (error) {
         toast.error(`Recompensă eșuată: ${error.message}`);
         return;
       }
-      toast.success(`+${amount} credite!`);
+      toast.success(`+${amount} credite! 🎉`);
       refreshProfile?.();
     } else {
       const { data: userData } = await supabase.auth.getUser();
@@ -83,18 +86,19 @@ export function Roulette() {
         toast.error("Sesiune invalidă.");
         return;
       }
+      if (!winner.item_id) {
+        toast.error("Premiu invalid: lipsește item-ul.");
+        return;
+      }
       const { error } = await supabase.from("arena_inventory").insert({
         user_id: uid,
-        item_id: null,
-        card_id: null,
-        used: false,
-        source: `roulette:${winner.name}`,
+        item_id: winner.item_id,
       });
       if (error) {
         toast.error(`Adăugare inventar eșuată: ${error.message}`);
         return;
       }
-      toast.success(`Ai primit: ${winner.name}`);
+      toast.success(`Ai primit: ${winner.name} 🎁`);
     }
   };
 
@@ -135,6 +139,8 @@ export function Roulette() {
   }
 
   const sliceAngle = 360 / prizes.length;
+  const fontSize = prizes.length > 10 ? 10 : prizes.length > 6 ? 12 : 14;
+  const maxChars = prizes.length > 10 ? 10 : prizes.length > 6 ? 13 : 16;
 
   return (
     <section className="rounded-lg border border-gold/30 bg-midnight/60 p-8">
@@ -172,10 +178,10 @@ export function Roulette() {
               const end = (i + 1) * sliceAngle;
               const mid = start + sliceAngle / 2;
               const color = SECTOR_COLORS[i % SECTOR_COLORS.length];
-              const label = polar(CENTER, CENTER, LABEL_RADIUS, mid);
-              // Rotate text so it reads radially outward
-              const textRotation = mid > 180 ? mid + 90 : mid - 90;
-              const displayName = p.name.length > 14 ? p.name.slice(0, 13) + "…" : p.name;
+              const label = truncate(p.name, maxChars);
+              // Place text along the radius reading outward from center.
+              // Rotate whole frame to `mid`, then translate outward by LABEL_RADIUS.
+              // Text is anchored middle/middle so it sits centered at that radial point.
               return (
                 <g key={p.id}>
                   <path
@@ -184,20 +190,21 @@ export function Roulette() {
                     stroke="rgba(0,0,0,0.25)"
                     strokeWidth={1}
                   />
-                  <text
-                    x={label.x}
-                    y={label.y}
-                    transform={`rotate(${textRotation} ${label.x} ${label.y})`}
-                    fill="#fff"
-                    fontFamily="'Playfair Display', serif"
-                    fontSize={prizes.length > 8 ? 11 : 13}
-                    fontWeight={600}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    style={{ paintOrder: "stroke", stroke: "rgba(0,0,0,0.55)", strokeWidth: 2 }}
-                  >
-                    {displayName}
-                  </text>
+                  <g transform={`rotate(${mid} ${CENTER} ${CENTER})`}>
+                    <text
+                      x={CENTER}
+                      y={CENTER - LABEL_RADIUS}
+                      fill="#fff"
+                      fontFamily="'Playfair Display', serif"
+                      fontSize={fontSize}
+                      fontWeight={600}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      style={{ paintOrder: "stroke", stroke: "rgba(0,0,0,0.7)", strokeWidth: 2 }}
+                    >
+                      {label}
+                    </text>
+                  </g>
                 </g>
               );
             })}
@@ -227,8 +234,11 @@ export function Roulette() {
             <p className="mt-3 font-serif text-[10px] uppercase tracking-[0.4em] text-gold">Felicitări!</p>
             <h3 className="mt-2 font-serif text-3xl text-white">Ai câștigat</h3>
             <p className="mt-4 font-serif text-2xl text-gold">{won.name}</p>
-            {won.category === "credits" && won.value > 0 && (
-              <p className="mt-1 text-sm text-white/70">+{won.value} credite adăugate în cont</p>
+            {won.prize_type === "credits" && (won.reward_amount ?? 0) > 0 && (
+              <p className="mt-1 text-sm text-white/70">+{won.reward_amount} credite adăugate în cont</p>
+            )}
+            {won.prize_type === "item" && (
+              <p className="mt-1 text-sm text-white/70">Item adăugat în inventarul tău</p>
             )}
             <button
               onClick={() => setWon(null)}
