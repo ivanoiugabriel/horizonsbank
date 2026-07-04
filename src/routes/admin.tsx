@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, Pencil, Users, Gamepad2 } from "lucide-react";
+import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, History, Users, Gamepad2, Clock } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -8,8 +8,17 @@ import { supabase, type Profile, type Faculty } from "@/lib/supabase";
 import { RouletteManager } from "@/components/admin/RouletteManager";
 import { QuizManager } from "@/components/admin/QuizManager";
 import { ExistingTests } from "@/components/admin/ExistingTests";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+} from "@/components/ui/drawer";
 
-const ADMIN_ROLES = new Set(["admin", "administrator"]);
+const STAFF_ROLES = ["rector", "decan", "prodecan", "secretar"] as const;
+const ADMIN_ROLES = new Set<string>(STAFF_ROLES);
+const ROLE_OPTIONS = ["student", "secretar", "prodecan", "decan", "rector"] as const;
 type AdminTab = "users" | "games";
 
 
