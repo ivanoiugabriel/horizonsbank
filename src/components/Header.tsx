@@ -40,7 +40,7 @@ const LOCAL_LINKS: { to: string; label: string; exact?: boolean }[] = [
 ];
 
 
-const ADMIN_ROLES = new Set(["admin", "administrator"]);
+const ADMIN_ROLES = new Set(["rector", "decan", "prodecan", "secretar"]);
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);

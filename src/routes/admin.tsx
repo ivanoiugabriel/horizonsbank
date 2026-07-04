@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, Pencil, Users, Gamepad2 } from "lucide-react";
+import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, History, Users, Gamepad2, Clock } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -8,8 +8,17 @@ import { supabase, type Profile, type Faculty } from "@/lib/supabase";
 import { RouletteManager } from "@/components/admin/RouletteManager";
 import { QuizManager } from "@/components/admin/QuizManager";
 import { ExistingTests } from "@/components/admin/ExistingTests";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+} from "@/components/ui/drawer";
 
-const ADMIN_ROLES = new Set(["admin", "administrator"]);
+const STAFF_ROLES = ["rector", "decan", "prodecan", "secretar"] as const;
+const ADMIN_ROLES = new Set<string>(STAFF_ROLES);
+const ROLE_OPTIONS = ["student", "secretar", "prodecan", "decan", "rector"] as const;
 type AdminTab = "users" | "games";
 
 
@@ -65,21 +74,42 @@ function AdminDashboard() {
     if (role && ADMIN_ROLES.has(role)) fetchData();
   }, [profile, fetchData]);
 
-  const updateStatus = async (id: string, status: "approved" | "rejected") => {
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [historyUser, setHistoryUser] = useState<Row | null>(null);
+
+  const invokeManage = async (
+    targetUserId: string,
+    action: "approve" | "reject" | "update_role",
+    newRole?: string,
+  ) => {
+    setUpdatingId(targetUserId);
     setError(null);
-    const prev = rows;
-    setRows((rs) =>
-      rs.map((r) => (r.id === id ? { ...r, approval_status: status as Profile["approval_status"] } : r)),
-    );
-    const { error: dbErr } = await supabase.from("profiles").update({ approval_status: status }).eq("id", id);
-    if (dbErr) {
-      console.error("Admin Update Error:", dbErr);
-      setRows(prev);
-      setError({ code: dbErr.code ?? "DB_UPDATE", message: dbErr.message });
-      return;
+    try {
+      const { data, error: fnErr } = await supabase.functions.invoke("manage-user", {
+        body: { action, targetUserId, newRole },
+      });
+      if (fnErr) throw fnErr;
+      if (data && typeof data === "object" && "error" in data && data.error) {
+        throw new Error(String((data as { error: unknown }).error));
+      }
+      toast.success(
+        action === "approve"
+          ? "Utilizator aprobat."
+          : action === "reject"
+            ? "Cerere respinsă."
+            : `Rol actualizat: ${newRole}`,
+      );
+      await fetchData();
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "Acțiune eșuată.";
+      console.error("manage-user error:", e);
+      toast.error(message, { style: { background: "#3f1414", color: "#fecaca" } });
+      setError({ code: "EDGE_FN", message });
+    } finally {
+      setUpdatingId(null);
     }
-    fetchData();
   };
+
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -174,22 +204,18 @@ function AdminDashboard() {
                       actions={
                         <>
                           <button
-                            onClick={() => updateStatus(r.id, "approved")}
-                            className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-400/40 bg-emerald-400/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-emerald-300 hover:bg-emerald-400/20"
+                            disabled={updatingId === r.id}
+                            onClick={() => invokeManage(r.id, "approve")}
+                            className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-400/40 bg-emerald-400/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-emerald-300 hover:bg-emerald-400/20 disabled:opacity-50"
                           >
                             <Check className="h-3.5 w-3.5" /> Aprobă
                           </button>
                           <button
-                            onClick={() => updateStatus(r.id, "rejected")}
-                            className="inline-flex items-center gap-1.5 rounded-sm border border-[#e57373]/40 bg-[#e57373]/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-[#e57373] hover:bg-[#e57373]/20"
+                            disabled={updatingId === r.id}
+                            onClick={() => invokeManage(r.id, "reject")}
+                            className="inline-flex items-center gap-1.5 rounded-sm border border-[#e57373]/40 bg-[#e57373]/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-[#e57373] hover:bg-[#e57373]/20 disabled:opacity-50"
                           >
                             <X className="h-3.5 w-3.5" /> Respinge
-                          </button>
-                          <button
-                            onClick={() => toast("Edit mode coming soon")}
-                            className="inline-flex items-center gap-1.5 rounded-sm border border-gold/40 bg-gold/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold hover:bg-gold/20"
-                          >
-                            <Pencil className="h-3.5 w-3.5" /> Edit
                           </button>
                         </>
                       }
@@ -209,12 +235,26 @@ function AdminDashboard() {
                       key={r.id}
                       row={r}
                       actions={
-                        <button
-                          onClick={() => toast("Edit mode coming soon")}
-                          className="inline-flex items-center gap-1.5 rounded-sm border border-gold/40 bg-gold/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold hover:bg-gold/20"
-                        >
-                          <Pencil className="h-3.5 w-3.5" /> Edit
-                        </button>
+                        <>
+                          <select
+                            disabled={updatingId === r.id}
+                            value={(r.role ?? "student").toLowerCase()}
+                            onChange={(e) => invokeManage(r.id, "update_role", e.target.value)}
+                            className="rounded-sm border border-gold/40 bg-midnight px-2 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold focus:border-gold focus:outline-none disabled:opacity-50"
+                          >
+                            {ROLE_OPTIONS.map((role) => (
+                              <option key={role} value={role} className="bg-midnight-deep text-white">
+                                {role}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            onClick={() => setHistoryUser(r)}
+                            className="inline-flex items-center gap-1.5 rounded-sm border border-white/15 bg-white/5 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-white/80 hover:border-gold/50 hover:text-gold"
+                          >
+                            <History className="h-3.5 w-3.5" /> History
+                          </button>
+                        </>
                       }
                     />
                   ))}
@@ -232,10 +272,12 @@ function AdminDashboard() {
           </div>
         )}
       </div>
+
+      <UserHistoryDrawer user={historyUser} onClose={() => setHistoryUser(null)} />
     </div>
   );
-
 }
+
 
 function SectionCard({
   title,
@@ -323,3 +365,107 @@ function RowItem({ row, actions }: { row: Row; actions?: React.ReactNode }) {
     </li>
   );
 }
+
+type ActivityLog = {
+  id: string;
+  action?: string | null;
+  description?: string | null;
+  created_at: string;
+};
+
+function UserHistoryDrawer({ user, onClose }: { user: Row | null; onClose: () => void }) {
+  const [logs, setLogs] = useState<ActivityLog[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    setLoading(true);
+    setErr(null);
+    supabase
+      .from("user_activity_logs")
+      .select("id, action, description, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) setErr(error.message);
+        else setLogs((data as ActivityLog[]) ?? []);
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const name = user?.full_name ?? user?.username ?? user?.email ?? "User";
+
+  return (
+    <Drawer open={!!user} onOpenChange={(open) => !open && onClose()}>
+      <DrawerContent className="border-t border-gold/30 bg-midnight-deep text-white">
+        <DrawerHeader className="border-b border-white/5">
+          <DrawerTitle className="font-serif text-2xl text-white">
+            {name}
+            <span className="text-gold">'s Activity Log</span>
+          </DrawerTitle>
+          <DrawerDescription className="font-serif text-[10px] uppercase tracking-[0.3em] text-white/50">
+            Audit trail · user_activity_logs
+          </DrawerDescription>
+        </DrawerHeader>
+
+        <div className="max-h-[65vh] overflow-y-auto px-6 py-6">
+          {loading && (
+            <p className="text-center text-sm text-white/50">Se încarcă…</p>
+          )}
+          {err && (
+            <div className="rounded-md border border-[#e57373]/40 bg-[#e57373]/10 px-4 py-3 text-sm text-[#e57373]">
+              {err}
+            </div>
+          )}
+          {!loading && !err && logs.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-gold/30 bg-midnight text-gold">
+                <History className="h-6 w-6" />
+              </div>
+              <p className="mt-4 font-serif text-lg text-white">Nicio activitate încă</p>
+              <p className="mt-1 text-sm text-white/50">
+                Acest utilizator nu are acțiuni înregistrate în jurnalul de audit.
+              </p>
+            </div>
+          )}
+          {!loading && logs.length > 0 && (
+            <ol className="relative border-l border-gold/25 pl-6">
+              {logs.map((log) => (
+                <li key={log.id} className="mb-6 last:mb-0">
+                  <span className="absolute -left-[7px] flex h-3.5 w-3.5 items-center justify-center rounded-full border border-gold/60 bg-midnight-deep">
+                    <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                  </span>
+                  <div className="flex items-center gap-2 font-serif text-[10px] uppercase tracking-[0.3em] text-gold/80">
+                    <Clock className="h-3 w-3" />
+                    {new Date(log.created_at).toLocaleString("ro-RO", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </div>
+                  <p className="mt-1.5 text-sm text-white/90">
+                    {log.description ?? log.action ?? "Acțiune necunoscută"}
+                  </p>
+                  {log.action && log.description && (
+                    <p className="mt-0.5 text-[11px] uppercase tracking-wider text-white/40">
+                      {log.action}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
