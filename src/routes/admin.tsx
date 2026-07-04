@@ -74,21 +74,42 @@ function AdminDashboard() {
     if (role && ADMIN_ROLES.has(role)) fetchData();
   }, [profile, fetchData]);
 
-  const updateStatus = async (id: string, status: "approved" | "rejected") => {
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [historyUser, setHistoryUser] = useState<Row | null>(null);
+
+  const invokeManage = async (
+    targetUserId: string,
+    action: "approve" | "reject" | "update_role",
+    newRole?: string,
+  ) => {
+    setUpdatingId(targetUserId);
     setError(null);
-    const prev = rows;
-    setRows((rs) =>
-      rs.map((r) => (r.id === id ? { ...r, approval_status: status as Profile["approval_status"] } : r)),
-    );
-    const { error: dbErr } = await supabase.from("profiles").update({ approval_status: status }).eq("id", id);
-    if (dbErr) {
-      console.error("Admin Update Error:", dbErr);
-      setRows(prev);
-      setError({ code: dbErr.code ?? "DB_UPDATE", message: dbErr.message });
-      return;
+    try {
+      const { data, error: fnErr } = await supabase.functions.invoke("manage-user", {
+        body: { action, targetUserId, newRole },
+      });
+      if (fnErr) throw fnErr;
+      if (data && typeof data === "object" && "error" in data && data.error) {
+        throw new Error(String((data as { error: unknown }).error));
+      }
+      toast.success(
+        action === "approve"
+          ? "Utilizator aprobat."
+          : action === "reject"
+            ? "Cerere respinsă."
+            : `Rol actualizat: ${newRole}`,
+      );
+      await fetchData();
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "Acțiune eșuată.";
+      console.error("manage-user error:", e);
+      toast.error(message, { style: { background: "#3f1414", color: "#fecaca" } });
+      setError({ code: "EDGE_FN", message });
+    } finally {
+      setUpdatingId(null);
     }
-    fetchData();
   };
+
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
