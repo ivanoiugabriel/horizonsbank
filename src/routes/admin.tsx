@@ -365,3 +365,107 @@ function RowItem({ row, actions }: { row: Row; actions?: React.ReactNode }) {
     </li>
   );
 }
+
+type ActivityLog = {
+  id: string;
+  action?: string | null;
+  description?: string | null;
+  created_at: string;
+};
+
+function UserHistoryDrawer({ user, onClose }: { user: Row | null; onClose: () => void }) {
+  const [logs, setLogs] = useState<ActivityLog[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    setLoading(true);
+    setErr(null);
+    supabase
+      .from("user_activity_logs")
+      .select("id, action, description, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) setErr(error.message);
+        else setLogs((data as ActivityLog[]) ?? []);
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const name = user?.full_name ?? user?.username ?? user?.email ?? "User";
+
+  return (
+    <Drawer open={!!user} onOpenChange={(open) => !open && onClose()}>
+      <DrawerContent className="border-t border-gold/30 bg-midnight-deep text-white">
+        <DrawerHeader className="border-b border-white/5">
+          <DrawerTitle className="font-serif text-2xl text-white">
+            {name}
+            <span className="text-gold">'s Activity Log</span>
+          </DrawerTitle>
+          <DrawerDescription className="font-serif text-[10px] uppercase tracking-[0.3em] text-white/50">
+            Audit trail · user_activity_logs
+          </DrawerDescription>
+        </DrawerHeader>
+
+        <div className="max-h-[65vh] overflow-y-auto px-6 py-6">
+          {loading && (
+            <p className="text-center text-sm text-white/50">Se încarcă…</p>
+          )}
+          {err && (
+            <div className="rounded-md border border-[#e57373]/40 bg-[#e57373]/10 px-4 py-3 text-sm text-[#e57373]">
+              {err}
+            </div>
+          )}
+          {!loading && !err && logs.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-gold/30 bg-midnight text-gold">
+                <History className="h-6 w-6" />
+              </div>
+              <p className="mt-4 font-serif text-lg text-white">Nicio activitate încă</p>
+              <p className="mt-1 text-sm text-white/50">
+                Acest utilizator nu are acțiuni înregistrate în jurnalul de audit.
+              </p>
+            </div>
+          )}
+          {!loading && logs.length > 0 && (
+            <ol className="relative border-l border-gold/25 pl-6">
+              {logs.map((log) => (
+                <li key={log.id} className="mb-6 last:mb-0">
+                  <span className="absolute -left-[7px] flex h-3.5 w-3.5 items-center justify-center rounded-full border border-gold/60 bg-midnight-deep">
+                    <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                  </span>
+                  <div className="flex items-center gap-2 font-serif text-[10px] uppercase tracking-[0.3em] text-gold/80">
+                    <Clock className="h-3 w-3" />
+                    {new Date(log.created_at).toLocaleString("ro-RO", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </div>
+                  <p className="mt-1.5 text-sm text-white/90">
+                    {log.description ?? log.action ?? "Acțiune necunoscută"}
+                  </p>
+                  {log.action && log.description && (
+                    <p className="mt-0.5 text-[11px] uppercase tracking-wider text-white/40">
+                      {log.action}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
