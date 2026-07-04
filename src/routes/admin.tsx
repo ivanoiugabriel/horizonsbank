@@ -204,22 +204,18 @@ function AdminDashboard() {
                       actions={
                         <>
                           <button
-                            onClick={() => updateStatus(r.id, "approved")}
-                            className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-400/40 bg-emerald-400/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-emerald-300 hover:bg-emerald-400/20"
+                            disabled={updatingId === r.id}
+                            onClick={() => invokeManage(r.id, "approve")}
+                            className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-400/40 bg-emerald-400/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-emerald-300 hover:bg-emerald-400/20 disabled:opacity-50"
                           >
                             <Check className="h-3.5 w-3.5" /> Aprobă
                           </button>
                           <button
-                            onClick={() => updateStatus(r.id, "rejected")}
-                            className="inline-flex items-center gap-1.5 rounded-sm border border-[#e57373]/40 bg-[#e57373]/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-[#e57373] hover:bg-[#e57373]/20"
+                            disabled={updatingId === r.id}
+                            onClick={() => invokeManage(r.id, "reject")}
+                            className="inline-flex items-center gap-1.5 rounded-sm border border-[#e57373]/40 bg-[#e57373]/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-[#e57373] hover:bg-[#e57373]/20 disabled:opacity-50"
                           >
                             <X className="h-3.5 w-3.5" /> Respinge
-                          </button>
-                          <button
-                            onClick={() => toast("Edit mode coming soon")}
-                            className="inline-flex items-center gap-1.5 rounded-sm border border-gold/40 bg-gold/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold hover:bg-gold/20"
-                          >
-                            <Pencil className="h-3.5 w-3.5" /> Edit
                           </button>
                         </>
                       }
@@ -239,12 +235,26 @@ function AdminDashboard() {
                       key={r.id}
                       row={r}
                       actions={
-                        <button
-                          onClick={() => toast("Edit mode coming soon")}
-                          className="inline-flex items-center gap-1.5 rounded-sm border border-gold/40 bg-gold/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold hover:bg-gold/20"
-                        >
-                          <Pencil className="h-3.5 w-3.5" /> Edit
-                        </button>
+                        <>
+                          <select
+                            disabled={updatingId === r.id}
+                            value={(r.role ?? "student").toLowerCase()}
+                            onChange={(e) => invokeManage(r.id, "update_role", e.target.value)}
+                            className="rounded-sm border border-gold/40 bg-midnight px-2 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold focus:border-gold focus:outline-none disabled:opacity-50"
+                          >
+                            {ROLE_OPTIONS.map((role) => (
+                              <option key={role} value={role} className="bg-midnight-deep text-white">
+                                {role}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            onClick={() => setHistoryUser(r)}
+                            className="inline-flex items-center gap-1.5 rounded-sm border border-white/15 bg-white/5 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-white/80 hover:border-gold/50 hover:text-gold"
+                          >
+                            <History className="h-3.5 w-3.5" /> History
+                          </button>
+                        </>
                       }
                     />
                   ))}
@@ -262,10 +272,12 @@ function AdminDashboard() {
           </div>
         )}
       </div>
+
+      <UserHistoryDrawer user={historyUser} onClose={() => setHistoryUser(null)} />
     </div>
   );
-
 }
+
 
 function SectionCard({
   title,
