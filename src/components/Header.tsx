@@ -261,6 +261,7 @@ function UserWidget() {
   }
 
   const email = session.user.email ?? "";
+  const isStaff = !!profile?.role && ADMIN_ROLES.has(profile.role.toLowerCase());
   const name = profile?.full_name ?? null;
   const inits = initials(name, email);
 
