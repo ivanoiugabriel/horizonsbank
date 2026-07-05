@@ -305,6 +305,16 @@ function UserWidget() {
               <User className="h-4 w-4" />
               My Profile
             </Link>
+            {isStaff && (
+              <Link
+                to="/admin"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 px-5 py-2.5 font-serif text-sm tracking-wide text-gold transition-colors hover:bg-gold/10"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Dashboard
+              </Link>
+            )}
             <div className="my-1 h-px bg-gold/15" />
             <button
               onClick={async () => {
