@@ -106,7 +106,7 @@ export function Header() {
               {label}
             </Link>
           ))}
-          <AdminDashboardLink />
+          
         </div>
       </div>
     </header>
@@ -261,6 +261,7 @@ function UserWidget() {
   }
 
   const email = session.user.email ?? "";
+  const isStaff = !!profile?.role && ADMIN_ROLES.has(profile.role.toLowerCase());
   const name = profile?.full_name ?? null;
   const inits = initials(name, email);
 
@@ -304,6 +305,16 @@ function UserWidget() {
               <User className="h-4 w-4" />
               My Profile
             </Link>
+            {isStaff && (
+              <Link
+                to="/admin"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 px-5 py-2.5 font-serif text-sm tracking-wide text-gold transition-colors hover:bg-gold/10"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Dashboard
+              </Link>
+            )}
             <div className="my-1 h-px bg-gold/15" />
             <button
               onClick={async () => {
@@ -370,16 +381,3 @@ function MobileAuthAction({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-function AdminDashboardLink() {
-  const { profile } = useAuth();
-  if (!profile?.role || !ADMIN_ROLES.has(profile.role.toLowerCase())) return null;
-  return (
-    <Link
-      to="/admin"
-      className="ml-2 inline-flex items-center gap-2 border border-gold/60 bg-gold/10 px-4 py-2 font-serif text-xs uppercase tracking-[0.25em] text-gold transition-colors hover:bg-gold hover:text-midnight"
-    >
-      <ShieldCheck className="h-3.5 w-3.5" />
-      Dashboard
-    </Link>
-  );
-}

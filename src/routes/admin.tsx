@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, History, Users, Gamepad2, Clock } from "lucide-react";
+import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, History, Users, Gamepad2, Clock, Settings } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -18,8 +18,18 @@ import {
 
 const STAFF_ROLES = ["rector", "decan", "prodecan", "secretar"] as const;
 const ADMIN_ROLES = new Set<string>(STAFF_ROLES);
-const ROLE_OPTIONS = ["student", "secretar", "prodecan", "decan", "rector"] as const;
-type AdminTab = "users" | "games";
+const FACULTY_SCOPED_ROLES = new Set(["decan", "prodecan", "secretar"]);
+const ROLE_OPTIONS = [
+  "decan",
+  "prodecan",
+  "rector",
+  "secretar",
+  "student_doctorand",
+  "student_initiat",
+  "student_licentiat",
+  "student_masterand",
+] as const;
+type AdminTab = "users" | "games" | "settings";
 
 
 export const Route = createFileRoute("/admin")({
@@ -51,13 +61,23 @@ function AdminDashboard() {
     if (!role || !ADMIN_ROLES.has(role)) navigate({ to: "/" });
   }, [profile, authLoading, navigate]);
 
+  const currentRole = profile?.role?.toLowerCase() ?? "";
+  const isRector = currentRole === "rector";
+  const facultyScope = FACULTY_SCOPED_ROLES.has(currentRole) ? profile?.faculty_id ?? null : null;
+
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const { data, error: fetchErr } = await supabase
+    let query = supabase
       .from("profiles")
       .select("*, faculty:faculties(id, code, name, sector)")
       .order("created_at", { ascending: false });
+
+    if (!isRector && facultyScope) {
+      query = query.eq("faculty_id", facultyScope);
+    }
+
+    const { data, error: fetchErr } = await query;
 
     if (fetchErr) {
       console.error("Admin Fetch Error:", fetchErr);
@@ -67,7 +87,7 @@ function AdminDashboard() {
     }
     setRows((data as Row[]) ?? []);
     setLoading(false);
-  }, []);
+  }, [isRector, facultyScope]);
 
   useEffect(() => {
     const role = profile?.role?.toLowerCase();
@@ -162,6 +182,11 @@ function AdminDashboard() {
           <TabButton active={tab === "games"} onClick={() => setTab("games")} icon={<Gamepad2 className="h-4 w-4" />}>
             Game Manager
           </TabButton>
+          {isRector && (
+            <TabButton active={tab === "settings"} onClick={() => setTab("settings")} icon={<Settings className="h-4 w-4" />}>
+              System Settings
+            </TabButton>
+          )}
         </div>
 
         {tab === "users" && (
@@ -238,10 +263,15 @@ function AdminDashboard() {
                         <>
                           <select
                             disabled={updatingId === r.id}
-                            value={(r.role ?? "student").toLowerCase()}
+                            value={(r.role ?? "").toLowerCase()}
                             onChange={(e) => invokeManage(r.id, "update_role", e.target.value)}
                             className="rounded-sm border border-gold/40 bg-midnight px-2 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold focus:border-gold focus:outline-none disabled:opacity-50"
                           >
+                            {!ROLE_OPTIONS.includes((r.role ?? "").toLowerCase() as (typeof ROLE_OPTIONS)[number]) && (
+                              <option value={(r.role ?? "").toLowerCase()} className="bg-midnight-deep text-white">
+                                {(r.role ?? "—")}
+                              </option>
+                            )}
                             {ROLE_OPTIONS.map((role) => (
                               <option key={role} value={role} className="bg-midnight-deep text-white">
                                 {role}
@@ -269,6 +299,21 @@ function AdminDashboard() {
             <RouletteManager />
             <QuizManager />
             <ExistingTests />
+          </div>
+        )}
+
+        {tab === "settings" && isRector && (
+          <div className="mt-8 rounded-lg border border-gold/30 bg-midnight/60 p-8">
+            <div className="flex items-center gap-3">
+              <Settings className="h-5 w-5 text-gold" />
+              <h2 className="font-serif text-2xl text-white">System Settings</h2>
+              <span className="ml-2 inline-flex items-center rounded-full border border-gold/40 bg-gold/10 px-3 py-1 font-serif text-[10px] uppercase tracking-[0.3em] text-gold">
+                Rector Only
+              </span>
+            </div>
+            <p className="mt-3 text-sm text-white/60">
+              Comută platformele între modul live și mentenanță. Această secțiune este accesibilă exclusiv rectorului.
+            </p>
           </div>
         )}
       </div>
