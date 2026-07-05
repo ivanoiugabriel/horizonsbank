@@ -106,7 +106,7 @@ export function Header() {
               {label}
             </Link>
           ))}
-          <AdminDashboardLink />
+          
         </div>
       </div>
     </header>
