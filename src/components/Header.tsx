@@ -381,16 +381,3 @@ function MobileAuthAction({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-function AdminDashboardLink() {
-  const { profile } = useAuth();
-  if (!profile?.role || !ADMIN_ROLES.has(profile.role.toLowerCase())) return null;
-  return (
-    <Link
-      to="/admin"
-      className="ml-2 inline-flex items-center gap-2 border border-gold/60 bg-gold/10 px-4 py-2 font-serif text-xs uppercase tracking-[0.25em] text-gold transition-colors hover:bg-gold hover:text-midnight"
-    >
-      <ShieldCheck className="h-3.5 w-3.5" />
-      Dashboard
-    </Link>
-  );
-}
