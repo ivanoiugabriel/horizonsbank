@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, History, Users, Gamepad2, Clock } from "lucide-react";
+import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, History, Users, Gamepad2, Clock, Settings } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -18,8 +18,18 @@ import {
 
 const STAFF_ROLES = ["rector", "decan", "prodecan", "secretar"] as const;
 const ADMIN_ROLES = new Set<string>(STAFF_ROLES);
-const ROLE_OPTIONS = ["student", "secretar", "prodecan", "decan", "rector"] as const;
-type AdminTab = "users" | "games";
+const FACULTY_SCOPED_ROLES = new Set(["decan", "prodecan", "secretar"]);
+const ROLE_OPTIONS = [
+  "decan",
+  "prodecan",
+  "rector",
+  "secretar",
+  "student_doctorand",
+  "student_initiat",
+  "student_licentiat",
+  "student_masterand",
+] as const;
+type AdminTab = "users" | "games" | "settings";
 
 
 export const Route = createFileRoute("/admin")({
