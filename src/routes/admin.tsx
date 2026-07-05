@@ -263,10 +263,15 @@ function AdminDashboard() {
                         <>
                           <select
                             disabled={updatingId === r.id}
-                            value={(r.role ?? "student").toLowerCase()}
+                            value={(r.role ?? "").toLowerCase()}
                             onChange={(e) => invokeManage(r.id, "update_role", e.target.value)}
                             className="rounded-sm border border-gold/40 bg-midnight px-2 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold focus:border-gold focus:outline-none disabled:opacity-50"
                           >
+                            {!ROLE_OPTIONS.includes((r.role ?? "").toLowerCase() as (typeof ROLE_OPTIONS)[number]) && (
+                              <option value={(r.role ?? "").toLowerCase()} className="bg-midnight-deep text-white">
+                                {(r.role ?? "—")}
+                              </option>
+                            )}
                             {ROLE_OPTIONS.map((role) => (
                               <option key={role} value={role} className="bg-midnight-deep text-white">
                                 {role}
