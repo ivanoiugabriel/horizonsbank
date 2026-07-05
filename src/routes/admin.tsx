@@ -61,13 +61,23 @@ function AdminDashboard() {
     if (!role || !ADMIN_ROLES.has(role)) navigate({ to: "/" });
   }, [profile, authLoading, navigate]);
 
+  const currentRole = profile?.role?.toLowerCase() ?? "";
+  const isRector = currentRole === "rector";
+  const facultyScope = FACULTY_SCOPED_ROLES.has(currentRole) ? profile?.faculty_id ?? null : null;
+
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const { data, error: fetchErr } = await supabase
+    let query = supabase
       .from("profiles")
       .select("*, faculty:faculties(id, code, name, sector)")
       .order("created_at", { ascending: false });
+
+    if (!isRector && facultyScope) {
+      query = query.eq("faculty_id", facultyScope);
+    }
+
+    const { data, error: fetchErr } = await query;
 
     if (fetchErr) {
       console.error("Admin Fetch Error:", fetchErr);
@@ -77,7 +87,7 @@ function AdminDashboard() {
     }
     setRows((data as Row[]) ?? []);
     setLoading(false);
-  }, []);
+  }, [isRector, facultyScope]);
 
   useEffect(() => {
     const role = profile?.role?.toLowerCase();
