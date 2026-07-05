@@ -301,6 +301,21 @@ function AdminDashboard() {
             <ExistingTests />
           </div>
         )}
+
+        {tab === "settings" && isRector && (
+          <div className="mt-8 rounded-lg border border-gold/30 bg-midnight/60 p-8">
+            <div className="flex items-center gap-3">
+              <Settings className="h-5 w-5 text-gold" />
+              <h2 className="font-serif text-2xl text-white">System Settings</h2>
+              <span className="ml-2 inline-flex items-center rounded-full border border-gold/40 bg-gold/10 px-3 py-1 font-serif text-[10px] uppercase tracking-[0.3em] text-gold">
+                Rector Only
+              </span>
+            </div>
+            <p className="mt-3 text-sm text-white/60">
+              Comută platformele între modul live și mentenanță. Această secțiune este accesibilă exclusiv rectorului.
+            </p>
+          </div>
+        )}
       </div>
 
       <UserHistoryDrawer user={historyUser} onClose={() => setHistoryUser(null)} />
