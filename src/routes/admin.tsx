@@ -182,6 +182,11 @@ function AdminDashboard() {
           <TabButton active={tab === "games"} onClick={() => setTab("games")} icon={<Gamepad2 className="h-4 w-4" />}>
             Game Manager
           </TabButton>
+          {isRector && (
+            <TabButton active={tab === "settings"} onClick={() => setTab("settings")} icon={<Settings className="h-4 w-4" />}>
+              System Settings
+            </TabButton>
+          )}
         </div>
 
         {tab === "users" && (
