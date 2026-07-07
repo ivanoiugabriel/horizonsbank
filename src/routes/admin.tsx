@@ -63,21 +63,15 @@ function AdminDashboard() {
 
   const currentRole = profile?.role?.toLowerCase() ?? "";
   const isRector = currentRole === "rector";
-  const facultyScope = FACULTY_SCOPED_ROLES.has(currentRole) ? profile?.faculty_id ?? null : null;
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
-    let query = supabase
+    // RLS handles per-role visibility (rector -> all, decan/prodecan/secretar -> own faculty).
+    const { data, error: fetchErr } = await supabase
       .from("profiles")
       .select("*, faculty:faculties(id, code, name, sector)")
       .order("created_at", { ascending: false });
-
-    if (!isRector && facultyScope) {
-      query = query.eq("faculty_id", facultyScope);
-    }
-
-    const { data, error: fetchErr } = await query;
 
     if (fetchErr) {
       console.error("Admin Fetch Error:", fetchErr);
@@ -87,7 +81,7 @@ function AdminDashboard() {
     }
     setRows((data as Row[]) ?? []);
     setLoading(false);
-  }, [isRector, facultyScope]);
+  }, []);
 
   useEffect(() => {
     const role = profile?.role?.toLowerCase();
