@@ -494,3 +494,118 @@ function UserHistoryDrawer({ user, onClose }: { user: Row | null; onClose: () =>
   );
 }
 
+type PlatformSetting = { platform_name: string; is_maintenance: boolean };
+
+function SystemSettings() {
+  const [settings, setSettings] = useState<PlatformSetting[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+  const [savingId, setSavingId] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setErr(null);
+    const { data, error } = await supabase
+      .from("platform_settings")
+      .select("platform_name, is_maintenance")
+      .order("platform_name");
+    if (error) setErr(error.message);
+    else setSettings((data as PlatformSetting[]) ?? []);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const toggle = async (row: PlatformSetting) => {
+    const next = !row.is_maintenance;
+    setSavingId(row.platform_name);
+    setSettings((prev) =>
+      prev.map((s) => (s.platform_name === row.platform_name ? { ...s, is_maintenance: next } : s)),
+    );
+    const { error } = await supabase
+      .from("platform_settings")
+      .update({ is_maintenance: next })
+      .eq("platform_name", row.platform_name);
+    if (error) {
+      toast.error(error.message, { style: { background: "#3f1414", color: "#fecaca" } });
+      setSettings((prev) =>
+        prev.map((s) =>
+          s.platform_name === row.platform_name ? { ...s, is_maintenance: row.is_maintenance } : s,
+        ),
+      );
+    } else {
+      toast.success(`${row.platform_name}: ${next ? "mentenanță activată" : "live"}`);
+    }
+    setSavingId(null);
+  };
+
+  return (
+    <div className="mt-8 rounded-lg border border-gold/30 bg-midnight/60 p-8">
+      <div className="flex items-center gap-3 flex-wrap">
+        <Settings className="h-5 w-5 text-gold" />
+        <h2 className="font-serif text-2xl text-white">System Settings</h2>
+        <span className="ml-2 inline-flex items-center rounded-full border border-gold/40 bg-gold/10 px-3 py-1 font-serif text-[10px] uppercase tracking-[0.3em] text-gold">
+          Rector Only
+        </span>
+      </div>
+      <p className="mt-3 text-sm text-white/60">
+        Comută platformele între modul live și mentenanță.
+      </p>
+
+      {loading && <p className="mt-6 text-sm text-white/50">Se încarcă…</p>}
+      {err && (
+        <div className="mt-6 rounded-md border border-[#e57373]/40 bg-[#e57373]/10 px-4 py-3 text-sm text-[#e57373]">
+          {err}
+        </div>
+      )}
+
+      {!loading && !err && (
+        <ul className="mt-6 divide-y divide-white/5 rounded-md border border-white/10 bg-midnight-deep">
+          {settings.length === 0 && (
+            <li className="px-4 py-6 text-center text-sm text-white/45">Nicio platformă configurată.</li>
+          )}
+          {settings.map((s) => {
+            const isMaintenance = s.is_maintenance;
+            const saving = savingId === s.platform_name;
+            return (
+              <li key={s.platform_name} className="flex items-center justify-between gap-4 px-5 py-4">
+                <div>
+                  <p className="font-serif text-base text-white capitalize">
+                    {s.platform_name.replace(/_/g, " ")}
+                  </p>
+                  <p
+                    className={`mt-0.5 font-serif text-[10px] uppercase tracking-[0.3em] ${
+                      isMaintenance ? "text-[#e57373]" : "text-emerald-300"
+                    }`}
+                  >
+                    {isMaintenance ? "Mentenanță" : "Live"}
+                  </p>
+                </div>
+                <button
+                  onClick={() => toggle(s)}
+                  disabled={saving}
+                  aria-pressed={isMaintenance}
+                  className={`relative inline-flex h-7 w-14 items-center rounded-full border transition-colors disabled:opacity-50 ${
+                    isMaintenance
+                      ? "bg-[#e57373]/30 border-[#e57373]/50"
+                      : "bg-emerald-400/20 border-emerald-400/50"
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-5 w-5 transform rounded-full bg-gold shadow transition-transform ${
+                      isMaintenance ? "translate-x-8" : "translate-x-1"
+                    }`}
+                  />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+
