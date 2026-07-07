@@ -294,7 +294,7 @@ function AdminDashboard() {
           </div>
         )}
 
-        {tab === "settings" && isRector && <SystemSettings />}
+        {tab === "shop" && <div className="mt-8"><ShopManager /></div>}
       </div>
 
       <UserHistoryDrawer user={historyUser} onClose={() => setHistoryUser(null)} />
