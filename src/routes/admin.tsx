@@ -61,8 +61,6 @@ function AdminDashboard() {
     if (!role || !ADMIN_ROLES.has(role)) navigate({ to: "/" });
   }, [profile, authLoading, navigate]);
 
-  const currentRole = profile?.role?.toLowerCase() ?? "";
-  void currentRole;
 
   const fetchData = useCallback(async () => {
     setLoading(true);
