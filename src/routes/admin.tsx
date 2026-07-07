@@ -18,7 +18,6 @@ import {
 
 const STAFF_ROLES = ["rector", "decan", "prodecan", "secretar"] as const;
 const ADMIN_ROLES = new Set<string>(STAFF_ROLES);
-const FACULTY_SCOPED_ROLES = new Set(["decan", "prodecan", "secretar"]);
 const ROLE_OPTIONS = [
   "decan",
   "prodecan",
