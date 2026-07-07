@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, History, Users, Gamepad2, Clock, Settings } from "lucide-react";
+import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, History, Users, Gamepad2, Clock, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -8,6 +8,7 @@ import { supabase, type Profile, type Faculty } from "@/lib/supabase";
 import { RouletteManager } from "@/components/admin/RouletteManager";
 import { QuizManager } from "@/components/admin/QuizManager";
 import { ExistingTests } from "@/components/admin/ExistingTests";
+import { ShopManager } from "@/components/admin/ShopManager";
 import {
   Drawer,
   DrawerContent,
@@ -28,7 +29,7 @@ const ROLE_OPTIONS = [
   "student_licentiat",
   "student_masterand",
 ] as const;
-type AdminTab = "users" | "games" | "settings";
+type AdminTab = "users" | "games" | "shop";
 
 
 export const Route = createFileRoute("/admin")({
