@@ -62,7 +62,7 @@ function AdminDashboard() {
   }, [profile, authLoading, navigate]);
 
   const currentRole = profile?.role?.toLowerCase() ?? "";
-  const isRector = currentRole === "rector";
+  void currentRole;
 
   const fetchData = useCallback(async () => {
     setLoading(true);
