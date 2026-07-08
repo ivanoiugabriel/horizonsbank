@@ -390,7 +390,7 @@ function RowItem({ row, actions }: { row: Row; actions?: React.ReactNode }) {
 
 type ActivityLog = {
   id: string;
-  action?: string | null;
+  action_type?: string | null;
   description?: string | null;
   created_at: string;
 };
@@ -407,7 +407,7 @@ function UserHistoryDrawer({ user, onClose }: { user: Row | null; onClose: () =>
     setErr(null);
     supabase
       .from("user_activity_logs")
-      .select("id, action, description, created_at")
+      .select("id, action_type, description, created_at")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
@@ -474,11 +474,11 @@ function UserHistoryDrawer({ user, onClose }: { user: Row | null; onClose: () =>
                     })}
                   </div>
                   <p className="mt-1.5 text-sm text-white/90">
-                    {log.description ?? log.action ?? "Acțiune necunoscută"}
+                    {log.description ?? log.action_type ?? "Acțiune necunoscută"}
                   </p>
-                  {log.action && log.description && (
+                  {log.action_type && log.description && (
                     <p className="mt-0.5 text-[11px] uppercase tracking-wider text-white/40">
-                      {log.action}
+                      {log.action_type}
                     </p>
                   )}
                 </li>

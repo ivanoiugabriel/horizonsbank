@@ -77,6 +77,7 @@ function MagazinPage() {
   const { session, profile, loading, refreshProfile } = useAuth();
   const [items, setItems] = useState<ShopItem[]>([]);
   const [inventory, setInventory] = useState<InventoryRow[]>([]);
+  const [ownedItems, setOwnedItems] = useState<{ id: string; item_id: string; arena_shop_items: ShopItem | null }[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [fetching, setFetching] = useState(true);
 
@@ -167,6 +168,16 @@ function MagazinPage() {
         arena_shop_items: r.arena_shop_items,
       }));
       setInventory(merged);
+
+      // Fetch profile_shop_items (new secure inventory table)
+      const { data: psi, error: psiErr } = await supabase
+        .from("profile_shop_items")
+        .select("id, item_id, arena_shop_items(*)")
+        .eq("user_id", userId);
+      if (psiErr) console.log("profile_shop_items error:", psiErr);
+      setOwnedItems(
+        ((psi as unknown as { id: string; item_id: string; arena_shop_items: ShopItem | null }[]) ?? []),
+      );
     }
     setFetching(false);
   }, [userId, isAdmin]);
@@ -175,7 +186,10 @@ function MagazinPage() {
     loadAll();
   }, [loadAll]);
 
-  const ownedIds = new Set(inventory.map((i) => i.item_id).filter(Boolean) as string[]);
+  const ownedIds = new Set<string>([
+    ...(inventory.map((i) => i.item_id).filter(Boolean) as string[]),
+    ...ownedItems.map((o) => o.item_id),
+  ]);
   const shopInventory = inventory.filter((r) => r.item_id);
   const cardInventory = inventory.filter((r) => r.card_id);
 
@@ -184,53 +198,21 @@ function MagazinPage() {
       toast.error("Conectează-te pentru a cumpăra.");
       return;
     }
-    const uid = session.user.id;
-    const currentCredits = profile?.credits ?? 0;
-    if (currentCredits < item.price) {
-      toast.error("Credite insuficiente");
+    setBusy(item.id);
+    const { error } = await supabase.rpc("buy_shop_item", {
+      p_user_id: session.user.id,
+      p_item_id: item.id,
+      p_price: item.price,
+      p_item_name: item.name,
+    });
+    setBusy(null);
+    if (error) {
+      console.error("buy_shop_item error:", error);
+      toast.error(error.message || "Eroare la cumpărare");
       return;
     }
-    setBusy(item.id);
-    try {
-      // 1. Deduct credits
-      const { error: updErr } = await supabase
-        .from("profiles")
-        .update({ credits: currentCredits - item.price })
-        .eq("id", uid);
-      if (updErr) {
-        console.error("Deduct credits error:", updErr);
-        throw updErr;
-      }
-
-      // 2. Log transaction
-      const { error: txErr } = await supabase.from("arena_transactions").insert({
-        user_id: uid,
-        amount: -item.price,
-        type: "spend",
-        description: "Achiziție magazin: " + item.name,
-      });
-      if (txErr) console.error("Transaction log error:", txErr);
-
-      // 3. Add to profile_shop_items inventory
-      const { error: invErr } = await supabase.from("profile_shop_items").insert({
-        user_id: uid,
-        item_id: item.id,
-      });
-      if (invErr) {
-        console.error("Inventory insert error:", invErr);
-        throw invErr;
-      }
-
-      toast.success("Articol cumpărat cu succes!");
-      await Promise.all([refreshProfile(), loadAll()]);
-    } catch (err) {
-      const m =
-        (err as { message?: string })?.message ||
-        (err instanceof Error ? err.message : "Eroare necunoscută");
-      toast.error("Eroare la cumpărare: " + m);
-    } finally {
-      setBusy(null);
-    }
+    toast.success("Articol cumpărat cu succes!");
+    await Promise.all([refreshProfile(), loadAll()]);
   };
 
   const handleUse = async (inv: InventoryRow) => {
@@ -401,7 +383,7 @@ function MagazinPage() {
         <TabsContent value="inventory" className="mt-6">
           {fetching ? (
             <p className="py-12 text-center text-muted-foreground">Se încarcă inventarul...</p>
-          ) : shopInventory.length === 0 && cardInventory.length === 0 ? (
+          ) : shopInventory.length === 0 && cardInventory.length === 0 && ownedItems.length === 0 ? (
             <Card className="border-border/50 bg-card/50">
               <CardContent className="flex flex-col items-center gap-3 p-12 text-center">
                 <Package className="h-10 w-10 text-muted-foreground" />
@@ -414,19 +396,51 @@ function MagazinPage() {
             <Tabs defaultValue="obiecte" className="w-full">
               <TabsList>
                 <TabsTrigger value="obiecte">
-                  <ShoppingBag className="mr-2 h-4 w-4" /> Obiecte Magazin ({shopInventory.length})
+                  <ShoppingBag className="mr-2 h-4 w-4" /> Obiecte Magazin ({shopInventory.length + ownedItems.length})
                 </TabsTrigger>
                 <TabsTrigger value="carduri">
                   <Layers className="mr-2 h-4 w-4" /> Colecție Carduri ({cardInventory.length})
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="obiecte" className="mt-6">
-                {shopInventory.length === 0 ? (
+              <TabsContent value="obiecte" className="mt-6 space-y-6">
+                {ownedItems.length > 0 && (
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {ownedItems.map((row) => {
+                      const it = row.arena_shop_items;
+                      const name = it?.name ?? "Articol indisponibil";
+                      const category: ShopItem["category"] = it?.category ?? "altele";
+                      return (
+                        <Card key={row.id} className="overflow-hidden border-border/60 bg-card/60">
+                          {it?.image_url && (
+                            <div className="aspect-video w-full overflow-hidden bg-muted">
+                              <img src={it.image_url} alt={name} className="h-full w-full object-cover" />
+                            </div>
+                          )}
+                          <CardHeader className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <Badge variant={categoryVariant(category)}>
+                                {CATEGORY_LABEL[category]}
+                              </Badge>
+                              <span className="inline-flex items-center gap-1 rounded-full border border-[hsl(var(--mh-gold))]/40 bg-[hsl(var(--mh-gold))]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[hsl(var(--mh-gold))]">
+                                <CheckCircle2 className="h-3 w-3" /> Deținut
+                              </span>
+                            </div>
+                            <CardTitle className="text-base">{name}</CardTitle>
+                            {it?.description && (
+                              <CardDescription className="text-xs">{it.description}</CardDescription>
+                            )}
+                          </CardHeader>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                )}
+                {shopInventory.length === 0 && ownedItems.length === 0 ? (
                   <p className="py-8 text-center text-sm text-muted-foreground">
                     Nu ai încă obiecte din magazin.
                   </p>
-                ) : (
+                ) : shopInventory.length === 0 ? null : (
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {shopInventory.map((row) => {
                       const it = row.arena_shop_items;
