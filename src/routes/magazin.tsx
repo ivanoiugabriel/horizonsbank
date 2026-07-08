@@ -396,7 +396,7 @@ function MagazinPage() {
             <Tabs defaultValue="obiecte" className="w-full">
               <TabsList>
                 <TabsTrigger value="obiecte">
-                  <ShoppingBag className="mr-2 h-4 w-4" /> Obiecte Magazin ({shopInventory.length})
+                  <ShoppingBag className="mr-2 h-4 w-4" /> Obiecte Magazin ({shopInventory.length + ownedItems.length})
                 </TabsTrigger>
                 <TabsTrigger value="carduri">
                   <Layers className="mr-2 h-4 w-4" /> Colecție Carduri ({cardInventory.length})
