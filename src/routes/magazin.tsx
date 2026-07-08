@@ -184,53 +184,21 @@ function MagazinPage() {
       toast.error("Conectează-te pentru a cumpăra.");
       return;
     }
-    const uid = session.user.id;
-    const currentCredits = profile?.credits ?? 0;
-    if (currentCredits < item.price) {
-      toast.error("Credite insuficiente");
+    setBusy(item.id);
+    const { error } = await supabase.rpc("buy_shop_item", {
+      p_user_id: session.user.id,
+      p_item_id: item.id,
+      p_price: item.price,
+      p_item_name: item.name,
+    });
+    setBusy(null);
+    if (error) {
+      console.error("buy_shop_item error:", error);
+      toast.error(error.message || "Eroare la cumpărare");
       return;
     }
-    setBusy(item.id);
-    try {
-      // 1. Deduct credits
-      const { error: updErr } = await supabase
-        .from("profiles")
-        .update({ credits: currentCredits - item.price })
-        .eq("id", uid);
-      if (updErr) {
-        console.error("Deduct credits error:", updErr);
-        throw updErr;
-      }
-
-      // 2. Log transaction
-      const { error: txErr } = await supabase.from("arena_transactions").insert({
-        user_id: uid,
-        amount: -item.price,
-        type: "spend",
-        description: "Achiziție magazin: " + item.name,
-      });
-      if (txErr) console.error("Transaction log error:", txErr);
-
-      // 3. Add to profile_shop_items inventory
-      const { error: invErr } = await supabase.from("profile_shop_items").insert({
-        user_id: uid,
-        item_id: item.id,
-      });
-      if (invErr) {
-        console.error("Inventory insert error:", invErr);
-        throw invErr;
-      }
-
-      toast.success("Articol cumpărat cu succes!");
-      await Promise.all([refreshProfile(), loadAll()]);
-    } catch (err) {
-      const m =
-        (err as { message?: string })?.message ||
-        (err instanceof Error ? err.message : "Eroare necunoscută");
-      toast.error("Eroare la cumpărare: " + m);
-    } finally {
-      setBusy(null);
-    }
+    toast.success("Articol cumpărat cu succes!");
+    await Promise.all([refreshProfile(), loadAll()]);
   };
 
   const handleUse = async (inv: InventoryRow) => {
