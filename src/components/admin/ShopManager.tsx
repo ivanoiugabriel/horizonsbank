@@ -26,7 +26,7 @@ type ShopItem = {
 export function ShopManager() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [price, setPrice] = useState<number>(100);
   const [stock, setStock] = useState<number>(1);
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
