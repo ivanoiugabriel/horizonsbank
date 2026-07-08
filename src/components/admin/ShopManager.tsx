@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
-import { ShoppingBag, Plus, Trash2, Package } from "lucide-react";
+import { ShoppingBag, Plus, Trash2, Package, Loader2, Upload } from "lucide-react";
 
 const CATEGORIES = [
   "Titluri",
@@ -26,7 +26,7 @@ type ShopItem = {
 export function ShopManager() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [price, setPrice] = useState<number>(100);
   const [stock, setStock] = useState<number>(1);
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
@@ -57,7 +57,7 @@ export function ShopManager() {
   const reset = () => {
     setName("");
     setDescription("");
-    setImageUrl("");
+    setFile(null);
     setPrice(100);
     setStock(1);
     setCategory(CATEGORIES[0]);
@@ -69,22 +69,47 @@ export function ShopManager() {
     if (price < 0) return toast.error("Preț invalid");
     setBusy(true);
     try {
-      const { error } = await supabase.from("arena_shop_items").insert({
+      let publicUrl = "";
+      if (file) {
+        const fileName = `${crypto.randomUUID()}-${file.name}`;
+        const { error: upErr } = await supabase.storage
+          .from("shop-images")
+          .upload(fileName, file);
+        if (upErr) {
+          console.error("Storage upload error:", upErr);
+          throw upErr;
+        }
+        const { data } = supabase.storage.from("shop-images").getPublicUrl(fileName);
+        publicUrl = data.publicUrl;
+      }
+
+      const payload = {
         name: name.trim(),
         description: description.trim() || null,
-        image_url: imageUrl.trim() || null,
         price,
         stock,
+        quantity: stock,
+        total_stock: stock,
         category,
+        image_url: publicUrl,
+        image: publicUrl,
         active: true,
         is_active: true,
-      });
-      if (error) throw error;
+      };
+
+      const { error } = await supabase.from("arena_shop_items").insert(payload);
+      if (error) {
+        console.error("Insert error (full object):", error);
+        throw error;
+      }
       toast.success("Produs adăugat în magazin!");
       reset();
       await fetchItems();
     } catch (err) {
-      const m = err instanceof Error ? err.message : "Eroare necunoscută";
+      console.error("ShopManager submit failed:", err);
+      const m =
+        (err as { message?: string })?.message ||
+        (err instanceof Error ? err.message : JSON.stringify(err));
       toast.error("Eroare: " + m);
     } finally {
       setBusy(false);
@@ -146,16 +171,18 @@ export function ShopManager() {
           </div>
 
           <div className="md:col-span-2">
-            <label className="mb-1.5 block font-serif text-[10px] uppercase tracking-[0.25em] text-white/60">
-              Image URL
+            <label className="mb-1.5 flex items-center gap-2 font-serif text-[10px] uppercase tracking-[0.25em] text-white/60">
+              <Upload className="h-3.5 w-3.5" /> Imagine Produs
             </label>
             <input
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://…"
-              className="w-full rounded-md border border-white/10 bg-midnight/60 px-3 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-gold focus:outline-none"
+              type="file"
+              accept="image/*"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              className="w-full rounded-md border border-white/10 bg-midnight/60 px-3 py-2.5 text-sm text-white file:mr-3 file:rounded file:border-0 file:bg-gold file:px-3 file:py-1.5 file:text-xs file:font-serif file:uppercase file:tracking-widest file:text-midnight-deep focus:border-gold focus:outline-none"
             />
+            {file && (
+              <p className="mt-1 text-[11px] text-white/50">{file.name}</p>
+            )}
           </div>
 
           <div>
@@ -208,8 +235,8 @@ export function ShopManager() {
               disabled={busy}
               className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-gold px-6 py-3 font-serif text-xs uppercase tracking-[0.3em] text-midnight-deep transition-colors hover:bg-gold-light disabled:opacity-60"
             >
-              <Plus className="h-4 w-4" />
-              {busy ? "Se adaugă…" : "Adaugă în Magazin"}
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+              {busy ? "Se încarcă…" : "Adaugă în Magazin"}
             </button>
           </div>
         </form>
