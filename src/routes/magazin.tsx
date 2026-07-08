@@ -77,6 +77,7 @@ function MagazinPage() {
   const { session, profile, loading, refreshProfile } = useAuth();
   const [items, setItems] = useState<ShopItem[]>([]);
   const [inventory, setInventory] = useState<InventoryRow[]>([]);
+  const [ownedItems, setOwnedItems] = useState<{ id: string; item_id: string; arena_shop_items: ShopItem | null }[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [fetching, setFetching] = useState(true);
 
