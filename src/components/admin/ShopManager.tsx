@@ -235,8 +235,8 @@ export function ShopManager() {
               disabled={busy}
               className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-gold px-6 py-3 font-serif text-xs uppercase tracking-[0.3em] text-midnight-deep transition-colors hover:bg-gold-light disabled:opacity-60"
             >
-              <Plus className="h-4 w-4" />
-              {busy ? "Se adaugă…" : "Adaugă în Magazin"}
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+              {busy ? "Se încarcă…" : "Adaugă în Magazin"}
             </button>
           </div>
         </form>
