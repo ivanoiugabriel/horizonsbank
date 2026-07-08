@@ -407,7 +407,7 @@ function UserHistoryDrawer({ user, onClose }: { user: Row | null; onClose: () =>
     setErr(null);
     supabase
       .from("user_activity_logs")
-      .select("id, action, description, created_at")
+      .select("id, action_type, description, created_at")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
