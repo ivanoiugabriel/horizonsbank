@@ -403,12 +403,44 @@ function MagazinPage() {
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="obiecte" className="mt-6">
-                {shopInventory.length === 0 ? (
+              <TabsContent value="obiecte" className="mt-6 space-y-6">
+                {ownedItems.length > 0 && (
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {ownedItems.map((row) => {
+                      const it = row.arena_shop_items;
+                      const name = it?.name ?? "Articol indisponibil";
+                      const category: ShopItem["category"] = it?.category ?? "altele";
+                      return (
+                        <Card key={row.id} className="overflow-hidden border-border/60 bg-card/60">
+                          {it?.image_url && (
+                            <div className="aspect-video w-full overflow-hidden bg-muted">
+                              <img src={it.image_url} alt={name} className="h-full w-full object-cover" />
+                            </div>
+                          )}
+                          <CardHeader className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <Badge variant={categoryVariant(category)}>
+                                {CATEGORY_LABEL[category]}
+                              </Badge>
+                              <span className="inline-flex items-center gap-1 rounded-full border border-[hsl(var(--mh-gold))]/40 bg-[hsl(var(--mh-gold))]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[hsl(var(--mh-gold))]">
+                                <CheckCircle2 className="h-3 w-3" /> Deținut
+                              </span>
+                            </div>
+                            <CardTitle className="text-base">{name}</CardTitle>
+                            {it?.description && (
+                              <CardDescription className="text-xs">{it.description}</CardDescription>
+                            )}
+                          </CardHeader>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                )}
+                {shopInventory.length === 0 && ownedItems.length === 0 ? (
                   <p className="py-8 text-center text-sm text-muted-foreground">
                     Nu ai încă obiecte din magazin.
                   </p>
-                ) : (
+                ) : shopInventory.length === 0 ? null : (
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {shopInventory.map((row) => {
                       const it = row.arena_shop_items;
