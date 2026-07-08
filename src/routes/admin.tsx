@@ -390,7 +390,7 @@ function RowItem({ row, actions }: { row: Row; actions?: React.ReactNode }) {
 
 type ActivityLog = {
   id: string;
-  action?: string | null;
+  action_type?: string | null;
   description?: string | null;
   created_at: string;
 };
