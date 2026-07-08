@@ -171,16 +171,18 @@ export function ShopManager() {
           </div>
 
           <div className="md:col-span-2">
-            <label className="mb-1.5 block font-serif text-[10px] uppercase tracking-[0.25em] text-white/60">
-              Image URL
+            <label className="mb-1.5 flex items-center gap-2 font-serif text-[10px] uppercase tracking-[0.25em] text-white/60">
+              <Upload className="h-3.5 w-3.5" /> Imagine Produs
             </label>
             <input
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://…"
-              className="w-full rounded-md border border-white/10 bg-midnight/60 px-3 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-gold focus:outline-none"
+              type="file"
+              accept="image/*"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              className="w-full rounded-md border border-white/10 bg-midnight/60 px-3 py-2.5 text-sm text-white file:mr-3 file:rounded file:border-0 file:bg-gold file:px-3 file:py-1.5 file:text-xs file:font-serif file:uppercase file:tracking-widest file:text-midnight-deep focus:border-gold focus:outline-none"
             />
+            {file && (
+              <p className="mt-1 text-[11px] text-white/50">{file.name}</p>
+            )}
           </div>
 
           <div>
