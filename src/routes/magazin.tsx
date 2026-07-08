@@ -168,6 +168,16 @@ function MagazinPage() {
         arena_shop_items: r.arena_shop_items,
       }));
       setInventory(merged);
+
+      // Fetch profile_shop_items (new secure inventory table)
+      const { data: psi, error: psiErr } = await supabase
+        .from("profile_shop_items")
+        .select("id, item_id, arena_shop_items(*)")
+        .eq("user_id", userId);
+      if (psiErr) console.log("profile_shop_items error:", psiErr);
+      setOwnedItems(
+        ((psi as unknown as { id: string; item_id: string; arena_shop_items: ShopItem | null }[]) ?? []),
+      );
     }
     setFetching(false);
   }, [userId, isAdmin]);
@@ -176,7 +186,10 @@ function MagazinPage() {
     loadAll();
   }, [loadAll]);
 
-  const ownedIds = new Set(inventory.map((i) => i.item_id).filter(Boolean) as string[]);
+  const ownedIds = new Set<string>([
+    ...(inventory.map((i) => i.item_id).filter(Boolean) as string[]),
+    ...ownedItems.map((o) => o.item_id),
+  ]);
   const shopInventory = inventory.filter((r) => r.item_id);
   const cardInventory = inventory.filter((r) => r.card_id);
 
