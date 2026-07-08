@@ -57,7 +57,7 @@ export function ShopManager() {
   const reset = () => {
     setName("");
     setDescription("");
-    setImageUrl("");
+    setFile(null);
     setPrice(100);
     setStock(1);
     setCategory(CATEGORIES[0]);
@@ -69,22 +69,47 @@ export function ShopManager() {
     if (price < 0) return toast.error("Preț invalid");
     setBusy(true);
     try {
-      const { error } = await supabase.from("arena_shop_items").insert({
+      let publicUrl = "";
+      if (file) {
+        const fileName = `${crypto.randomUUID()}-${file.name}`;
+        const { error: upErr } = await supabase.storage
+          .from("shop-images")
+          .upload(fileName, file);
+        if (upErr) {
+          console.error("Storage upload error:", upErr);
+          throw upErr;
+        }
+        const { data } = supabase.storage.from("shop-images").getPublicUrl(fileName);
+        publicUrl = data.publicUrl;
+      }
+
+      const payload = {
         name: name.trim(),
         description: description.trim() || null,
-        image_url: imageUrl.trim() || null,
         price,
         stock,
+        quantity: stock,
+        total_stock: stock,
         category,
+        image_url: publicUrl,
+        image: publicUrl,
         active: true,
         is_active: true,
-      });
-      if (error) throw error;
+      };
+
+      const { error } = await supabase.from("arena_shop_items").insert(payload);
+      if (error) {
+        console.error("Insert error (full object):", error);
+        throw error;
+      }
       toast.success("Produs adăugat în magazin!");
       reset();
       await fetchItems();
     } catch (err) {
-      const m = err instanceof Error ? err.message : "Eroare necunoscută";
+      console.error("ShopManager submit failed:", err);
+      const m =
+        (err as { message?: string })?.message ||
+        (err instanceof Error ? err.message : JSON.stringify(err));
       toast.error("Eroare: " + m);
     } finally {
       setBusy(false);
