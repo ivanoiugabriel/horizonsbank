@@ -383,7 +383,7 @@ function MagazinPage() {
         <TabsContent value="inventory" className="mt-6">
           {fetching ? (
             <p className="py-12 text-center text-muted-foreground">Se încarcă inventarul...</p>
-          ) : shopInventory.length === 0 && cardInventory.length === 0 ? (
+          ) : shopInventory.length === 0 && cardInventory.length === 0 && ownedItems.length === 0 ? (
             <Card className="border-border/50 bg-card/50">
               <CardContent className="flex flex-col items-center gap-3 p-12 text-center">
                 <Package className="h-10 w-10 text-muted-foreground" />
