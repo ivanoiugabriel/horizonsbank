@@ -184,27 +184,53 @@ function MagazinPage() {
       toast.error("Conectează-te pentru a cumpăra.");
       return;
     }
-    if (ownedIds.has(item.id)) {
-      toast.error("Deja deținut!");
-      return;
-    }
-    if ((profile?.credits ?? 0) < item.price) {
-      toast.error("Credite insuficiente!");
+    const uid = session.user.id;
+    const currentCredits = profile?.credits ?? 0;
+    if (currentCredits < item.price) {
+      toast.error("Credite insuficiente");
       return;
     }
     setBusy(item.id);
-    const { error } = await supabase.rpc("purchase_item", { p_item: item.id });
-    setBusy(null);
-    if (error) {
-      const m = error.message.toLowerCase();
-      if (m.includes("insufficient")) toast.error("Credite insuficiente!");
-      else if (m.includes("already owned")) toast.error("Deja deținut!");
-      else if (m.includes("out of stock")) toast.error("Stoc epuizat!");
-      else toast.error("Eroare la cumpărare: " + error.message);
-      return;
+    try {
+      // 1. Deduct credits
+      const { error: updErr } = await supabase
+        .from("profiles")
+        .update({ credits: currentCredits - item.price })
+        .eq("id", uid);
+      if (updErr) {
+        console.error("Deduct credits error:", updErr);
+        throw updErr;
+      }
+
+      // 2. Log transaction
+      const { error: txErr } = await supabase.from("arena_transactions").insert({
+        user_id: uid,
+        amount: -item.price,
+        type: "spend",
+        description: "Achiziție magazin: " + item.name,
+      });
+      if (txErr) console.error("Transaction log error:", txErr);
+
+      // 3. Add to profile_shop_items inventory
+      const { error: invErr } = await supabase.from("profile_shop_items").insert({
+        user_id: uid,
+        item_id: item.id,
+      });
+      if (invErr) {
+        console.error("Inventory insert error:", invErr);
+        throw invErr;
+      }
+
+      toast.success("Articol cumpărat cu succes!");
+      await Promise.all([refreshProfile(), loadAll()]);
+    } catch (err) {
+      const m =
+        (err as { message?: string })?.message ||
+        (err instanceof Error ? err.message : "Eroare necunoscută");
+      toast.error("Eroare la cumpărare: " + m);
+    } finally {
+      setBusy(null);
     }
-    toast.success(`Ai cumpărat "${item.name}"!`);
-    await Promise.all([refreshProfile(), loadAll()]);
   };
 
   const handleUse = async (inv: InventoryRow) => {
