@@ -89,14 +89,23 @@ function AdminDashboard() {
       email: string | null;
       username: string | null;
       created_at: string | null;
-      faculty: Faculty | null;
-      profile: {
-        id: string;
-        email: string | null;
-        username: string | null;
-        full_name: string | null;
-        created_at: string | null;
-      } | null;
+      faculty: Faculty | Faculty[] | null;
+      profile:
+        | {
+            id: string;
+            email: string | null;
+            username: string | null;
+            full_name: string | null;
+            created_at: string | null;
+          }
+        | Array<{
+            id: string;
+            email: string | null;
+            username: string | null;
+            full_name: string | null;
+            created_at: string | null;
+          }>
+        | null;
     };
 
     const mapped: Row[] = ((data as unknown as UserRoleRow[]) ?? []).map((r) => {
