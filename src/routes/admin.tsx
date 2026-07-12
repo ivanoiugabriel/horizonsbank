@@ -99,19 +99,23 @@ function AdminDashboard() {
       } | null;
     };
 
-    const mapped: Row[] = ((data as UserRoleRow[]) ?? []).map((r) => ({
-      id: r.user_id,
-      email: r.profile?.email ?? r.email ?? "",
-      full_name: r.profile?.full_name ?? null,
-      username: r.profile?.username ?? r.username ?? null,
-      faculty_id: r.faculty_id,
-      role: (r.role ?? "student") as Profile["role"],
-      approval_status: (r.approval_status ?? "pending") as Profile["approval_status"],
-      credits: 0,
-      active_title: null,
-      created_at: r.profile?.created_at ?? r.created_at ?? new Date().toISOString(),
-      faculty: r.faculty,
-    }));
+    const mapped: Row[] = ((data as unknown as UserRoleRow[]) ?? []).map((r) => {
+      const faculty = Array.isArray(r.faculty) ? r.faculty[0] ?? null : r.faculty;
+      const profile = Array.isArray(r.profile) ? r.profile[0] ?? null : r.profile;
+      return {
+        id: r.user_id,
+        email: profile?.email ?? r.email ?? "",
+        full_name: profile?.full_name ?? null,
+        username: profile?.username ?? r.username ?? null,
+        faculty_id: r.faculty_id,
+        role: (r.role ?? "student") as Profile["role"],
+        approval_status: (r.approval_status ?? "pending") as Profile["approval_status"],
+        credits: 0,
+        active_title: null,
+        created_at: profile?.created_at ?? r.created_at ?? new Date().toISOString(),
+        faculty,
+      };
+    });
     setRows(mapped);
     setLoading(false);
   }, []);
