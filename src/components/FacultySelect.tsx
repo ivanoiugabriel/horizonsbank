@@ -32,11 +32,29 @@ export function FacultySelect() {
   const submit = async () => {
     if (!facultyId || !fullName.trim() || !session?.user) return;
     setSaving(true);
-    const { error } = await supabase
-      .from("profiles")
-      .update({ faculty_id: facultyId, full_name: fullName.trim() })
-      .eq("id", session.user.id);
+    // Identity (full_name) lives on profiles, hierarchy (faculty_id) on user_roles.
+    const uid = session.user.id;
+    const email = session.user.email ?? "";
+    const [{ error: profErr }, { error: roleErr }] = await Promise.all([
+      supabase
+        .from("profiles")
+        .update({ full_name: fullName.trim() })
+        .eq("id", uid),
+      supabase
+        .from("user_roles")
+        .upsert(
+          {
+            user_id: uid,
+            faculty_id: facultyId,
+            role: "student_licentiat",
+            approval_status: "pending",
+            email,
+          },
+          { onConflict: "user_id" },
+        ),
+    ]);
     setSaving(false);
+    const error = profErr ?? roleErr;
     if (error) {
       toast.error("Eroare: " + error.message);
       return;

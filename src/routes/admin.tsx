@@ -66,18 +66,66 @@ function AdminDashboard() {
     setLoading(true);
     setError(null);
     // RLS handles per-role visibility (rector -> all, decan/prodecan/secretar -> own faculty).
+    // Hierarchy lives on user_roles; identity on profiles; faculty via FK on user_roles.
     const { data, error: fetchErr } = await supabase
-      .from("profiles")
-      .select("*, faculty:faculties(id, code, name, sector)")
+      .from("user_roles")
+      .select(
+        "user_id, role, approval_status, faculty_id, sector, email, username, created_at:created_at, faculty:faculties(id, code, name, sector), profile:profiles!user_roles_user_id_fkey(id, email, username, full_name, created_at)",
+      )
       .order("created_at", { ascending: false });
 
     if (fetchErr) {
       console.error("Admin Fetch Error:", fetchErr);
-      setError({ code: fetchErr.code ?? "DB_PROFILES", message: fetchErr.message });
+      setError({ code: fetchErr.code ?? "DB_USER_ROLES", message: fetchErr.message });
       setLoading(false);
       return;
     }
-    setRows((data as Row[]) ?? []);
+
+    type UserRoleRow = {
+      user_id: string;
+      role: string | null;
+      approval_status: "pending" | "approved" | null;
+      faculty_id: string | null;
+      email: string | null;
+      username: string | null;
+      created_at: string | null;
+      faculty: Faculty | Faculty[] | null;
+      profile:
+        | {
+            id: string;
+            email: string | null;
+            username: string | null;
+            full_name: string | null;
+            created_at: string | null;
+          }
+        | Array<{
+            id: string;
+            email: string | null;
+            username: string | null;
+            full_name: string | null;
+            created_at: string | null;
+          }>
+        | null;
+    };
+
+    const mapped: Row[] = ((data as unknown as UserRoleRow[]) ?? []).map((r) => {
+      const faculty = Array.isArray(r.faculty) ? r.faculty[0] ?? null : r.faculty;
+      const profile = Array.isArray(r.profile) ? r.profile[0] ?? null : r.profile;
+      return {
+        id: r.user_id,
+        email: profile?.email ?? r.email ?? "",
+        full_name: profile?.full_name ?? null,
+        username: profile?.username ?? r.username ?? null,
+        faculty_id: r.faculty_id,
+        role: (r.role ?? "student") as Profile["role"],
+        approval_status: (r.approval_status ?? "pending") as Profile["approval_status"],
+        credits: 0,
+        active_title: null,
+        created_at: profile?.created_at ?? r.created_at ?? new Date().toISOString(),
+        faculty,
+      };
+    });
+    setRows(mapped);
     setLoading(false);
   }, []);
 

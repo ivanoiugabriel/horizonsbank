@@ -43,12 +43,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isOptimisticallyLoggingIn, setIsOptimisticallyLoggingIn] = useState(hasSsoTokens);
 
   const loadProfile = async (uid: string) => {
-    const { data } = await supabase
-      .from("profiles")
-      .select("*, faculty:faculties(id, code, name, sector)")
-      .eq("id", uid)
-      .maybeSingle();
-    setProfile((data as Profile) ?? null);
+    // Schema was split: profiles = identity, arena_wallets = economy,
+    // user_roles = permissions/hierarchy. Merge them back into a single
+    // Profile shape so the rest of the UI keeps working unchanged.
+    const [profileRes, walletRes, roleRes] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, email, username, full_name, created_at")
+        .eq("id", uid)
+        .maybeSingle(),
+      supabase
+        .from("arena_wallets")
+        .select("credits, email, username")
+        .eq("user_id", uid)
+        .maybeSingle(),
+      supabase
+        .from("user_roles")
+        .select("role, approval_status, faculty_id, sector, email, username, faculty:faculties(id, code, name, sector)")
+        .eq("user_id", uid)
+        .maybeSingle(),
+    ]);
+
+    const p = profileRes.data as Record<string, unknown> | null;
+    const w = walletRes.data as Record<string, unknown> | null;
+    const r = roleRes.data as Record<string, unknown> | null;
+
+    if (!p && !w && !r) {
+      setProfile(null);
+      return;
+    }
+
+    const merged: Profile = {
+      id: uid,
+      email: (p?.email ?? w?.email ?? r?.email ?? "") as string,
+      full_name: (p?.full_name as string | null) ?? null,
+      username: (p?.username ?? w?.username ?? r?.username ?? null) as string | null,
+      created_at: (p?.created_at as string) ?? new Date().toISOString(),
+      credits: (w?.credits as number | undefined) ?? 0,
+      role: ((r?.role as Profile["role"] | undefined) ?? "student") as Profile["role"],
+      approval_status: ((r?.approval_status as Profile["approval_status"] | undefined) ?? "pending"),
+      faculty_id: (r?.faculty_id as string | null) ?? null,
+      active_title: null,
+      faculty: (r?.faculty as Profile["faculty"]) ?? null,
+    };
+    setProfile(merged);
   };
 
   useEffect(() => {
