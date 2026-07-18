@@ -78,11 +78,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: (p?.email ?? w?.email ?? r?.email ?? "") as string,
       full_name: (p?.full_name as string | null) ?? null,
       username: (p?.username ?? w?.username ?? r?.username ?? null) as string | null,
+      avatar_url: (p?.avatar_url as string | null) ?? null,
       created_at: (p?.created_at as string) ?? new Date().toISOString(),
       credits: (w?.credits as number | undefined) ?? 0,
       role: ((r?.role as Profile["role"] | undefined) ?? "student") as Profile["role"],
       approval_status: ((r?.approval_status as Profile["approval_status"] | undefined) ?? "pending"),
       faculty_id: (r?.faculty_id as string | null) ?? null,
+      sector: (r?.sector as string | null) ?? null,
       active_title: null,
       faculty: (r?.faculty as Profile["faculty"]) ?? null,
     };
