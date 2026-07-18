@@ -19,7 +19,7 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 });
 
 
-export type Role = "admin" | "dean" | "secretary" | "student";
+export type Role = string;
 
 export type SectorKey = "red" | "blue" | "green" | "yellow";
 
@@ -35,9 +35,11 @@ export type Profile = {
   email: string;
   full_name: string | null;
   username?: string | null;
+  avatar_url?: string | null;
   faculty_id: string | null;
   role: Role;
-  approval_status: "pending" | "approved";
+  approval_status: "pending" | "approved" | string;
+  sector: string | null;
   credits: number;
   active_title: string | null;
   created_at: string;
