@@ -43,9 +43,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isOptimisticallyLoggingIn, setIsOptimisticallyLoggingIn] = useState(hasSsoTokens);
 
   const loadProfile = async (uid: string) => {
-    // Schema was split: profiles = identity, arena_wallets = economy,
-    // user_roles = permissions/hierarchy. Merge them back into a single
-    // Profile shape so the rest of the UI keeps working unchanged.
+    // Schema was split into three tables — merge them into the legacy Profile shape:
+    //   profiles       -> identity   (id, email, username, full_name, created_at)
+    //   user_roles     -> permissions (role, approval_status, faculty_id, sector)
+    //   arena_wallets  -> economy    (credits)
     const [profileRes, walletRes, roleRes] = await Promise.all([
       supabase
         .from("profiles")
@@ -63,6 +64,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .eq("user_id", uid)
         .maybeSingle(),
     ]);
+
+    if (profileRes.error) console.error("loadProfile: profiles error", profileRes.error);
+    if (walletRes.error) console.error("loadProfile: arena_wallets error", walletRes.error);
+    if (roleRes.error) console.error("loadProfile: user_roles error", roleRes.error);
 
     const p = profileRes.data as Record<string, unknown> | null;
     const w = walletRes.data as Record<string, unknown> | null;
