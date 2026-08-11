@@ -152,6 +152,8 @@ function ProfileSettings({
   const [username, setUsername] = useState(profile?.username ?? "");
   const [saving, setSaving] = useState(false);
 
+  const usernameError = validateUsernameFormat(username.trim().replace(/^@+/, ""));
+
   useEffect(() => {
     setFullName(profile?.full_name ?? "");
     setUsername(profile?.username ?? "");
@@ -159,8 +161,20 @@ function ProfileSettings({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
     const cleanedUsername = username.trim().replace(/^@+/, "");
+
+    if (containsProfanity(fullName) || containsProfanity(cleanedUsername)) {
+      toast.error("Please choose a more appropriate name.");
+      return;
+    }
+
+    const formatError = validateUsernameFormat(cleanedUsername);
+    if (formatError) {
+      toast.error(formatError);
+      return;
+    }
+
+    setSaving(true);
     const { error } = await supabase
       .from("profiles")
       .update({
@@ -170,12 +184,17 @@ function ProfileSettings({
       .eq("id", session.user.id);
     setSaving(false);
     if (error) {
-      toast.error("Failed to update profile", { description: error.message });
+      if (error.code === "23505" || /duplicate key|unique constraint/i.test(error.message)) {
+        toast.error("This username is already taken. Please choose another one.");
+      } else {
+        toast.error("Failed to update profile", { description: error.message });
+      }
     } else {
       toast.success("Profile updated");
       await refreshProfile();
     }
   };
+
 
   const name = fullName || profile?.full_name || email;
 
