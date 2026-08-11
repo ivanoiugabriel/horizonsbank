@@ -325,7 +325,14 @@ function ArenaStatus({
 
         <dl className="space-y-5">
           <Row label="Gladiator">
-            <p className="font-serif text-lg text-white">{name}</p>
+            <div className="flex items-baseline gap-3">
+              <p className="font-serif text-lg text-white">{name}</p>
+              {typeof profile?.horizon_id === "number" && (
+                <span className="font-serif text-sm tracking-[0.15em] text-white/60">
+                  #{profile.horizon_id}
+                </span>
+              )}
+            </div>
             <p className="font-sans text-xs text-white/55">{email}</p>
           </Row>
 
