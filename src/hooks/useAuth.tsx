@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [profileRes, walletRes, roleRes] = await Promise.all([
       supabase
         .from("profiles")
-        .select("id, email, username, full_name, created_at")
+        .select("id, email, username, full_name, horizon_id, created_at")
         .eq("id", uid)
         .maybeSingle(),
       supabase
@@ -83,6 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: (p?.email ?? w?.email ?? r?.email ?? "") as string,
       full_name: (p?.full_name as string | null) ?? null,
       username: (p?.username ?? w?.username ?? r?.username ?? null) as string | null,
+      horizon_id: (p?.horizon_id as number | null) ?? null,
       avatar_url: (p?.avatar_url as string | null) ?? null,
       created_at: (p?.created_at as string) ?? new Date().toISOString(),
       credits: (w?.credits as number | undefined) ?? 0,

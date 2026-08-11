@@ -35,6 +35,7 @@ export type Profile = {
   email: string;
   full_name: string | null;
   username?: string | null;
+  horizon_id?: number | null;
   avatar_url?: string | null;
   faculty_id: string | null;
   role: Role;
