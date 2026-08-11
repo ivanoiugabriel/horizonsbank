@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase, parseSectorKey, SECTOR_TOKENS } from "@/lib/supabase";
+import { containsProfanity, validateUsernameFormat } from "@/lib/profanity";
 
 export const Route = createFileRoute("/profil")({
   component: ProfilePage,
