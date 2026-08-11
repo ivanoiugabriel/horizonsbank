@@ -248,16 +248,24 @@ function ProfileSettings({
             <input
               type="text"
               value={username}
-              onChange={(e) => setUsername(e.target.value.replace(/^@+/, ""))}
+              onChange={(e) =>
+                setUsername(e.target.value.replace(/^@+/, "").toLowerCase())
+              }
               placeholder="handle"
-              className="w-full rounded-r-sm border border-gold/20 bg-midnight-deep/60 px-4 py-2.5 font-sans text-sm text-white placeholder:text-white/30 focus:border-gold focus:outline-none"
+              aria-invalid={!!usernameError}
+              className={`w-full rounded-r-sm border bg-midnight-deep/60 px-4 py-2.5 font-sans text-sm text-white placeholder:text-white/30 focus:outline-none ${
+                usernameError ? "border-[#e57373] focus:border-[#e57373]" : "border-gold/20 focus:border-gold"
+              }`}
             />
           </div>
+          {usernameError && (
+            <p className="mt-2 font-sans text-xs text-[#e57373]">{usernameError}</p>
+          )}
         </Field>
 
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || !!usernameError}
           className="inline-flex items-center gap-2 rounded-sm bg-gold px-6 py-2.5 font-serif text-sm uppercase tracking-[0.25em] text-midnight-deep transition-colors hover:bg-gold-light disabled:opacity-60"
         >
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
