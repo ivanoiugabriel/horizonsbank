@@ -211,7 +211,7 @@ function AdminDashboard() {
                 Administrator
               </span>
             </div>
-            <p className="mt-2 text-white/60 text-sm">Aprobă cereri din toate facultățile.</p>
+            <p className="mt-2 text-white/60 text-sm">Aprobă cereri din toate agențiile.</p>
           </div>
         </div>
 
