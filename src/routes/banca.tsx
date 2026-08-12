@@ -124,18 +124,18 @@ function CreditCard({
   profile,
 }: {
   locked: boolean;
-  profile: { full_name: string | null; email: string; credits: number; faculty_id: string | null } | null;
+  profile: { full_name: string | null; email: string; credits: number; agency_id: string | null } | null;
 }) {
-  const [facultyCode, setFacultyCode] = useState<string>("—");
+  const [agencyCode, setAgencyCode] = useState<string>("—");
   useEffect(() => {
-    if (!profile?.faculty_id) return;
+    if (!profile?.agency_id) return;
     supabase
-      .from("faculties")
+      .from("agency")
       .select("code")
-      .eq("id", profile.faculty_id)
+      .eq("id", profile.agency_id)
       .maybeSingle()
-      .then(({ data }) => data && setFacultyCode(data.code));
-  }, [profile?.faculty_id]);
+      .then(({ data }) => data && setAgencyCode(data.code));
+  }, [profile?.agency_id]);
 
   return (
     <div
@@ -177,7 +177,7 @@ function CreditCard({
               locked ? "text-zinc-400" : "text-[hsl(var(--mh-gold))]"
             }`}
           >
-            {facultyCode}
+            {agencyCode}
           </p>
         </div>
       </div>

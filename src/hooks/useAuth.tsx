@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadProfile = async (uid: string) => {
     // Schema was split into three tables — merge them into the legacy Profile shape:
     //   profiles       -> identity   (id, email, username, full_name, created_at)
-    //   user_roles     -> permissions (role, approval_status, faculty_id, sector)
+    //   user_roles     -> permissions (role, approval_status, agency_id, sector)
     //   arena_wallets  -> economy    (credits)
     const [profileRes, walletRes, roleRes] = await Promise.all([
       supabase
@@ -60,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .maybeSingle(),
       supabase
         .from("user_roles")
-        .select("role, approval_status, faculty_id, sector, email, username, faculty:faculties(id, code, name, sector)")
+        .select("role, approval_status, agency_id, sector, email, username, agency:agency(id, code, name, sector)")
         .eq("user_id", uid)
         .maybeSingle(),
     ]);
@@ -89,10 +89,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       credits: (w?.credits as number | undefined) ?? 0,
       role: ((r?.role as Profile["role"] | undefined) ?? "student") as Profile["role"],
       approval_status: ((r?.approval_status as Profile["approval_status"] | undefined) ?? "pending"),
-      faculty_id: (r?.faculty_id as string | null) ?? null,
+      agency_id: (r?.agency_id as string | null) ?? null,
       sector: (r?.sector as string | null) ?? null,
       active_title: null,
-      faculty: (r?.faculty as Profile["faculty"]) ?? null,
+      agency: (r?.agency as Profile["agency"]) ?? null,
     };
     setProfile(merged);
   };

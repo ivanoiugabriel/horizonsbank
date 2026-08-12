@@ -77,7 +77,7 @@ function ProfilePage() {
           </p>
           <h1 className="font-serif text-4xl md:text-5xl text-white">My Profile</h1>
           <p className="mt-3 font-sans text-base text-white/65 max-w-2xl">
-            Manage your gladiator identity, faculty standing, and arena privileges.
+            Manage your gladiator identity, agency standing, and arena privileges.
           </p>
         </header>
 
@@ -299,8 +299,8 @@ function ArenaStatus({
   const email = session.user.email ?? "";
   const name = profile?.full_name || email.split("@")[0];
   const role = profile?.role ?? "student";
-  const faculty = profile?.faculty;
-  const sectorKey = parseSectorKey(faculty?.sector);
+  const agency = profile?.agency;
+  const sectorKey = parseSectorKey(agency?.sector);
   const sector = sectorKey ? SECTOR_TOKENS[sectorKey] : null;
 
   return (
@@ -345,14 +345,14 @@ function ArenaStatus({
             </div>
           </Row>
 
-          <Row label="Faculty">
-            {faculty ? (
+          <Row label="Agency">
+            {agency ? (
               <div>
-                <p className="font-serif text-base text-white">{faculty.name}</p>
-                <p className="font-sans text-xs text-white/55">Code: {faculty.code}</p>
+                <p className="font-serif text-base text-white">{agency.name}</p>
+                <p className="font-sans text-xs text-white/55">Code: {agency.code}</p>
               </div>
             ) : (
-              <p className="font-sans text-sm text-white/50">No faculty assigned</p>
+              <p className="font-sans text-sm text-white/50">No agency assigned</p>
             )}
           </Row>
 

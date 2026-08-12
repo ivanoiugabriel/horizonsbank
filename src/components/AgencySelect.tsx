@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase, type Faculty } from "@/lib/supabase";
+import { supabase, type Agency } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,25 +14,25 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 
-export function FacultySelect() {
+export function AgencySelect() {
   const { session, refreshProfile } = useAuth();
-  const [faculties, setFaculties] = useState<Faculty[]>([]);
-  const [facultyId, setFacultyId] = useState("");
+  const [agencies, setAgencies] = useState<Agency[]>([]);
+  const [agencyId, setAgencyId] = useState("");
   const [fullName, setFullName] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     supabase
-      .from("faculties")
+      .from("agency")
       .select("*")
       .order("code")
-      .then(({ data }) => setFaculties((data as Faculty[]) ?? []));
+      .then(({ data }) => setAgencies((data as Agency[]) ?? []));
   }, []);
 
   const submit = async () => {
-    if (!facultyId || !fullName.trim() || !session?.user) return;
+    if (!agencyId || !fullName.trim() || !session?.user) return;
     setSaving(true);
-    // Identity (full_name) lives on profiles, hierarchy (faculty_id) on user_roles.
+    // Identity (full_name) lives on profiles, hierarchy (agency_id) on user_roles.
     const uid = session.user.id;
     const email = session.user.email ?? "";
     const [{ error: profErr }, { error: roleErr }] = await Promise.all([
@@ -45,7 +45,7 @@ export function FacultySelect() {
         .upsert(
           {
             user_id: uid,
-            faculty_id: facultyId,
+            agency_id: agencyId,
             role: "student_licentiat",
             approval_status: "pending",
             email,
@@ -83,12 +83,12 @@ export function FacultySelect() {
           </div>
           <div className="space-y-2">
             <Label>Facultate</Label>
-            <Select value={facultyId} onValueChange={setFacultyId}>
+            <Select value={agencyId} onValueChange={setAgencyId}>
               <SelectTrigger>
                 <SelectValue placeholder="Alege facultatea" />
               </SelectTrigger>
               <SelectContent className="max-h-80">
-                {faculties.map((f) => (
+                {agencies.map((f) => (
                   <SelectItem key={f.id} value={f.id}>
                     <span className="font-semibold text-[hsl(var(--mh-gold))]">{f.code}</span>
                     <span className="ml-2 text-muted-foreground">— {f.name}</span>
@@ -98,7 +98,7 @@ export function FacultySelect() {
             </Select>
           </div>
           <Button
-            disabled={!facultyId || !fullName.trim() || saving}
+            disabled={!agencyId || !fullName.trim() || saving}
             onClick={submit}
             className="w-full bg-[hsl(var(--mh-gold))] text-[hsl(var(--mh-primary))] hover:bg-[hsl(var(--mh-gold))]/90"
           >
