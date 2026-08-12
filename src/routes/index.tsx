@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/useAuth";
-import { FacultySelect } from "@/components/FacultySelect";
+import { AgencySelect } from "@/components/AgencySelect";
 import { GraduationCap, Wallet, Sparkles, ShieldCheck, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -30,7 +30,7 @@ function Home() {
   }
 
   if (!session) return <SsoLanding />;
-  if (session && profile && (!profile.faculty_id || !profile.full_name)) return <FacultySelect />;
+  if (session && profile && (!profile.agency_id || !profile.full_name)) return <AgencySelect />;
 
   return <Dashboard />;
 }
@@ -60,19 +60,19 @@ function SsoLanding() {
 
 function Dashboard() {
   const { profile } = useAuth();
-  const [facultyName, setFacultyName] = useState<string>("");
+  const [agencyName, setAgencyName] = useState<string>("");
 
   useEffect(() => {
-    if (!profile?.faculty_id) return;
+    if (!profile?.agency_id) return;
     supabase
-      .from("faculties")
+      .from("agency")
       .select("code, name")
-      .eq("id", profile.faculty_id)
+      .eq("id", profile.agency_id)
       .maybeSingle()
       .then(({ data }) => {
-        if (data) setFacultyName(`${data.code} — ${data.name}`);
+        if (data) setAgencyName(`${data.code} — ${data.name}`);
       });
-  }, [profile?.faculty_id]);
+  }, [profile?.agency_id]);
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-12 text-white">
@@ -80,13 +80,13 @@ function Dashboard() {
         Bună, <span className="text-gold">{profile?.full_name ?? profile?.email}</span>
       </h1>
       <p className="mt-2 text-white/60">
-        Facultatea: <span className="font-semibold text-white">{facultyName || "—"}</span>
+        Agenția: <span className="font-semibold text-white">{agencyName || "—"}</span>
       </p>
 
       <div className="mt-10 grid gap-6 md:grid-cols-3">
         <FeatureCard to="/banca" icon={<Wallet className="h-6 w-6" />} title="Bancă" desc="Gestionează creditele Horizons și vezi istoricul tranzacțiilor." />
         <FeatureCard to="/magazin" icon={<Sparkles className="h-6 w-6" />} title="Magazin" desc="Cheltuie creditele Horizons pe titluri, scutiri și cosmetice." />
-        <FeatureCard to="/profil" icon={<GraduationCap className="h-6 w-6" />} title="Profil" desc="Profilul tău academic și informații despre facultate." />
+        <FeatureCard to="/profil" icon={<GraduationCap className="h-6 w-6" />} title="Profil" desc="Profilul tău academic și informații despre agenție." />
       </div>
     </main>
   );

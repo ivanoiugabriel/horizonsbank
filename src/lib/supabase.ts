@@ -23,7 +23,7 @@ export type Role = string;
 
 export type SectorKey = "red" | "blue" | "green" | "yellow";
 
-export type Faculty = {
+export type Agency = {
   id: string;
   code: string;
   name: string;
@@ -37,14 +37,14 @@ export type Profile = {
   username?: string | null;
   horizon_id?: number | null;
   avatar_url?: string | null;
-  faculty_id: string | null;
+  agency_id: string | null;
   role: Role;
   approval_status: "pending" | "approved" | string;
   sector: string | null;
   credits: number;
   active_title: string | null;
   created_at: string;
-  faculty?: Faculty | null;
+  agency?: Agency | null;
 };
 
 export type Transaction = {
@@ -59,7 +59,7 @@ export type Transaction = {
 export type Notification = {
   id: string;
   user_id: string;
-  faculty_id: string | null;
+  agency_id: string | null;
   message: string;
   read_status: boolean;
   created_at: string;
@@ -93,7 +93,7 @@ export const SECTOR_TOKENS: Record<
 export const SECTOR_ORDER: SectorKey[] = ["red", "blue", "green", "yellow"];
 
 // Listă statică de fallback (codurile sunt sincronizate cu seed-ul SQL)
-export const FACULTIES: { code: string; name: string }[] = [
+export const AGENCIES: { code: string; name: string }[] = [
   { code: "FSUL", name: "Facultatea de Științe Umaniste și Litere" },
   { code: "FDSP", name: "Facultatea de Drept și Științe Politice" },
   { code: "FEA", name: "Facultatea de Economie și Afaceri" },

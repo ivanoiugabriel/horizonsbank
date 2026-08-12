@@ -4,7 +4,7 @@ import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, History,
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/useAuth";
-import { supabase, type Profile, type Faculty } from "@/lib/supabase";
+import { supabase, type Profile, type Agency } from "@/lib/supabase";
 import { RouletteManager } from "@/components/admin/RouletteManager";
 import { QuizManager } from "@/components/admin/QuizManager";
 import { ExistingTests } from "@/components/admin/ExistingTests";
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/admin")({
   }),
 });
 
-type Row = Profile & { faculty?: Faculty | null };
+type Row = Profile & { agency?: Agency | null };
 
 function AdminDashboard() {
   const { profile, loading: authLoading } = useAuth();
@@ -65,12 +65,12 @@ function AdminDashboard() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
-    // RLS handles per-role visibility (rector -> all, decan/prodecan/secretar -> own faculty).
-    // Hierarchy lives on user_roles; identity on profiles; faculty via FK on user_roles.
+    // RLS handles per-role visibility (rector -> all, decan/prodecan/secretar -> own agency).
+    // Hierarchy lives on user_roles; identity on profiles; agency via FK on user_roles.
     const { data, error: fetchErr } = await supabase
       .from("user_roles")
       .select(
-        "user_id, role, approval_status, faculty_id, sector, email, username, created_at:created_at, faculty:faculties(id, code, name, sector), profile:profiles!user_roles_user_id_fkey(id, email, username, full_name, created_at)",
+        "user_id, role, approval_status, agency_id, sector, email, username, created_at:created_at, agency:agency(id, code, name, sector), profile:profiles!user_roles_user_id_fkey(id, email, username, full_name, created_at)",
       )
       .order("created_at", { ascending: false });
 
@@ -85,11 +85,11 @@ function AdminDashboard() {
       user_id: string;
       role: string | null;
       approval_status: "pending" | "approved" | null;
-      faculty_id: string | null;
+      agency_id: string | null;
       email: string | null;
       username: string | null;
       created_at: string | null;
-      faculty: Faculty | Faculty[] | null;
+      agency: Agency | Agency[] | null;
       profile:
         | {
             id: string;
@@ -109,21 +109,21 @@ function AdminDashboard() {
     };
 
     const mapped: Row[] = ((data as unknown as UserRoleRow[]) ?? []).map((r) => {
-      const faculty = Array.isArray(r.faculty) ? r.faculty[0] ?? null : r.faculty;
+      const agency = Array.isArray(r.agency) ? r.agency[0] ?? null : r.agency;
       const profile = Array.isArray(r.profile) ? r.profile[0] ?? null : r.profile;
       return {
         id: r.user_id,
         email: profile?.email ?? r.email ?? "",
         full_name: profile?.full_name ?? null,
         username: profile?.username ?? r.username ?? null,
-        faculty_id: r.faculty_id,
+        agency_id: r.agency_id,
         role: (r.role ?? "student") as Profile["role"],
         approval_status: (r.approval_status ?? "pending") as Profile["approval_status"],
         credits: 0,
         sector: null,
         active_title: null,
         created_at: profile?.created_at ?? r.created_at ?? new Date().toISOString(),
-        faculty,
+        agency,
       };
     });
     setRows(mapped);
@@ -176,7 +176,7 @@ function AdminDashboard() {
     const q = query.trim().toLowerCase();
     if (!q) return rows;
     return rows.filter((r) => {
-      const fac = r.faculty ? `${r.faculty.code} ${r.faculty.name}` : "";
+      const fac = r.agency ? `${r.agency.code} ${r.agency.name}` : "";
       return (
         (r.full_name ?? "").toLowerCase().includes(q) ||
         (r.email ?? "").toLowerCase().includes(q) ||
@@ -211,7 +211,7 @@ function AdminDashboard() {
                 Administrator
               </span>
             </div>
-            <p className="mt-2 text-white/60 text-sm">Aprobă cereri din toate facultățile.</p>
+            <p className="mt-2 text-white/60 text-sm">Aprobă cereri din toate agențiile.</p>
           </div>
         </div>
 
@@ -236,7 +236,7 @@ function AdminDashboard() {
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Caută email, nume sau facultate…"
+                  placeholder="Caută email, nume sau agenție…"
                   className="w-full rounded-md border border-white/10 bg-midnight/60 pl-11 pr-4 py-3 text-sm text-white placeholder:text-white/40 focus:border-gold focus:outline-none"
                 />
               </div>
@@ -425,9 +425,9 @@ function RowItem({ row, actions }: { row: Row; actions?: React.ReactNode }) {
           <span className="inline-flex items-center gap-1">
             <Mail className="h-3 w-3" /> {row.email}
           </span>
-          {row.faculty && (
+          {row.agency && (
             <span className="inline-flex items-center gap-1">
-              <GraduationCap className="h-3 w-3" /> {row.faculty.code} — {row.faculty.name}
+              <GraduationCap className="h-3 w-3" /> {row.agency.code} — {row.agency.name}
             </span>
           )}
         </div>
