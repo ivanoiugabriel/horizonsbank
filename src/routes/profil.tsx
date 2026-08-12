@@ -345,14 +345,14 @@ function ArenaStatus({
             </div>
           </Row>
 
-          <Row label="Agency">
+          <Row label="Agenție">
             {agency ? (
               <div>
                 <p className="font-serif text-base text-white">{agency.name}</p>
                 <p className="font-sans text-xs text-white/55">Code: {agency.code}</p>
               </div>
             ) : (
-              <p className="font-sans text-sm text-white/50">No agency assigned</p>
+              <p className="font-sans text-sm text-white/50">Nicio agenție atribuită</p>
             )}
           </Row>
 

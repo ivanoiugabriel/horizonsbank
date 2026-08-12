@@ -236,7 +236,7 @@ function AdminDashboard() {
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Caută email, nume sau facultate…"
+                  placeholder="Caută email, nume sau agenție…"
                   className="w-full rounded-md border border-white/10 bg-midnight/60 pl-11 pr-4 py-3 text-sm text-white placeholder:text-white/40 focus:border-gold focus:outline-none"
                 />
               </div>

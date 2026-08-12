@@ -80,7 +80,7 @@ function Dashboard() {
         Bună, <span className="text-gold">{profile?.full_name ?? profile?.email}</span>
       </h1>
       <p className="mt-2 text-white/60">
-        Facultatea: <span className="font-semibold text-white">{agencyName || "—"}</span>
+        Agenția: <span className="font-semibold text-white">{agencyName || "—"}</span>
       </p>
 
       <div className="mt-10 grid gap-6 md:grid-cols-3">

@@ -82,10 +82,10 @@ export function AgencySelect() {
             />
           </div>
           <div className="space-y-2">
-            <Label>Facultate</Label>
+            <Label>Agenție</Label>
             <Select value={agencyId} onValueChange={setAgencyId}>
               <SelectTrigger>
-                <SelectValue placeholder="Alege facultatea" />
+                <SelectValue placeholder="Alege agenția" />
               </SelectTrigger>
               <SelectContent className="max-h-80">
                 {agencies.map((f) => (
