@@ -39,7 +39,7 @@ export function AgencySelect() {
       supabase
         .from("profiles")
         .update({ full_name: fullName.trim() })
-        .eq("id", uid),
+        .eq("user_id", uid),
       supabase
         .from("user_roles")
         .upsert(

@@ -182,7 +182,7 @@ function ProfileSettings({
         full_name: fullName.trim() || null,
         username: cleanedUsername || null,
       })
-      .eq("id", session.user.id);
+      .eq("user_id", session.user.id);
     setSaving(false);
     if (error) {
       if (error.code === "23505" || /duplicate key|unique constraint/i.test(error.message)) {
@@ -299,8 +299,7 @@ function ArenaStatus({
   const email = session.user.email ?? "";
   const name = profile?.full_name || email.split("@")[0];
   const role = profile?.role ?? "student";
-  const agency = profile?.agency;
-  const sectorKey = parseSectorKey(agency?.sector);
+  const sectorKey = parseSectorKey(profile?.agency_sector ?? profile?.agency?.sector);
   const sector = sectorKey ? SECTOR_TOKENS[sectorKey] : null;
 
   return (
@@ -346,14 +345,14 @@ function ArenaStatus({
           </Row>
 
           <Row label="Agenție">
-            {agency ? (
-              <div>
-                <p className="font-serif text-base text-white">{agency.name}</p>
-                <p className="font-sans text-xs text-white/55">Code: {agency.code}</p>
-              </div>
-            ) : (
-              <p className="font-sans text-sm text-white/50">Nicio agenție atribuită</p>
-            )}
+            <div>
+              <p className="font-serif text-base text-white">
+                {profile?.agency_name ?? "Unassigned"}
+              </p>
+              <p className="font-sans text-xs text-white/55">
+                Code: {profile?.agency_code ?? "—"}
+              </p>
+            </div>
           </Row>
 
           <Row label="Color Sector">

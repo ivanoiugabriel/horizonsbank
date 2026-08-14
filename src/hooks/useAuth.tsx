@@ -43,56 +43,73 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isOptimisticallyLoggingIn, setIsOptimisticallyLoggingIn] = useState(hasSsoTokens);
 
   const loadProfile = async (uid: string) => {
-    // Schema was split into three tables — merge them into the legacy Profile shape:
-    //   profiles       -> identity   (id, email, username, full_name, created_at)
-    //   user_roles     -> permissions (role, approval_status, agency_id, sector)
-    //   arena_wallets  -> economy    (credits)
-    const [profileRes, walletRes, roleRes] = await Promise.all([
-      supabase
-        .from("profiles")
-        .select("id, email, username, full_name, horizon_id, created_at")
-        .eq("id", uid)
-        .maybeSingle(),
-      supabase
-        .from("arena_wallets")
-        .select("credits, email, username")
-        .eq("user_id", uid)
-        .maybeSingle(),
-      supabase
-        .from("user_roles")
-        .select("role, approval_status, agency_id, sector, email, username, agency:agency(id, code, name, sector)")
-        .eq("user_id", uid)
-        .maybeSingle(),
-    ]);
+    // Sequential fetches — no relational joins (FK-restricted, they fail silently).
+    const { data: profileRow, error: profileErr } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("user_id", uid)
+      .maybeSingle();
+    if (profileErr) console.error("loadProfile: profiles error", profileErr);
 
-    if (profileRes.error) console.error("loadProfile: profiles error", profileRes.error);
-    if (walletRes.error) console.error("loadProfile: arena_wallets error", walletRes.error);
-    if (roleRes.error) console.error("loadProfile: user_roles error", roleRes.error);
+    const { data: roleData, error: roleErr } = await supabase
+      .from("user_roles")
+      .select("*")
+      .eq("user_id", uid)
+      .maybeSingle();
+    if (roleErr) console.error("loadProfile: user_roles error", roleErr);
 
-    const p = profileRes.data as Record<string, unknown> | null;
-    const w = walletRes.data as Record<string, unknown> | null;
-    const r = roleRes.data as Record<string, unknown> | null;
+    let agencyRow: Record<string, unknown> | null = null;
+    if (roleData?.agency_id) {
+      const { data, error } = await supabase
+        .from("agency")
+        .select("*")
+        .eq("id", roleData.agency_id)
+        .maybeSingle();
+      if (error) console.error("loadProfile: agency error", error);
+      agencyRow = data as Record<string, unknown> | null;
+    }
 
-    if (!p && !w && !r) {
+    const { data: wallet, error: walletErr } = await supabase
+      .from("arena_wallets")
+      .select("credits")
+      .eq("user_id", uid)
+      .maybeSingle();
+    if (walletErr) console.error("loadProfile: arena_wallets error", walletErr);
+
+    if (!profileRow && !roleData && !wallet) {
       setProfile(null);
       return;
     }
 
+    const p = (profileRow ?? {}) as Record<string, unknown>;
+    const r = (roleData ?? {}) as Record<string, unknown>;
+
     const merged: Profile = {
+      ...(p as object),
       id: uid,
-      email: (p?.email ?? w?.email ?? r?.email ?? "") as string,
-      full_name: (p?.full_name as string | null) ?? null,
-      username: (p?.username ?? w?.username ?? r?.username ?? null) as string | null,
-      horizon_id: (p?.horizon_id as number | null) ?? null,
-      avatar_url: (p?.avatar_url as string | null) ?? null,
-      created_at: (p?.created_at as string) ?? new Date().toISOString(),
-      credits: (w?.credits as number | undefined) ?? 0,
-      role: ((r?.role as Profile["role"] | undefined) ?? "student") as Profile["role"],
-      approval_status: ((r?.approval_status as Profile["approval_status"] | undefined) ?? "pending"),
-      agency_id: (r?.agency_id as string | null) ?? null,
-      sector: (r?.sector as string | null) ?? null,
+      email: (p.email as string) ?? "",
+      full_name: (p.full_name as string | null) ?? null,
+      username: (p.username as string | null) ?? null,
+      horizon_id: (p.horizon_id as number | null) ?? null,
+      avatar_url: (p.avatar_url as string | null) ?? null,
+      created_at: (p.created_at as string) ?? new Date().toISOString(),
+      role: ((r.role as Profile["role"]) ?? "student") as Profile["role"],
+      approval_status: (r.approval_status as Profile["approval_status"]) ?? "pending",
+      agency_id: (r.agency_id as string | null) ?? null,
+      agency_name: (agencyRow?.name as string) ?? "Unassigned",
+      agency_code: (agencyRow?.code as string) ?? "—",
+      agency_sector: (agencyRow?.sector as string) ?? "—",
+      sector: (agencyRow?.sector as string | null) ?? (r.sector as string | null) ?? null,
+      credits: (wallet?.credits as number | undefined) ?? 0,
       active_title: null,
-      agency: (r?.agency as Profile["agency"]) ?? null,
+      agency: agencyRow
+        ? {
+            id: agencyRow.id as string,
+            code: agencyRow.code as string,
+            name: agencyRow.name as string,
+            sector: (agencyRow.sector as string | null) ?? null,
+          }
+        : null,
     };
     setProfile(merged);
   };

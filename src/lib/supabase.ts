@@ -45,6 +45,9 @@ export type Profile = {
   active_title: string | null;
   created_at: string;
   agency?: Agency | null;
+  agency_name?: string;
+  agency_code?: string;
+  agency_sector?: string;
 };
 
 export type Transaction = {
