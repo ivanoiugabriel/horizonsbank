@@ -182,7 +182,7 @@ function ProfileSettings({
         full_name: fullName.trim() || null,
         username: cleanedUsername || null,
       })
-      .eq("id", session.user.id);
+      .eq("user_id", session.user.id);
     setSaving(false);
     if (error) {
       if (error.code === "23505" || /duplicate key|unique constraint/i.test(error.message)) {
