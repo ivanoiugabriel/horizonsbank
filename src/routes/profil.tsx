@@ -346,14 +346,14 @@ function ArenaStatus({
           </Row>
 
           <Row label="Agenție">
-            {agency ? (
-              <div>
-                <p className="font-serif text-base text-white">{agency.name}</p>
-                <p className="font-sans text-xs text-white/55">Code: {agency.code}</p>
-              </div>
-            ) : (
-              <p className="font-sans text-sm text-white/50">Nicio agenție atribuită</p>
-            )}
+            <div>
+              <p className="font-serif text-base text-white">
+                {profile?.agency_name ?? "Unassigned"}
+              </p>
+              <p className="font-sans text-xs text-white/55">
+                Code: {profile?.agency_code ?? "—"}
+              </p>
+            </div>
           </Row>
 
           <Row label="Color Sector">
