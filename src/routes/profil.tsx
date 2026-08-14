@@ -299,8 +299,7 @@ function ArenaStatus({
   const email = session.user.email ?? "";
   const name = profile?.full_name || email.split("@")[0];
   const role = profile?.role ?? "student";
-  const agency = profile?.agency;
-  const sectorKey = parseSectorKey(agency?.sector);
+  const sectorKey = parseSectorKey(profile?.agency_sector ?? profile?.agency?.sector);
   const sector = sectorKey ? SECTOR_TOKENS[sectorKey] : null;
 
   return (
