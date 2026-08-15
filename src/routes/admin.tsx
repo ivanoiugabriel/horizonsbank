@@ -120,7 +120,7 @@ function AdminDashboard() {
         role: (r.role ?? "student") as Profile["role"],
         approval_status: (r.approval_status ?? "pending") as Profile["approval_status"],
         credits: 0,
-        sector: null,
+        sector: agency?.sector ?? null,
         active_title: null,
         created_at: profile?.created_at ?? r.created_at ?? new Date().toISOString(),
         agency,
