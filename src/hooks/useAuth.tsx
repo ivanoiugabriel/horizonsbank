@@ -101,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       agency_name: (agencyRow?.name as string) ?? "Unassigned",
       agency_code: (agencyRow?.code as string) ?? "—",
       agency_sector: (agencyRow?.sector as string) ?? "—",
-      sector: (agencyRow?.sector as string | null) ?? (r.sector as string | null) ?? null,
+      sector: (agencyRow?.sector as string | null) ?? null,
       credits: (wallet?.credits as number | undefined) ?? 0,
       active_title: null,
       agency: agencyRow
