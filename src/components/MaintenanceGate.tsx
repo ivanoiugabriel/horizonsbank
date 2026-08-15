@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Lock, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
+import { BannedScreen } from "@/components/BannedScreen";
 
 const PLATFORM_NAME = "arena";
 
@@ -40,6 +41,8 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
   }
 
   const isAdmin = profile?.role === "admin";
+
+  if (profile?.is_banned) return <BannedScreen />;
 
   if (isMaintenance && !isAdmin) return <MaintenancePage />;
 

@@ -40,6 +40,8 @@ export type Profile = {
   agency_id: string | null;
   role: Role;
   approval_status: "pending" | "approved" | string;
+  is_banned?: boolean;
+  banned_until?: string | null;
   sector: string | null;
   credits: number;
   active_title: string | null;

@@ -95,6 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       created_at: (p.created_at as string) ?? new Date().toISOString(),
       role: ((r.role as Profile["role"]) ?? "student") as Profile["role"],
       approval_status: (r.approval_status as Profile["approval_status"]) ?? "pending",
+      is_banned: Boolean(r.is_banned),
+      banned_until: (r.banned_until as string | null) ?? null,
       agency_id: (r.agency_id as string | null) ?? null,
       agency_name: (agencyRow?.name as string) ?? "Unassigned",
       agency_code: (agencyRow?.code as string) ?? "—",
