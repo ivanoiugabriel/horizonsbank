@@ -430,6 +430,9 @@ function RowItem({ row, actions }: { row: Row; actions?: React.ReactNode }) {
               <GraduationCap className="h-3 w-3" /> {row.agency.code} — {row.agency.name}
             </span>
           )}
+          {row.agency?.sector && (
+            <span className="inline-flex items-center gap-1 text-white/45">{row.agency.sector}</span>
+          )}
         </div>
       </div>
       {actions && <div className="flex items-center gap-2 md:justify-end">{actions}</div>}
