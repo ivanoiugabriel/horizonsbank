@@ -120,7 +120,7 @@ function AdminDashboard() {
         role: (r.role ?? "student") as Profile["role"],
         approval_status: (r.approval_status ?? "pending") as Profile["approval_status"],
         credits: 0,
-        sector: null,
+        sector: agency?.sector ?? null,
         active_title: null,
         created_at: profile?.created_at ?? r.created_at ?? new Date().toISOString(),
         agency,
@@ -429,6 +429,9 @@ function RowItem({ row, actions }: { row: Row; actions?: React.ReactNode }) {
             <span className="inline-flex items-center gap-1">
               <GraduationCap className="h-3 w-3" /> {row.agency.code} — {row.agency.name}
             </span>
+          )}
+          {row.agency?.sector && (
+            <span className="inline-flex items-center gap-1 text-white/45">{row.agency.sector}</span>
           )}
         </div>
       </div>
