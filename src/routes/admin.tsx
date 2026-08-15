@@ -70,7 +70,7 @@ function AdminDashboard() {
     const { data, error: fetchErr } = await supabase
       .from("user_roles")
       .select(
-        "user_id, role, approval_status, agency_id, sector, email, username, created_at:created_at, agency:agency(id, code, name, sector), profile:profiles!user_roles_user_id_fkey(id, email, username, full_name, created_at)",
+        "user_id, role, approval_status, agency_id, sector, email, username, created_at:created_at, agency:agency(id, code, name, sector), profile:profiles!user_roles_user_id_fkey(user_id, email, username, full_name, created_at)",
       )
       .order("created_at", { ascending: false });
 
@@ -92,14 +92,14 @@ function AdminDashboard() {
       agency: Agency | Agency[] | null;
       profile:
         | {
-            id: string;
+            user_id: string;
             email: string | null;
             username: string | null;
             full_name: string | null;
             created_at: string | null;
           }
         | Array<{
-            id: string;
+            user_id: string;
             email: string | null;
             username: string | null;
             full_name: string | null;
