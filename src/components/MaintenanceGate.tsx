@@ -41,6 +41,8 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
 
   const isAdmin = profile?.role === "admin";
 
+  if (profile?.is_banned) return <BannedScreen />;
+
   if (isMaintenance && !isAdmin) return <MaintenancePage />;
 
   if (isMaintenance && isAdmin) {
