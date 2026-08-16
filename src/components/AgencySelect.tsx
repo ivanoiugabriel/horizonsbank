@@ -34,7 +34,6 @@ export function AgencySelect() {
     setSaving(true);
     // Identity (full_name) lives on profiles, hierarchy (agency_id) on user_roles.
     const uid = session.user.id;
-    const email = session.user.email ?? "";
     const [{ error: profErr }, { error: roleErr }] = await Promise.all([
       supabase
         .from("profiles")
@@ -48,7 +47,6 @@ export function AgencySelect() {
             agency_id: agencyId,
             role: "student_licentiat",
             approval_status: "pending",
-            email,
           },
           { onConflict: "user_id" },
         ),

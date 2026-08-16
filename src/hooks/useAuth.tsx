@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data: roleData, error: roleErr } = await supabase
       .from("user_roles")
-      .select("*")
+      .select("user_id, role, approval_status, agency_id")
       .eq("user_id", uid)
       .maybeSingle();
     if (roleErr) console.error("loadProfile: user_roles error", roleErr);

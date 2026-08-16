@@ -113,16 +113,8 @@ export function Roulette() {
     setRotation(finalRotation);
 
     setTimeout(async () => {
-      const { error } = await supabase
-        .from("arena_roulette_prizes")
-        .update({ stock: winner.stock - 1 })
-        .eq("id", winner.id);
-      if (error) {
-        toast.error(`Actualizare stoc eșuată: ${error.message}`);
-      } else {
-        await grantReward(winner);
-        setWon(winner);
-      }
+      await grantReward(winner);
+      setWon(winner);
       setSpinning(false);
       load();
     }, 5200);
