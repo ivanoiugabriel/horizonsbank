@@ -10,12 +10,12 @@ import { QuizManager } from "@/components/admin/QuizManager";
 import { ExistingTests } from "@/components/admin/ExistingTests";
 import { ShopManager } from "@/components/admin/ShopManager";
 import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerDescription,
-} from "@/components/ui/drawer";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
 
 const STAFF_ROLES = ["rector", "decan", "prodecan", "secretar"] as const;
 const ADMIN_ROLES = new Set<string>(STAFF_ROLES);
