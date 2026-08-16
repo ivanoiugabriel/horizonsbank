@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { X, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { grantArenaCredits } from "@/lib/credits";
 
 type Question = {
   id: string;
@@ -87,13 +88,14 @@ export function QuizModal({ quizId, quizTitle, totalPoints, userId, onClose, onC
     }
 
     if (earned > 0) {
-      const { error: rpcErr } = await supabase.rpc("add_arena_credits", {
-        p_amount: earned,
-        p_description: `Recompensă test: ${quizTitle}`,
-      });
-      if (rpcErr) {
+      const { error: creditErr } = await grantArenaCredits(
+        userId,
+        earned,
+        `Recompensă test: ${quizTitle}`,
+      );
+      if (creditErr) {
         setSubmitting(false);
-        toast.error(`Recompensă eșuată: ${rpcErr.message}`);
+        toast.error(`Recompensă eșuată: ${creditErr}`);
         return;
       }
     }
