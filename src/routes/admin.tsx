@@ -65,14 +65,10 @@ function AdminDashboard() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
-    // RLS handles per-role visibility (rector -> all, decan/prodecan/secretar -> own agency).
-    // Hierarchy lives on user_roles; identity on profiles; agency via FK on user_roles.
-    const { data, error: fetchErr } = await supabase
+    // Fetch normalized tables separately. user_roles has no identity or sector columns.
+    const { data: roleRows, error: fetchErr } = await supabase
       .from("user_roles")
-      .select(
-        "user_id, role, approval_status, agency_id, created_at, agency:agency(id, code, name, sector), profile:profiles!user_roles_user_id_fkey(user_id, email, username, full_name, created_at)",
-      )
-      .order("created_at", { ascending: false });
+      .select("user_id, role, approval_status, agency_id");
 
     if (fetchErr) {
       console.error("Admin Fetch Error:", fetchErr);
@@ -86,43 +82,62 @@ function AdminDashboard() {
       role: string | null;
       approval_status: "pending" | "approved" | null;
       agency_id: string | null;
-      email: string | null;
-      username: string | null;
-      created_at: string | null;
-      agency: Agency | Agency[] | null;
-      profile:
-        | {
-            user_id: string;
-            email: string | null;
-            username: string | null;
-            full_name: string | null;
-            created_at: string | null;
-          }
-        | Array<{
-            user_id: string;
-            email: string | null;
-            username: string | null;
-            full_name: string | null;
-            created_at: string | null;
-          }>
-        | null;
     };
 
-    const mapped: Row[] = ((data as unknown as UserRoleRow[]) ?? []).map((r) => {
-      const agency = Array.isArray(r.agency) ? r.agency[0] ?? null : r.agency;
-      const profile = Array.isArray(r.profile) ? r.profile[0] ?? null : r.profile;
+    const roles = (roleRows as UserRoleRow[] | null) ?? [];
+    const userIds = roles.map((row) => row.user_id);
+    const agencyIds = Array.from(
+      new Set(roles.map((row) => row.agency_id).filter((id): id is string => Boolean(id))),
+    );
+    const [{ data: profileRows, error: profilesErr }, { data: agencyRows, error: agenciesErr }] =
+      await Promise.all([
+        userIds.length
+          ? supabase
+              .from("profiles")
+              .select("user_id, email, username, full_name, created_at")
+              .in("user_id", userIds)
+          : Promise.resolve({ data: [], error: null }),
+        agencyIds.length
+          ? supabase.from("agency").select("id, code, name, sector").in("id", agencyIds)
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+
+    const relatedError = profilesErr ?? agenciesErr;
+    if (relatedError) {
+      setError({ code: relatedError.code ?? "DB_RELATED_DATA", message: relatedError.message });
+      setLoading(false);
+      return;
+    }
+
+    type ProfileRow = {
+      user_id: string;
+      email: string | null;
+      username: string | null;
+      full_name: string | null;
+      created_at: string | null;
+    };
+    const profilesById = new Map(
+      ((profileRows as ProfileRow[] | null) ?? []).map((row) => [row.user_id, row]),
+    );
+    const agenciesById = new Map(
+      ((agencyRows as Agency[] | null) ?? []).map((row) => [row.id, row]),
+    );
+
+    const mapped: Row[] = roles.map((r) => {
+      const agency = r.agency_id ? agenciesById.get(r.agency_id) ?? null : null;
+      const userProfile = profilesById.get(r.user_id);
       return {
         id: r.user_id,
-        email: profile?.email ?? r.email ?? "",
-        full_name: profile?.full_name ?? null,
-        username: profile?.username ?? r.username ?? null,
+        email: userProfile?.email ?? "",
+        full_name: userProfile?.full_name ?? null,
+        username: userProfile?.username ?? null,
         agency_id: r.agency_id,
         role: (r.role ?? "student") as Profile["role"],
         approval_status: (r.approval_status ?? "pending") as Profile["approval_status"],
         credits: 0,
         sector: agency?.sector ?? null,
         active_title: null,
-        created_at: profile?.created_at ?? r.created_at ?? new Date().toISOString(),
+        created_at: userProfile?.created_at ?? new Date().toISOString(),
         agency,
       };
     });
