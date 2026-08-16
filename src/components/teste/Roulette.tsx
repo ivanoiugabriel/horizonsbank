@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Sparkles, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { grantArenaCredits } from "@/lib/credits";
 import { useAuth } from "@/hooks/useAuth";
 
 type PrizeType = "credits" | "item";
@@ -69,12 +70,15 @@ export function Roulette() {
         toast.error("Premiu invalid: valoare 0.");
         return;
       }
-      const { error } = await supabase.rpc("add_arena_credits", {
-        p_amount: amount,
-        p_description: `Roulette Win: ${winner.name}`,
-      });
+      const { data: userData } = await supabase.auth.getUser();
+      const uid = userData.user?.id;
+      if (!uid) {
+        toast.error("Sesiune invalidă.");
+        return;
+      }
+      const { error } = await grantArenaCredits(uid, amount, `Roulette Win: ${winner.name}`);
       if (error) {
-        toast.error(`Recompensă eșuată: ${error.message}`);
+        toast.error(`Recompensă eșuată: ${error}`);
         return;
       }
       toast.success(`+${amount} credite! 🎉`);
