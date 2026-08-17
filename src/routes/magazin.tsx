@@ -299,7 +299,8 @@ function MagazinPage() {
             <ShoppingBag className="mr-2 h-4 w-4" /> Magazin
           </TabsTrigger>
           <TabsTrigger value="inventory">
-            <Package className="mr-2 h-4 w-4" /> Inventar ({inventory.length})
+            <Package className="mr-2 h-4 w-4" /> Inventar (
+            {shopInventory.length + cardInventory.length + ownedItems.length})
           </TabsTrigger>
         </TabsList>
 
