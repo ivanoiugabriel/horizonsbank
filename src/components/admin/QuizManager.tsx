@@ -108,20 +108,46 @@ export function QuizManager() {
     }
 
     setSaving(true);
+    const { data: userData } = await supabase.auth.getUser();
+    const uid = userData.user?.id ?? null;
+
+    const payload = {
+      title: title.trim(),
+      total_points: totalPoints,
+      expires_at: new Date(expiresAt).toISOString(),
+      ...(uid ? { created_by: uid } : {}),
+    };
+
+    let quizId: string | null = null;
     const { data: quiz, error: qErr } = await supabase
       .from("arena_quizzes")
-      .insert({
-        title: title.trim(),
-        total_points: totalPoints,
-        expires_at: new Date(expiresAt).toISOString(),
-      })
+      .insert(payload)
       .select("id")
       .single();
 
     if (qErr || !quiz) {
-      setSaving(false);
-      toast.error(`Creare test eșuată: ${qErr?.message ?? "unknown"}`);
-      return;
+      // Fallback: insert without RETURNING, then look the row up.
+      const { error: insErr } = await supabase.from("arena_quizzes").insert(payload);
+      if (insErr) {
+        setSaving(false);
+        toast.error(`Creare test eșuată: ${insErr.message}`);
+        return;
+      }
+      const { data: found } = await supabase
+        .from("arena_quizzes")
+        .select("id")
+        .eq("title", payload.title)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      quizId = (found as { id: string } | null)?.id ?? null;
+      if (!quizId) {
+        setSaving(false);
+        toast.error(`Creare test eșuată: ${qErr?.message ?? "unknown"}`);
+        return;
+      }
+    } else {
+      quizId = quiz.id;
     }
 
     const rows = questions.map((q, i) => ({
