@@ -90,7 +90,10 @@ function MagazinPage() {
     setFetching(true);
     let q = supabase.from("arena_shop_items").select("*").order("price", { ascending: true });
     if (!isAdmin) {
-      q = q.eq("active", true).eq("is_archived", false).gt("total_stock", 0);
+      q = q
+        .eq("active", true)
+        .eq("is_archived", false)
+        .or("total_stock.gt.0,total_stock.eq.-1");
     }
     const { data: shop } = await q;
     setItems((shop as ShopItem[]) ?? []);
@@ -296,7 +299,8 @@ function MagazinPage() {
             <ShoppingBag className="mr-2 h-4 w-4" /> Magazin
           </TabsTrigger>
           <TabsTrigger value="inventory">
-            <Package className="mr-2 h-4 w-4" /> Inventar ({inventory.length})
+            <Package className="mr-2 h-4 w-4" /> Inventar (
+            {shopInventory.length + cardInventory.length + ownedItems.length})
           </TabsTrigger>
         </TabsList>
 
