@@ -62,75 +62,35 @@ export function Roulette() {
     load();
   }, []);
 
-  const grantReward = async (winner: Prize): Promise<boolean> => {
-    if (winner.prize_type === "credits") {
-      const amount = winner.reward_amount ?? 0;
-      if (amount <= 0) {
-        toast.error("Premiu invalid: valoare 0.");
-        return false;
-      }
-      const { data: userData } = await supabase.auth.getUser();
-      const uid = userData.user?.id;
-      if (!uid) {
-        toast.error("Sesiune invalidă.");
-        return false;
-      }
-      const { error } = await supabase.rpc("process_reward", {
-        p_user_id: uid,
-        p_amount: amount,
-        p_description: `Roulette Win: ${winner.name}`,
-      });
-      if (error) {
-        console.error("process_reward failed:", error);
-        toast.error("Eroare la acordarea premiului.");
-        return false;
-      }
-      toast.success(`+${amount} credite! 🎉`);
-      return true;
-    } else {
-      const { data: userData } = await supabase.auth.getUser();
-      const uid = userData.user?.id;
-      if (!uid) {
-        toast.error("Sesiune invalidă.");
-        return false;
-      }
-      if (!winner.item_id) {
-        toast.error("Premiu invalid: lipsește item-ul.");
-        return false;
-      }
-      const { error } = await supabase.from("arena_inventory").insert({
-        user_id: uid,
-        item_id: winner.item_id,
-      });
-      if (error) {
-        toast.error(`Adăugare inventar eșuată: ${error.message}`);
-        return false;
-      }
-      toast.success(`Ai primit: ${winner.name} 🎁`);
-      return true;
-    }
-  };
-
   const spin = async () => {
     if (spinning || prizes.length === 0) return;
     setSpinning(true);
-    const winIdx = Math.floor(Math.random() * prizes.length);
-    const winner = prizes[winIdx];
+
+    const { data, error } = await supabase.functions.invoke("spin_roulette");
+
+    if (error || !data || (data as any).error || !(data as any).prize) {
+      console.error("spin_roulette failed:", error ?? (data as any)?.error);
+      toast.error("Eroare: Nu s-a putut juca");
+      setSpinning(false);
+      return;
+    }
+
+    const prize = (data as any).prize as Prize;
+    let winIdx = prizes.findIndex((p) => p.id === prize.id);
+    if (winIdx < 0) winIdx = 0;
+
     const sliceAngle = 360 / prizes.length;
     const targetAngle = 360 * 6 + (360 - (winIdx * sliceAngle + sliceAngle / 2));
-    const finalRotation = rotation + targetAngle;
-    setRotation(finalRotation);
+    setRotation((r) => r + targetAngle);
 
-    setTimeout(async () => {
-      const ok = await grantReward(winner);
-      if (ok) {
-        setWon(winner);
-        refreshProfile?.();
-      }
+    setTimeout(() => {
+      setWon(prize);
+      refreshProfile?.();
       setSpinning(false);
       load();
     }, 5200);
   };
+
 
   if (prizes.length === 0) {
     return (
