@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Sparkles, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-
 import { useAuth } from "@/hooks/useAuth";
 
 type PrizeType = "credits" | "item";
