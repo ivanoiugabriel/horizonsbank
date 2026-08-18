@@ -77,7 +77,7 @@ export function Roulette() {
     }
 
 
-    const prize = (data as any).prize as Prize;
+    const prize = data.prize as Prize;
     let winIdx = prizes.findIndex((p) => p.id === prize.id);
     if (winIdx < 0) winIdx = 0;
 
