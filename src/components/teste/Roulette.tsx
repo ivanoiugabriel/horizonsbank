@@ -69,8 +69,10 @@ export function Roulette() {
     const { data, error } = await supabase.functions.invoke("spin_roulette");
 
     if (error || !data || (data as any).error || !(data as any).prize) {
-      console.error("spin_roulette failed:", error ?? (data as any)?.error);
-      toast.error("Eroare: Nu s-a putut juca");
+      console.error("Spin Edge Function Error:", error, data);
+      toast.error(
+        `Eroare la server: ${error?.message || (data as any)?.error || "A apărut o problemă la comunicarea cu serverul."}`
+      );
       setSpinning(false);
       return;
     }
