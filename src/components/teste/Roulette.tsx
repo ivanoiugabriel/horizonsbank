@@ -68,16 +68,16 @@ export function Roulette() {
 
     const { data, error } = await supabase.functions.invoke("spin_roulette");
 
-    if (error || !data || (data as any).error || !(data as any).prize) {
-      console.error("Spin Edge Function Error:", error, data);
-      toast.error(
-        `Eroare la server: ${error?.message || (data as any)?.error || "A apărut o problemă la comunicarea cu serverul."}`
-      );
+    if (error || (data && data.success === false) || !data || !data.prize) {
+      const realError = error?.message || data?.error || "Eroare necunoscută la server.";
+      console.error("Roulette Error:", realError, { error, data });
+      toast.error("Nu s-a putut juca", { description: realError });
       setSpinning(false);
       return;
     }
 
-    const prize = (data as any).prize as Prize;
+
+    const prize = data.prize as Prize;
     let winIdx = prizes.findIndex((p) => p.id === prize.id);
     if (winIdx < 0) winIdx = 0;
 
