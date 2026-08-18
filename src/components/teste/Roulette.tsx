@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Sparkles, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { grantArenaCredits } from "@/lib/credits";
 import { useAuth } from "@/hooks/useAuth";
 
 type PrizeType = "credits" | "item";
@@ -63,36 +62,41 @@ export function Roulette() {
     load();
   }, []);
 
-  const grantReward = async (winner: Prize) => {
+  const grantReward = async (winner: Prize): Promise<boolean> => {
     if (winner.prize_type === "credits") {
       const amount = winner.reward_amount ?? 0;
       if (amount <= 0) {
         toast.error("Premiu invalid: valoare 0.");
-        return;
+        return false;
       }
       const { data: userData } = await supabase.auth.getUser();
       const uid = userData.user?.id;
       if (!uid) {
         toast.error("Sesiune invalidă.");
-        return;
+        return false;
       }
-      const { error } = await grantArenaCredits(uid, amount, `Roulette Win: ${winner.name}`);
+      const { error } = await supabase.rpc("process_reward", {
+        p_user_id: uid,
+        p_amount: amount,
+        p_description: `Roulette Win: ${winner.name}`,
+      });
       if (error) {
-        toast.error(`Recompensă eșuată: ${error}`);
-        return;
+        console.error("process_reward failed:", error);
+        toast.error("Eroare la acordarea premiului.");
+        return false;
       }
       toast.success(`+${amount} credite! 🎉`);
-      refreshProfile?.();
+      return true;
     } else {
       const { data: userData } = await supabase.auth.getUser();
       const uid = userData.user?.id;
       if (!uid) {
         toast.error("Sesiune invalidă.");
-        return;
+        return false;
       }
       if (!winner.item_id) {
         toast.error("Premiu invalid: lipsește item-ul.");
-        return;
+        return false;
       }
       const { error } = await supabase.from("arena_inventory").insert({
         user_id: uid,
@@ -100,9 +104,10 @@ export function Roulette() {
       });
       if (error) {
         toast.error(`Adăugare inventar eșuată: ${error.message}`);
-        return;
+        return false;
       }
       toast.success(`Ai primit: ${winner.name} 🎁`);
+      return true;
     }
   };
 
@@ -117,8 +122,11 @@ export function Roulette() {
     setRotation(finalRotation);
 
     setTimeout(async () => {
-      await grantReward(winner);
-      setWon(winner);
+      const ok = await grantReward(winner);
+      if (ok) {
+        setWon(winner);
+        refreshProfile?.();
+      }
       setSpinning(false);
       load();
     }, 5200);
