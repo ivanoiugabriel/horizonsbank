@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, History, Users, Gamepad2, Clock, ShoppingBag } from "lucide-react";
+import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, History, Users, Gamepad2, Clock, ShoppingBag, Ticket } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -9,6 +9,7 @@ import { RouletteManager } from "@/components/admin/RouletteManager";
 import { QuizManager } from "@/components/admin/QuizManager";
 import { ExistingTests } from "@/components/admin/ExistingTests";
 import { ShopManager } from "@/components/admin/ShopManager";
+import { TicketManager } from "@/components/admin/TicketManager";
 import {
   Sheet,
   SheetContent,
@@ -29,7 +30,7 @@ const ROLE_OPTIONS = [
   "student_licentiat",
   "student_masterand",
 ] as const;
-type AdminTab = "users" | "games" | "shop";
+type AdminTab = "users" | "games" | "shop" | "tickets";
 
 
 export const Route = createFileRoute("/admin")({
@@ -241,6 +242,9 @@ function AdminDashboard() {
           <TabButton active={tab === "shop"} onClick={() => setTab("shop")} icon={<ShoppingBag className="h-4 w-4" />}>
             Shop Manager
           </TabButton>
+          <TabButton active={tab === "tickets"} onClick={() => setTab("tickets")} icon={<Ticket className="h-4 w-4" />}>
+            Tichete
+          </TabButton>
         </div>
 
         {tab === "users" && (
@@ -357,6 +361,8 @@ function AdminDashboard() {
         )}
 
         {tab === "shop" && <div className="mt-8"><ShopManager /></div>}
+
+        {tab === "tickets" && <TicketManager />}
       </div>
 
       <UserHistoryDrawer user={historyUser} onClose={() => setHistoryUser(null)} />

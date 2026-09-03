@@ -6,6 +6,7 @@ import {
   User,
   LogOut,
   ShieldCheck,
+  Ticket,
   Loader2,
   Sparkles,
 } from "lucide-react";
@@ -304,6 +305,14 @@ function UserWidget() {
             >
               <User className="h-4 w-4" />
               My Profile
+            </Link>
+            <Link
+              to="/tickets"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-3 px-5 py-2.5 font-serif text-sm tracking-wide text-white/85 transition-colors hover:bg-white/5 hover:text-gold"
+            >
+              <Ticket className="h-4 w-4" />
+              Tichete
             </Link>
             {isStaff && (
               <Link
