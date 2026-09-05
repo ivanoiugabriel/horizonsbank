@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { ShoppingBag, Plus, Trash2, Package, Loader2, Upload } from "lucide-react";
 
 const CATEGORIES = [

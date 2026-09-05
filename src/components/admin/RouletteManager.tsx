@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Trash2, Plus, Gift } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 

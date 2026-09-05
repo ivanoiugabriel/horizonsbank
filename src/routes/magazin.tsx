@@ -16,7 +16,7 @@ import {
   Archive,
   Layers,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { AddShopItemForm } from "@/components/AddShopItemForm";
 
 export const Route = createFileRoute("/magazin")({
