@@ -246,7 +246,16 @@ function CreateTicketModal({ onClose, onCreated }: { onClose: () => void; onCrea
       // STRICT SEQUENCE: upload evidence first, then insert the ticket row.
       const evidencePath = await uploadEvidence(tab === "bug" ? bugFile : reportFile);
 
-      const payload =
+      const payload: {
+        creator_id: string;
+        ticket_type: string;
+        status: string;
+        category: string;
+        title: string;
+        description: string;
+        evidence_path: string | null;
+        reported_user_id: string | null;
+      } =
         tab === "bug"
           ? {
               creator_id: session.user.id,
