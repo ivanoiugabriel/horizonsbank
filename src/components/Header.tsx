@@ -95,7 +95,7 @@ export function Header() {
       </div>
 
       {/* Secondary local bar */}
-      <div className="relative bg-midnight">
+      <div className="relative bg-midnight-deep border-b border-gold/20">
         <div className="mx-auto flex h-12 max-w-7xl items-center justify-center gap-1 px-4">
           {LOCAL_LINKS.map(({ to, label, exact }) => (
             <Link
