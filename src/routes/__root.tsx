@@ -127,7 +127,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <MaintenanceGate>
-          <div className="flex min-h-screen flex-col bg-midnight-deep">
+          <div className="flex min-h-screen flex-col bg-background text-foreground">
             <Header />
             <main className="flex-1">
               <Outlet />
