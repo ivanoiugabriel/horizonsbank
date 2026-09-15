@@ -2,11 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { Sparkles, Facebook, Instagram, Youtube } from "lucide-react";
 
 const UNIVERSITY_URL = "https://horizons-university.lovable.app";
+const PORTAL_URL = "https://horizons-portal.lovable.app";
 const TCG_URL = "https://horizons-cardgame.lovable.app";
 
 const ECOSYSTEM = [
   { label: "University", href: UNIVERSITY_URL, external: true },
   { label: "Arena", href: "/", external: false },
+  { label: "Portal", href: PORTAL_URL, external: true },
   { label: "Card Game", href: TCG_URL, external: true },
 ];
 

@@ -16,12 +16,14 @@ import { useAuth } from "@/hooks/useAuth";
 
 const UNIVERSITY_URL = "https://horizons-university.lovable.app";
 const ARENA_URL = "https://horizons-arena.lovable.app";
+const PORTAL_URL = "https://horizons-portal.lovable.app";
 const TCG_URL = "https://horizons-cardgame.lovable.app";
 const AUTH_SITE_URL = "https://horizons-auth.lovable.app";
 
 const GLOBAL_LINKS = [
   { label: "University", href: UNIVERSITY_URL, external: true, active: false },
   { label: "Arena", href: "/", external: false, active: true },
+  { label: "Portal", href: PORTAL_URL, external: true, active: false },
   { label: "Card Game", href: TCG_URL, external: true, active: false },
 ];
 
