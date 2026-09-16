@@ -63,18 +63,24 @@ async function fetchLeaderboard(): Promise<LeaderboardRow[]> {
     throw new Error(error.message);
   }
 
+  type ProfileJoin = { username?: string | null; horizon_id?: number | null };
   type JoinRow = {
     credits: number | null;
     user_id: string;
-    profiles?: { username?: string | null; horizon_id?: number | null } | null;
+    // Un one-to-one poate veni ca obiect, iar uneori ca array.
+    profiles?: ProfileJoin | ProfileJoin[] | null;
   };
 
-  const rows = ((data as unknown as JoinRow[]) ?? []).map((row) => ({
-    user_id: row.user_id,
-    credits: Number(row.credits ?? 0),
-    username: row.profiles?.username ?? null,
-    horizon_id: row.profiles?.horizon_id ?? null,
-  }));
+  const rows = ((data as unknown as JoinRow[]) ?? []).map((row) => {
+    const profileData = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+
+    return {
+      user_id: row.user_id,
+      credits: Number(row.credits ?? 0),
+      username: profileData?.username ?? null,
+      horizon_id: profileData?.horizon_id ?? null,
+    };
+  });
 
   // Dacă join-ul RLS nu returneazăProfiles, completăm secvențial din profiles.
   if (rows.length > 0 && rows.every((row) => row.username === null && row.horizon_id === null)) {
@@ -110,9 +116,10 @@ function formatCredits(value: number) {
 }
 
 function displayName(row: LeaderboardRow) {
-  if (row.username && row.username.trim()) return row.username;
+  const username = row.username?.trim();
+  if (username) return username;
   if (row.horizon_id !== null) return `#${row.horizon_id}`;
-  return "Jucător";
+  return "Jucător Necunoscut";
 }
 
 const RANK_STYLES: Record<
@@ -238,8 +245,8 @@ function ClasamentPage() {
                         )}
                       </p>
                       <p className="mt-0.5 truncate text-xs text-white/40">
-                        {style ? `${style.label} · ` : ""}
-                        {row.horizon_id !== null ? `Horizon ID ${row.horizon_id}` : "Membru Arena"}
+                        {`Locul ${rank}`}
+                        {row.horizon_id !== null ? ` • Horizon ID ${row.horizon_id}` : ""}
                       </p>
                     </div>
 
