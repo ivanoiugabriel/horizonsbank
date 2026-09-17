@@ -10,6 +10,7 @@ import { QuizManager } from "@/components/admin/QuizManager";
 import { ExistingTests } from "@/components/admin/ExistingTests";
 import { ShopManager } from "@/components/admin/ShopManager";
 import { TicketManager } from "@/components/admin/TicketManager";
+import { ArcadeManager } from "@/components/admin/ArcadeManager";
 import {
   Sheet,
   SheetContent,
@@ -30,7 +31,7 @@ const ROLE_OPTIONS = [
   "student_licentiat",
   "student_masterand",
 ] as const;
-type AdminTab = "users" | "games" | "shop" | "tickets";
+type AdminTab = "users" | "games" | "arcade" | "shop" | "tickets";
 
 
 export const Route = createFileRoute("/admin")({
@@ -239,6 +240,9 @@ function AdminDashboard() {
           <TabButton active={tab === "games"} onClick={() => setTab("games")} icon={<Gamepad2 className="h-4 w-4" />}>
             Test Manager
           </TabButton>
+          <TabButton active={tab === "arcade"} onClick={() => setTab("arcade")} icon={<Gamepad2 className="h-4 w-4" />}>
+            Arcade Manager
+          </TabButton>
           <TabButton active={tab === "shop"} onClick={() => setTab("shop")} icon={<ShoppingBag className="h-4 w-4" />}>
             Shop Manager
           </TabButton>
@@ -359,6 +363,8 @@ function AdminDashboard() {
             <ExistingTests />
           </div>
         )}
+
+        {tab === "arcade" && <ArcadeManager />}
 
         {tab === "shop" && <div className="mt-8"><ShopManager /></div>}
 

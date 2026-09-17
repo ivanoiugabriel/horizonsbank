@@ -6,6 +6,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
 import { Roulette } from "@/components/teste/Roulette";
 import { QuizModal } from "@/components/teste/QuizModal";
+import { CtfGame } from "@/components/arcade/CtfGame";
+import { SpotTheBug } from "@/components/arcade/SpotTheBug";
 
 export const Route = createFileRoute("/teste")({
   component: TestePage,
@@ -24,7 +26,7 @@ type Quiz = {
   expires_at: string;
 };
 
-type Tab = "ruleta" | "teste";
+type Tab = "ruleta" | "teste" | "arcade";
 
 function TestePage() {
   const { session, loading: authLoading } = useAuth();
@@ -100,9 +102,26 @@ function TestePage() {
           >
             Teste
           </button>
+          <button
+            onClick={() => setActiveTab("arcade")}
+            className={`text-sm uppercase tracking-widest font-semibold px-4 py-4 transition-colors cursor-pointer border-b-2 -mb-px ${
+              activeTab === "arcade"
+                ? "text-[#C6A357] border-[#C6A357]"
+                : "text-white/50 border-transparent hover:text-white/80"
+            }`}
+          >
+            Arcade
+          </button>
         </div>
 
         {activeTab === "ruleta" && <Roulette />}
+
+        {activeTab === "arcade" && (
+          <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <CtfGame />
+            <SpotTheBug />
+          </section>
+        )}
 
         {activeTab === "teste" && (
           <section>
