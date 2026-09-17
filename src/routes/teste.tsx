@@ -77,36 +77,57 @@ function TestePage() {
 
   return (
     <main className="min-h-screen bg-midnight-deep">
-      <div className="mx-auto max-w-6xl px-4 py-12 md:py-16 space-y-12">
-        <Roulette />
+      <div className="mx-auto max-w-6xl px-4 py-12 md:py-16">
+        {/* Tab Navigation */}
+        <div className="flex flex-row border-b border-white/10 mb-6">
+          <button
+            onClick={() => setActiveTab("ruleta")}
+            className={`text-sm uppercase tracking-widest font-semibold px-4 py-4 transition-colors cursor-pointer border-b-2 -mb-px ${
+              activeTab === "ruleta"
+                ? "text-[#C6A357] border-[#C6A357]"
+                : "text-white/50 border-transparent hover:text-white/80"
+            }`}
+          >
+            Ruletă
+          </button>
+          <button
+            onClick={() => setActiveTab("teste")}
+            className={`text-sm uppercase tracking-widest font-semibold px-4 py-4 transition-colors cursor-pointer border-b-2 -mb-px ${
+              activeTab === "teste"
+                ? "text-[#C6A357] border-[#C6A357]"
+                : "text-white/50 border-transparent hover:text-white/80"
+            }`}
+          >
+            Teste
+          </button>
+        </div>
 
-        <section>
-          <div className="mb-6">
-            <p className="font-serif text-[10px] uppercase tracking-[0.4em] text-gold">Teste Active</p>
-            <h2 className="font-serif text-3xl md:text-4xl text-white mt-1">Câștigă Credite</h2>
-          </div>
+        {activeTab === "ruleta" && <Roulette />}
 
-          {loading || authLoading ? (
-            <p className="text-center text-white/55 py-10">Se încarcă...</p>
-          ) : quizzes.length === 0 ? (
-            <p className="text-center text-white/55 py-10 rounded-lg border border-white/10 bg-midnight/40">
-              Niciun test activ momentan.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {quizzes.map((q) => (
-                <QuizCard
-                  key={q.id}
-                  quiz={q}
-                  now={now}
-                  completed={taken.has(q.id)}
-                  signedIn={!!session?.user}
-                  onOpen={() => setActive(q)}
-                />
-              ))}
-            </div>
-          )}
-        </section>
+        {activeTab === "teste" && (
+          <section>
+            {loading || authLoading ? (
+              <p className="text-center text-white/55 py-10">Se încarcă...</p>
+            ) : quizzes.length === 0 ? (
+              <p className="text-center text-white/55 py-10 rounded-lg border border-white/10 bg-midnight/40">
+                Niciun test activ momentan.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {quizzes.map((q) => (
+                  <QuizCard
+                    key={q.id}
+                    quiz={q}
+                    now={now}
+                    completed={taken.has(q.id)}
+                    signedIn={!!session?.user}
+                    onOpen={() => setActive(q)}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </div>
 
       {active && session?.user && (
