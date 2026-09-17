@@ -10,6 +10,7 @@ import { QuizManager } from "@/components/admin/QuizManager";
 import { ExistingTests } from "@/components/admin/ExistingTests";
 import { ShopManager } from "@/components/admin/ShopManager";
 import { TicketManager } from "@/components/admin/TicketManager";
+import { ArcadeManager } from "@/components/admin/ArcadeManager";
 import {
   Sheet,
   SheetContent,
@@ -30,7 +31,7 @@ const ROLE_OPTIONS = [
   "student_licentiat",
   "student_masterand",
 ] as const;
-type AdminTab = "users" | "games" | "shop" | "tickets";
+type AdminTab = "users" | "games" | "arcade" | "shop" | "tickets";
 
 
 export const Route = createFileRoute("/admin")({
