@@ -24,8 +24,11 @@ type Quiz = {
   expires_at: string;
 };
 
+type Tab = "ruleta" | "teste";
+
 function TestePage() {
   const { session, loading: authLoading } = useAuth();
+  const [activeTab, setActiveTab] = useState<Tab>("ruleta");
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [taken, setTaken] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
