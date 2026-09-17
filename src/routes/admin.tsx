@@ -240,6 +240,9 @@ function AdminDashboard() {
           <TabButton active={tab === "games"} onClick={() => setTab("games")} icon={<Gamepad2 className="h-4 w-4" />}>
             Test Manager
           </TabButton>
+          <TabButton active={tab === "arcade"} onClick={() => setTab("arcade")} icon={<Gamepad2 className="h-4 w-4" />}>
+            Arcade Manager
+          </TabButton>
           <TabButton active={tab === "shop"} onClick={() => setTab("shop")} icon={<ShoppingBag className="h-4 w-4" />}>
             Shop Manager
           </TabButton>
@@ -360,6 +363,8 @@ function AdminDashboard() {
             <ExistingTests />
           </div>
         )}
+
+        {tab === "arcade" && <ArcadeManager />}
 
         {tab === "shop" && <div className="mt-8"><ShopManager /></div>}
 
