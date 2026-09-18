@@ -127,15 +127,15 @@ function TestePage() {
 
         {activeTab === "arcade" && (
           <section>
-            <div className="flex flex-wrap gap-3 mb-8">
+            <div className="flex gap-6 border-b border-white/10 w-full mb-6">
               {ARCADE_TABS.map((t) => (
                 <button
                   key={t.key}
                   onClick={() => setArcadeTab(t.key)}
-                  className={`rounded-md px-5 py-2.5 font-serif text-xs uppercase tracking-[0.25em] transition-colors cursor-pointer ${
+                  className={`bg-transparent pb-4 text-sm font-semibold uppercase tracking-widest transition-colors cursor-pointer border-b-2 -mb-[1px] ${
                     arcadeTab === t.key
-                      ? "bg-gold text-midnight-deep"
-                      : "bg-transparent border border-gold text-gold hover:bg-gold/10"
+                      ? "text-[#C6A357] border-[#C6A357]"
+                      : "text-white/50 border-transparent hover:text-white/80"
                   }`}
                 >
                   {t.label}

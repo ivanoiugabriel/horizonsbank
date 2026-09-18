@@ -4,7 +4,7 @@ import { toast } from "@/lib/toast";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
 
-const DAILY_TREASURES = 3;
+const DAILY_TREASURES = 4;
 
 export function TreasureHunt() {
   const { session, loading: authLoading } = useAuth();
@@ -51,8 +51,8 @@ export function TreasureHunt() {
         <h3 className="font-serif text-2xl text-white">Vânătoarea de Comori</h3>
       </div>
       <p className="mt-3 text-sm leading-relaxed text-white/60">
-        Explorează întregul ecosistem Horizons (University, Portal, Arena). Găsește insignele
-        aurii ascunse și dă click pe ele pentru a câștiga credite instant.
+        Explorează întregul ecosistem Horizons (University, Portal, Arena, Card Game). Găsește
+        cele 4 insigne aurii ascunse și dă click pe ele pentru a câștiga credite instant.
       </p>
 
       {loading ? (
@@ -65,7 +65,7 @@ export function TreasureHunt() {
           <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em]">
             <span className="text-white/45">Progres zilnic</span>
             <span className="font-serif text-[#C6A357]">
-              Ai găsit {count} din {DAILY_TREASURES} insigne zilnice
+              Ai găsit {count} din {DAILY_TREASURES} INSIGNE ZILNICE
             </span>
           </div>
 
