@@ -8,6 +8,7 @@ import { Roulette } from "@/components/teste/Roulette";
 import { QuizModal } from "@/components/teste/QuizModal";
 import { CtfGame } from "@/components/arcade/CtfGame";
 import { SpotTheBug } from "@/components/arcade/SpotTheBug";
+import { TreasureHunt } from "@/components/arcade/TreasureHunt";
 
 export const Route = createFileRoute("/teste")({
   component: TestePage,
@@ -27,10 +28,18 @@ type Quiz = {
 };
 
 type Tab = "ruleta" | "teste" | "arcade";
+type ArcadeTab = "enigma" | "bug" | "comori";
+
+const ARCADE_TABS: { key: ArcadeTab; label: string }[] = [
+  { key: "enigma", label: "Enigma Săptămânii" },
+  { key: "bug", label: "Detectivul de Erori" },
+  { key: "comori", label: "Vânătoarea de Comori" },
+];
 
 function TestePage() {
   const { session, loading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<Tab>("ruleta");
+  const [arcadeTab, setArcadeTab] = useState<ArcadeTab>("enigma");
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [taken, setTaken] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -117,9 +126,25 @@ function TestePage() {
         {activeTab === "ruleta" && <Roulette />}
 
         {activeTab === "arcade" && (
-          <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <CtfGame />
-            <SpotTheBug />
+          <section>
+            <div className="flex flex-wrap gap-3 mb-8">
+              {ARCADE_TABS.map((t) => (
+                <button
+                  key={t.key}
+                  onClick={() => setArcadeTab(t.key)}
+                  className={`rounded-md px-5 py-2.5 font-serif text-xs uppercase tracking-[0.25em] transition-colors cursor-pointer ${
+                    arcadeTab === t.key
+                      ? "bg-gold text-midnight-deep"
+                      : "bg-transparent border border-gold text-gold hover:bg-gold/10"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            {arcadeTab === "enigma" && <CtfGame />}
+            {arcadeTab === "bug" && <SpotTheBug />}
+            {arcadeTab === "comori" && <TreasureHunt />}
           </section>
         )}
 
