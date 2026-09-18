@@ -90,63 +90,31 @@ function TestePage() {
     <main className="min-h-screen bg-midnight-deep">
       <div className="mx-auto max-w-6xl px-4 py-12 md:py-16">
         {/* Tab Navigation */}
-        <div className="flex flex-row border-b border-white/10 mb-6">
-          <button
-            onClick={() => setActiveTab("ruleta")}
-            className={`text-sm uppercase tracking-widest font-semibold px-4 py-4 transition-colors cursor-pointer border-b-2 -mb-px ${
-              activeTab === "ruleta"
-                ? "text-[#C6A357] border-[#C6A357]"
-                : "text-white/50 border-transparent hover:text-white/80"
-            }`}
-          >
-            Ruletă
-          </button>
-          <button
-            onClick={() => setActiveTab("teste")}
-            className={`text-sm uppercase tracking-widest font-semibold px-4 py-4 transition-colors cursor-pointer border-b-2 -mb-px ${
-              activeTab === "teste"
-                ? "text-[#C6A357] border-[#C6A357]"
-                : "text-white/50 border-transparent hover:text-white/80"
-            }`}
-          >
-            Teste
-          </button>
-          <button
-            onClick={() => setActiveTab("arcade")}
-            className={`text-sm uppercase tracking-widest font-semibold px-4 py-4 transition-colors cursor-pointer border-b-2 -mb-px ${
-              activeTab === "arcade"
-                ? "text-[#C6A357] border-[#C6A357]"
-                : "text-white/50 border-transparent hover:text-white/80"
-            }`}
-          >
-            Arcade
-          </button>
+        <div className="flex flex-row gap-6 border-b border-white/10 w-full mb-6 overflow-x-auto">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              onClick={() => setActiveTab(t.key)}
+              className={`whitespace-nowrap text-sm uppercase tracking-widest font-semibold px-2 py-4 transition-colors cursor-pointer border-b-2 -mb-px ${
+                activeTab === t.key
+                  ? "text-[#C6A357] border-[#C6A357]"
+                  : "text-white/50 border-transparent hover:text-white/80"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
 
         {activeTab === "ruleta" && <Roulette />}
 
-        {activeTab === "arcade" && (
-          <section>
-            <div className="flex gap-6 border-b border-white/10 w-full mb-6">
-              {ARCADE_TABS.map((t) => (
-                <button
-                  key={t.key}
-                  onClick={() => setArcadeTab(t.key)}
-                  className={`bg-transparent pb-4 text-sm font-semibold uppercase tracking-widest transition-colors cursor-pointer border-b-2 -mb-[1px] ${
-                    arcadeTab === t.key
-                      ? "text-[#C6A357] border-[#C6A357]"
-                      : "text-white/50 border-transparent hover:text-white/80"
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-            {arcadeTab === "enigma" && <CtfGame />}
-            {arcadeTab === "bug" && <SpotTheBug />}
-            {arcadeTab === "comori" && <TreasureHunt />}
-          </section>
-        )}
+        {activeTab === "enigma" && <CtfGame />}
+
+        {activeTab === "bug" && <SpotTheBug />}
+
+        {activeTab === "comori" && <TreasureHunt />}
+
+
 
         {activeTab === "teste" && (
           <section>
