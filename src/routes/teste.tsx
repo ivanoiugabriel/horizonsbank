@@ -27,10 +27,11 @@ type Quiz = {
   expires_at: string;
 };
 
-type Tab = "ruleta" | "teste" | "arcade";
-type ArcadeTab = "enigma" | "bug" | "comori";
+type Tab = "ruleta" | "teste" | "enigma" | "bug" | "comori";
 
-const ARCADE_TABS: { key: ArcadeTab; label: string }[] = [
+const TABS: { key: Tab; label: string }[] = [
+  { key: "ruleta", label: "Ruletă" },
+  { key: "teste", label: "Teste" },
   { key: "enigma", label: "Enigma Săptămânii" },
   { key: "bug", label: "Detectivul de Erori" },
   { key: "comori", label: "Vânătoarea de Comori" },
@@ -39,7 +40,6 @@ const ARCADE_TABS: { key: ArcadeTab; label: string }[] = [
 function TestePage() {
   const { session, loading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<Tab>("ruleta");
-  const [arcadeTab, setArcadeTab] = useState<ArcadeTab>("enigma");
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [taken, setTaken] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
