@@ -1,0 +1,4 @@
+- [ ] Add Cronici creator dashboard and approved-only contest opt-in.
+- [ ] Add public contest leaderboard and social lightbox with likes, votes, comments, reports, shares and views.
+- [ ] Verify live behavior and document any external-service blockers.
+- [ ] Apply required package security update.
