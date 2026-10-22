@@ -9,85 +9,26 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as UpdatePasswordRouteImport } from './routes/update-password'
-import { Route as TicketsRouteImport } from './routes/tickets'
-import { Route as TesteRouteImport } from './routes/teste'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as PurchaseCreditsRouteImport } from './routes/purchase-credits'
-import { Route as ProfilRouteImport } from './routes/profil'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as MagazinRouteImport } from './routes/magazin'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as ClasamentRouteImport } from './routes/clasament'
-import { Route as BillingRouteImport } from './routes/billing'
-import { Route as BancaRouteImport } from './routes/banca'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BancaRouteImport } from './routes/banca'
+import { Route as BillingRouteImport } from './routes/billing'
+import { Route as ClasamentRouteImport } from './routes/clasament'
+import { Route as CroniciRouteImport } from './routes/cronici'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as MagazinRouteImport } from './routes/magazin'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ProfilRouteImport } from './routes/profil'
+import { Route as PurchaseCreditsRouteImport } from './routes/purchase-credits'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as TesteRouteImport } from './routes/teste'
+import { Route as TicketsRouteImport } from './routes/tickets'
+import { Route as UpdatePasswordRouteImport } from './routes/update-password'
 
-const UpdatePasswordRoute = UpdatePasswordRouteImport.update({
-  id: '/update-password',
-  path: '/update-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TicketsRoute = TicketsRouteImport.update({
-  id: '/tickets',
-  path: '/tickets',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TesteRoute = TesteRouteImport.update({
-  id: '/teste',
-  path: '/teste',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PurchaseCreditsRoute = PurchaseCreditsRouteImport.update({
-  id: '/purchase-credits',
-  path: '/purchase-credits',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProfilRoute = ProfilRouteImport.update({
-  id: '/profil',
-  path: '/profil',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MagazinRoute = MagazinRouteImport.update({
-  id: '/magazin',
-  path: '/magazin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ClasamentRoute = ClasamentRouteImport.update({
-  id: '/clasament',
-  path: '/clasament',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BillingRoute = BillingRouteImport.update({
-  id: '/billing',
-  path: '/billing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BancaRoute = BancaRouteImport.update({
-  id: '/banca',
-  path: '/banca',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -95,9 +36,74 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const BancaRoute = BancaRouteImport.update({
+  id: '/banca',
+  path: '/banca',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BillingRoute = BillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClasamentRoute = ClasamentRouteImport.update({
+  id: '/clasament',
+  path: '/clasament',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CroniciRoute = CroniciRouteImport.update({
+  id: '/cronici',
+  path: '/cronici',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MagazinRoute = MagazinRouteImport.update({
+  id: '/magazin',
+  path: '/magazin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilRoute = ProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PurchaseCreditsRoute = PurchaseCreditsRouteImport.update({
+  id: '/purchase-credits',
+  path: '/purchase-credits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TesteRoute = TesteRouteImport.update({
+  id: '/teste',
+  path: '/teste',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TicketsRoute = TicketsRouteImport.update({
+  id: '/tickets',
+  path: '/tickets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UpdatePasswordRoute = UpdatePasswordRouteImport.update({
+  id: '/update-password',
+  path: '/update-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/banca': typeof BancaRoute
   '/billing': typeof BillingRoute
   '/clasament': typeof ClasamentRoute
+  '/cronici': typeof CroniciRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/magazin': typeof MagazinRoute
   '/privacy': typeof PrivacyRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/banca': typeof BancaRoute
   '/billing': typeof BillingRoute
   '/clasament': typeof ClasamentRoute
+  '/cronici': typeof CroniciRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/magazin': typeof MagazinRoute
   '/privacy': typeof PrivacyRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/banca': typeof BancaRoute
   '/billing': typeof BillingRoute
   '/clasament': typeof ClasamentRoute
+  '/cronici': typeof CroniciRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/magazin': typeof MagazinRoute
   '/privacy': typeof PrivacyRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/banca'
     | '/billing'
     | '/clasament'
+    | '/cronici'
     | '/forgot-password'
     | '/magazin'
     | '/privacy'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/banca'
     | '/billing'
     | '/clasament'
+    | '/cronici'
     | '/forgot-password'
     | '/magazin'
     | '/privacy'
@@ -195,6 +206,7 @@ export interface FileRouteTypes {
     | '/banca'
     | '/billing'
     | '/clasament'
+    | '/cronici'
     | '/forgot-password'
     | '/magazin'
     | '/privacy'
@@ -213,6 +225,7 @@ export interface RootRouteChildren {
   BancaRoute: typeof BancaRoute
   BillingRoute: typeof BillingRoute
   ClasamentRoute: typeof ClasamentRoute
+  CroniciRoute: typeof CroniciRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   MagazinRoute: typeof MagazinRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -227,95 +240,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/update-password': {
-      id: '/update-password'
-      path: '/update-password'
-      fullPath: '/update-password'
-      preLoaderRoute: typeof UpdatePasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tickets': {
-      id: '/tickets'
-      path: '/tickets'
-      fullPath: '/tickets'
-      preLoaderRoute: typeof TicketsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/teste': {
-      id: '/teste'
-      path: '/teste'
-      fullPath: '/teste'
-      preLoaderRoute: typeof TesteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/purchase-credits': {
-      id: '/purchase-credits'
-      path: '/purchase-credits'
-      fullPath: '/purchase-credits'
-      preLoaderRoute: typeof PurchaseCreditsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/profil': {
-      id: '/profil'
-      path: '/profil'
-      fullPath: '/profil'
-      preLoaderRoute: typeof ProfilRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/magazin': {
-      id: '/magazin'
-      path: '/magazin'
-      fullPath: '/magazin'
-      preLoaderRoute: typeof MagazinRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/forgot-password': {
-      id: '/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof ForgotPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/clasament': {
-      id: '/clasament'
-      path: '/clasament'
-      fullPath: '/clasament'
-      preLoaderRoute: typeof ClasamentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/billing': {
-      id: '/billing'
-      path: '/billing'
-      fullPath: '/billing'
-      preLoaderRoute: typeof BillingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/banca': {
-      id: '/banca'
-      path: '/banca'
-      fullPath: '/banca'
-      preLoaderRoute: typeof BancaRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -325,11 +254,102 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/banca': {
+      id: '/banca'
+      path: '/banca'
+      fullPath: '/banca'
+      preLoaderRoute: typeof BancaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/billing': {
+      id: '/billing'
+      path: '/billing'
+      fullPath: '/billing'
+      preLoaderRoute: typeof BillingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clasament': {
+      id: '/clasament'
+      path: '/clasament'
+      fullPath: '/clasament'
+      preLoaderRoute: typeof ClasamentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cronici': {
+      id: '/cronici'
+      path: '/cronici'
+      fullPath: '/cronici'
+      preLoaderRoute: typeof CroniciRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/magazin': {
+      id: '/magazin'
+      path: '/magazin'
+      fullPath: '/magazin'
+      preLoaderRoute: typeof MagazinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profil': {
+      id: '/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof ProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/purchase-credits': {
+      id: '/purchase-credits'
+      path: '/purchase-credits'
+      fullPath: '/purchase-credits'
+      preLoaderRoute: typeof PurchaseCreditsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/teste': {
+      id: '/teste'
+      path: '/teste'
+      fullPath: '/teste'
+      preLoaderRoute: typeof TesteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tickets': {
+      id: '/tickets'
+      path: '/tickets'
+      fullPath: '/tickets'
+      preLoaderRoute: typeof TicketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/update-password': {
+      id: '/update-password'
+      path: '/update-password'
+      fullPath: '/update-password'
+      preLoaderRoute: typeof UpdatePasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -341,6 +361,7 @@ const rootRouteChildren: RootRouteChildren = {
   BancaRoute: BancaRoute,
   BillingRoute: BillingRoute,
   ClasamentRoute: ClasamentRoute,
+  CroniciRoute: CroniciRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   MagazinRoute: MagazinRoute,
   PrivacyRoute: PrivacyRoute,
