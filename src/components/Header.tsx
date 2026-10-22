@@ -38,7 +38,6 @@ const LOCAL_LINKS: { to: string; label: string; exact?: boolean }[] = [
   { to: "/banca", label: "Bank" },
   { to: "/teste", label: "Tests" },
   { to: "/clasament", label: "Leaderboard" },
-  { to: "/cronici", label: "Cronici" },
   { to: "/magazin", label: "Shop" },
   { to: "/purchase-credits", label: "Credits" },
 ];
