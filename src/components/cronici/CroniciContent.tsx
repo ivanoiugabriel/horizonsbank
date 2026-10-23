@@ -5,6 +5,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/lib/toast";
 import { contestOptions, croniciKeys, feedOptions, myStoriesOptions, safeMediaUrl, setContestOptIn, type Cronica } from "@/lib/cronici";
 import { CronicaLightbox } from "@/components/cronici/CronicaLightbox";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { EmptyState } from "@/components/EmptyState";
+import { BookOpen } from "lucide-react";
 
 type Tab = "feed" | "concurs" | "mele";
 const STATUS: Record<string, string> = { approved: "Aprobată", pending: "În așteptare", rejected: "Respinsă" };
@@ -52,7 +55,7 @@ function Card({ s, onOpen, rank }: { s: Cronica; onOpen: (s: Cronica) => void; r
 }
 
 function Grid({ q, onOpen, ranked, empty }: { q: { data?: Cronica[]; isLoading: boolean; error: unknown }; onOpen: (s: Cronica) => void; ranked?: boolean; empty: string }) {
-  if (q.isLoading) return <p className="text-white/50">Se încarcă…</p>;
+  if (q.isLoading) return <LoadingSpinner />;
   if (q.error) return <p className="text-red-400">Nu am putut încărca cronicile.</p>;
   if (!q.data?.length) return <p className="text-white/50">{empty}</p>;
   return <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{q.data.map((s, i) => <Card key={s.id} s={s} onOpen={onOpen} rank={ranked ? i + 1 : undefined} />)}</div>;
@@ -74,8 +77,8 @@ function Mine({ uid, onOpen }: { uid: string; onOpen: (s: Cronica) => void }) {
     onSuccess: (_d, { v }) => { toast.success(v ? "Povestea participă la concurs!" : "Povestea a fost retrasă din concurs."); qc.invalidateQueries({ queryKey: croniciKeys.all }); },
     onError: (e) => toast.error(e),
   });
-  if (q.isLoading) return <p className="text-white/50">Se încarcă…</p>;
-  if (!q.data?.length) return <p className="text-white/50">Nu ai trimis încă nicio poveste.</p>;
+  if (q.isLoading) return <LoadingSpinner />;
+  if (!q.data?.length) return <EmptyState icon={BookOpen} title="Nicio poveste" description="Nu ai trimis nicio poveste încă. Participă la concurs!" />;
   return (
     <div className="space-y-3">
       {q.data.map((s) => (

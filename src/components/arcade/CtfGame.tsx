@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Terminal, Loader2 } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { EmptyState } from "@/components/EmptyState";
 import { supabase } from "@/lib/supabase";
 
 type Enigma = {
@@ -68,9 +70,9 @@ export function CtfGame() {
       </div>
 
       {loading ? (
-        <p className="mt-6 text-sm text-emerald-400/70">$ se încarcă...</p>
+        <LoadingSpinner />
       ) : !enigma ? (
-        <p className="mt-6 text-sm text-emerald-400/70">$ nicio enigmă activă momentan.</p>
+        <EmptyState icon={Terminal} title="Niciun joc activ" description="Revino mai târziu pentru noi provocări." />
       ) : (
         <>
           <h3 className="mt-5 text-lg text-[#C6A357]">&gt; {enigma.title ?? "Enigma"}</h3>

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Bug } from "lucide-react";
+import { Bug, Gamepad2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { supabase } from "@/lib/supabase";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { EmptyState } from "@/components/EmptyState";
 
 type BugRow = {
   id: string;
@@ -93,9 +95,9 @@ export function SpotTheBug() {
       </div>
 
       {loading ? (
-        <p className="mt-6 text-sm text-white/55">Se încarcă...</p>
+        <LoadingSpinner />
       ) : bugs.length === 0 ? (
-        <p className="mt-6 text-sm text-white/55">Niciun joc activ momentan.</p>
+        <EmptyState icon={Gamepad2} title="Niciun joc activ" description="Revino mai târziu pentru noi provocări." />
       ) : !started ? (
         <>
           <p className="mt-3 text-sm text-white/60">
