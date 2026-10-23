@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Bug } from "lucide-react";
+import { Bug, Gamepad2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { supabase } from "@/lib/supabase";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { EmptyState } from "@/components/EmptyState";
 
 type BugRow = {
   id: string;

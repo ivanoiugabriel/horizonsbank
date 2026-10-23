@@ -7,6 +7,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
 import { toast } from "@/lib/toast";
 import { TICKET_STATUS_CLASS, TICKET_STATUS_LABEL, type TicketRow, type TicketStatus } from "@/lib/tickets";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { EmptyState } from "@/components/EmptyState";
+import { ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/tickets")({
   component: TicketsPage,
@@ -139,7 +142,7 @@ function TicketsPage() {
     }
   };
 
-  if (authLoading) return <div className="flex min-h-[60vh] items-center justify-center bg-midnight-deep text-white/50"><Loader2 className="h-5 w-5 animate-spin" /></div>;
+  if (authLoading) return <LoadingSpinner />;
   if (!session) return <main className="min-h-[70vh] bg-midnight-deep px-4 py-24 text-center"><h1 className="font-serif text-4xl text-gold">Tichete</h1><p className="mt-3 text-sm text-white/60">Autentifică-te pentru a trimite și vedea tichetele tale.</p></main>;
 
   return (
@@ -210,7 +213,7 @@ function TicketsPage() {
             <section className="mt-12">
               <div className="mb-4 flex items-end justify-between border-b border-white/10 pb-4"><div><p className="text-[10px] uppercase tracking-[0.25em] text-gold">Istoric personal</p><h2 className="mt-1 font-serif text-2xl text-white">Tichetele mele</h2></div><span className="font-serif text-sm text-white/40">{tickets.length}</span></div>
               <div className="overflow-hidden border border-white/10">
-                {loading ? <div className="flex items-center justify-center gap-2 py-12 text-sm text-white/45"><Loader2 className="h-4 w-4 animate-spin" /> Se încarcă…</div> : tickets.length === 0 ? <div className="py-12 text-center text-sm text-white/45">Nu ai trimis niciun tichet încă.</div> : <ul className="divide-y divide-white/10">{tickets.map((ticket) => <li key={ticket.id} className="flex flex-col gap-3 bg-white/[0.02] px-4 py-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="truncate font-serif text-white">{ticket.title || "Tichet"}</p><p className="mt-1 text-xs text-white/40">{ticket.category ?? "Fără categorie"} · {new Date(ticket.created_at).toLocaleString("ro-RO")}</p></div><StatusBadge status={ticket.status} /></li>)}</ul>}
+                {loading ? <LoadingSpinner /> : tickets.length === 0 ? <EmptyState icon={ShieldCheck} title="Dosarul tău este curat." description="Felicitări! Nu ai nicio abatere înregistrată în ecosistem." /> : <ul className="divide-y divide-white/10">{tickets.map((ticket) => <li key={ticket.id} className="flex flex-col gap-3 bg-white/[0.02] px-4 py-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="truncate font-serif text-white">{ticket.title || "Tichet"}</p><p className="mt-1 text-xs text-white/40">{ticket.category ?? "Fără categorie"} · {new Date(ticket.created_at).toLocaleString("ro-RO")}</p></div><StatusBadge status={ticket.status} /></li>)}</ul>}
               </div>
             </section>
           </>

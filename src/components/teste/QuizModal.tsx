@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "@/lib/toast";
 import { X, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { grantArenaCredits } from "@/lib/credits";
 
 type Question = {

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Gem, Loader2 } from "lucide-react";
+import { Gem } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
 
 const DAILY_TREASURES = 4;
 
