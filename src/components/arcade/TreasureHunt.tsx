@@ -56,10 +56,7 @@ export function TreasureHunt() {
       </p>
 
       {loading ? (
-        <div className="mt-8 flex items-center gap-2 text-sm text-white/55">
-          <Loader2 className="h-4 w-4 animate-spin text-[#C6A357]" />
-          Se încarcă progresul...
-        </div>
+        <LoadingSpinner label="Se încarcă progresul..." />
       ) : (
         <div className="mt-8">
           <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em]">

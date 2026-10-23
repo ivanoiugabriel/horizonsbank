@@ -121,7 +121,7 @@ export function QuizModal({ quizId, quizTitle, totalPoints, userId, onClose, onC
         <p className="mt-1 text-sm text-white/55">Total: {totalPoints} puncte</p>
 
         {loading ? (
-          <p className="mt-8 text-center text-white/55">Se încarcă...</p>
+          <LoadingSpinner />
         ) : (
           <div className="mt-6 space-y-5">
             {questions.map((q, i) => (
