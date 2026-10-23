@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase, type Transaction } from "@/lib/supabase";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Lock, Wifi } from "lucide-react";
+import { Lock, Wallet, Wifi } from "lucide-react";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { EmptyState } from "@/components/EmptyState";
 
 export const Route = createFileRoute("/banca")({
   component: BancaPage,
@@ -34,7 +36,7 @@ function BancaPage() {
       });
   }, [session?.user?.id]);
 
-  if (loading) return <div className="p-12 text-center text-muted-foreground">Se încarcă...</div>;
+  if (loading) return <LoadingSpinner />;
   if (!session)
     return <div className="p-12 text-center text-muted-foreground">Conectează-te pentru a accesa banca.</div>;
 
@@ -67,15 +69,17 @@ function BancaPage() {
           </CardHeader>
           <CardContent className="p-0">
             {txLoading ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">Se încarcă...</p>
+              <LoadingSpinner />
             ) : txError ? (
               <p className="py-8 text-center text-sm text-rose-400">
                 Eroare la încărcare: {txError}
               </p>
             ) : txs.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                Nicio tranzacție încă.
-              </p>
+              <EmptyState
+                icon={Wallet}
+                title="Portofel Gol"
+                description="Nu ai efectuat nicio tranzacție recentă."
+              />
             ) : (
               <ul className="divide-y divide-white/5">
                 {txs.map((t) => {
