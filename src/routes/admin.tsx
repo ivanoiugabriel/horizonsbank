@@ -59,7 +59,8 @@ async function namesByUser(ids: string[]) {
 }
 
 function AdminDashboard() {
-  const { user, loading: authLoading } = useAuth();
+  const { session, loading: authLoading } = useAuth();
+  const user = session?.user ?? null;
   const [ctx, setCtx] = useState<Ctx | null>(null);
   const [checking, setChecking] = useState(true);
   const [tab, setTab] = useState<StaffTab>("economie");
