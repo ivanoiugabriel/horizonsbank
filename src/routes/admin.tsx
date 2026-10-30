@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { ShieldAlert, Coins, BookOpen, Gamepad2, Ticket, Check, X, RefreshCw, FileWarning } from "lucide-react";
+import { ShieldAlert, Coins, BookOpen, Ticket, Check, X, RefreshCw, FileWarning } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
@@ -381,5 +381,3 @@ function DosarModal({ ticket, studentName, creatorId, onClose, onDone }: { ticke
   );
 }
 
-// Kept for icon import parity with the previous dashboard.
-void Gamepad2;
