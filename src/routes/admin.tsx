@@ -1,569 +1,384 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, useCallback } from "react";
-import { ShieldCheck, RefreshCw, Search, Check, X, Mail, GraduationCap, History, Users, Gamepad2, Clock, ShoppingBag, Ticket } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useCallback, useEffect, useState } from "react";
+import { ShieldAlert, Coins, BookOpen, Ticket, Check, X, RefreshCw, FileWarning } from "lucide-react";
 import { toast } from "@/lib/toast";
-
 import { useAuth } from "@/hooks/useAuth";
-import { supabase, type Profile, type Agency } from "@/lib/supabase";
-import { RouletteManager } from "@/components/admin/RouletteManager";
-import { QuizManager } from "@/components/admin/QuizManager";
-import { ExistingTests } from "@/components/admin/ExistingTests";
-import { ShopManager } from "@/components/admin/ShopManager";
-import { TicketManager } from "@/components/admin/TicketManager";
+import { supabase } from "@/lib/supabase";
 import { ArcadeManager } from "@/components/admin/ArcadeManager";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { EmptyState } from "@/components/EmptyState";
+import { TICKET_STATUS_CLASS, TICKET_STATUS_LABEL, type TicketRow, type TicketStatus } from "@/lib/tickets";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "@/components/ui/sheet";
-
-const STAFF_ROLES = ["rector", "decan", "prodecan", "secretar"] as const;
-const ADMIN_ROLES = new Set<string>(STAFF_ROLES);
-const ROLE_OPTIONS = [
-  "decan",
-  "prodecan",
-  "rector",
-  "secretar",
-  "student_doctorand",
-  "student_initiat",
-  "student_licentiat",
-  "student_masterand",
-] as const;
-type AdminTab = "users" | "games" | "arcade" | "shop" | "tickets";
-
+  FALLBACK_LEVELS, MIN_STAFF_LEVEL, canAddDosar, canTransferHc, inScope, isGlobal, visibleTabs, type StaffTab,
+} from "@/lib/staff-rules";
 
 export const Route = createFileRoute("/admin")({
   component: AdminDashboard,
   head: () => ({
     meta: [
-      { title: "Staff Dashboard — Horizons Profile" },
-      { name: "description", content: "Aprobă cereri în ecosistemul Horizons." },
+      { title: "Staff Dashboard — Horizons Arena" },
+      { name: "description", content: "Panou de administrare pe roluri pentru staff-ul Horizons." },
+      { property: "og:title", content: "Staff Dashboard — Horizons Arena" },
+      { property: "og:description", content: "Panou de administrare pe roluri pentru staff-ul Horizons." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),
 });
 
-type Row = Profile & { agency?: Agency | null };
+const TAB_LABEL: Record<StaffTab, string> = {
+  economie: "Economie & Utilizatori",
+  cronici: "Moderare Cronici",
+  arcade: "Arcade Manager",
+  tichete: "Tichete & Dosar",
+};
+
+type Ctx = { level: number; agencyId: string | null; userId: string };
+type RoleRow = { user_id: string; role: string | null; agency_id: string | null };
+
+const card = "rounded-md border border-white/10 bg-white/5";
+const goldBtn = "inline-flex items-center gap-2 rounded-sm bg-[#C6A357] px-3 py-1.5 font-serif text-[10px] uppercase tracking-[0.18em] text-[#0B1521] hover:opacity-90 disabled:opacity-50";
+const ghostBtn = "inline-flex items-center gap-2 rounded-sm border border-white/15 px-3 py-1.5 font-serif text-[10px] uppercase tracking-[0.18em] text-white/70 hover:border-[#C6A357]/60 hover:text-[#C6A357] disabled:opacity-50";
+
+async function agencyByUser(ids: string[]) {
+  const map: Record<string, string | null> = {};
+  if (!ids.length) return map;
+  const { data } = await supabase.from("user_roles").select("user_id, agency_id").in("user_id", ids);
+  ((data as RoleRow[] | null) ?? []).forEach((r) => { map[r.user_id] = r.agency_id; });
+  return map;
+}
+
+async function namesByUser(ids: string[]) {
+  const map: Record<string, string> = {};
+  if (!ids.length) return map;
+  const { data } = await supabase.from("profiles").select("user_id, username, full_name, email").in("user_id", ids);
+  ((data as { user_id: string; username: string | null; full_name: string | null; email: string | null }[] | null) ?? [])
+    .forEach((p) => { map[p.user_id] = p.username || p.full_name || p.email || p.user_id.slice(0, 8); });
+  return map;
+}
 
 function AdminDashboard() {
-  const { profile, loading: authLoading } = useAuth();
-  const navigate = useNavigate();
-  const [rows, setRows] = useState<Row[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [query, setQuery] = useState("");
-  const [error, setError] = useState<{ code: string; message: string } | null>(null);
-  const [tab, setTab] = useState<AdminTab>("users");
-
+  const { session, loading: authLoading } = useAuth();
+  const user = session?.user ?? null;
+  const [ctx, setCtx] = useState<Ctx | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [tab, setTab] = useState<StaffTab>("economie");
 
   useEffect(() => {
     if (authLoading) return;
-    const role = profile?.role?.toLowerCase();
-    if (!role || !ADMIN_ROLES.has(role)) navigate({ to: "/" });
-  }, [profile, authLoading, navigate]);
-
-
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    // Fetch normalized tables separately. user_roles has no identity or sector columns.
-    const { data: roleRows, error: fetchErr } = await supabase
-      .from("user_roles")
-      .select("user_id, role, approval_status, agency_id");
-
-    if (fetchErr) {
-      console.error("Admin Fetch Error:", fetchErr);
-      setError({ code: fetchErr.code ?? "DB_USER_ROLES", message: fetchErr.message });
-      setLoading(false);
-      return;
-    }
-
-    type UserRoleRow = {
-      user_id: string;
-      role: string | null;
-      approval_status: "pending" | "approved" | null;
-      agency_id: string | null;
-    };
-
-    const roles = (roleRows as UserRoleRow[] | null) ?? [];
-    const userIds = roles.map((row) => row.user_id);
-    const agencyIds = Array.from(
-      new Set(roles.map((row) => row.agency_id).filter((id): id is string => Boolean(id))),
-    );
-    const [{ data: profileRows, error: profilesErr }, { data: agencyRows, error: agenciesErr }] =
-      await Promise.all([
-        userIds.length
-          ? supabase
-              .from("profiles")
-              .select("user_id, email, username, full_name, created_at")
-              .in("user_id", userIds)
-          : Promise.resolve({ data: [], error: null }),
-        agencyIds.length
-          ? supabase.from("agency").select("id, code, name, sector").in("id", agencyIds)
-          : Promise.resolve({ data: [], error: null }),
-      ]);
-
-    const relatedError = profilesErr ?? agenciesErr;
-    if (relatedError) {
-      setError({ code: relatedError.code ?? "DB_RELATED_DATA", message: relatedError.message });
-      setLoading(false);
-      return;
-    }
-
-    type ProfileRow = {
-      user_id: string;
-      email: string | null;
-      username: string | null;
-      full_name: string | null;
-      created_at: string | null;
-    };
-    const profilesById = new Map(
-      ((profileRows as ProfileRow[] | null) ?? []).map((row) => [row.user_id, row]),
-    );
-    const agenciesById = new Map(
-      ((agencyRows as Agency[] | null) ?? []).map((row) => [row.id, row]),
-    );
-
-    const mapped: Row[] = roles.map((r) => {
-      const agency = r.agency_id ? agenciesById.get(r.agency_id) ?? null : null;
-      const userProfile = profilesById.get(r.user_id);
-      return {
-        id: r.user_id,
-        email: userProfile?.email ?? "",
-        full_name: userProfile?.full_name ?? null,
-        username: userProfile?.username ?? null,
-        agency_id: r.agency_id,
-        role: (r.role ?? "student") as Profile["role"],
-        approval_status: (r.approval_status ?? "pending") as Profile["approval_status"],
-        credits: 0,
-        sector: agency?.sector ?? null,
-        active_title: null,
-        created_at: userProfile?.created_at ?? new Date().toISOString(),
-        agency,
-      };
-    });
-    setRows(mapped);
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    const role = profile?.role?.toLowerCase();
-    if (role && ADMIN_ROLES.has(role)) fetchData();
-  }, [profile, fetchData]);
-
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [historyUser, setHistoryUser] = useState<Row | null>(null);
-
-  const invokeManage = async (
-    targetUserId: string,
-    action: "approve" | "reject" | "update_role",
-    newRole?: string,
-  ) => {
-    setUpdatingId(targetUserId);
-    setError(null);
-    try {
-      const { data, error: fnErr } = await supabase.functions.invoke("manage-user", {
-        body: { action, targetUserId, newRole },
-      });
-      if (fnErr) throw fnErr;
-      if (data && typeof data === "object" && "error" in data && data.error) {
-        throw new Error(String((data as { error: unknown }).error));
+    if (!user) { setChecking(false); return; }
+    (async () => {
+      const { data: roleRow } = await supabase.from("user_roles").select("role, agency_id").eq("user_id", user.id).maybeSingle();
+      const role = (roleRow?.role as string | undefined)?.toLowerCase() ?? "";
+      let level = 0;
+      if (role) {
+        const { data: cat } = await supabase.from("roles_catalog").select("hierarchy_level").eq("role_id", role).maybeSingle();
+        level = typeof cat?.hierarchy_level === "number" ? cat.hierarchy_level : FALLBACK_LEVELS[role] ?? 0;
       }
-      toast.success(
-        action === "approve"
-          ? "Utilizator aprobat."
-          : action === "reject"
-            ? "Cerere respinsă."
-            : `Rol actualizat: ${newRole}`,
-      );
-      await fetchData();
-    } catch (e) {
-      const message = e instanceof Error ? e.message : "Acțiune eșuată.";
-      console.error("manage-user error:", e);
-      toast.error(message, { style: { background: "#3f1414", color: "#fecaca" } });
-      setError({ code: "EDGE_FN", message });
-    } finally {
-      setUpdatingId(null);
-    }
-  };
+      setCtx({ level, agencyId: (roleRow?.agency_id as string | null) ?? null, userId: user.id });
+      setChecking(false);
+    })();
+  }, [user, authLoading]);
 
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((r) => {
-      const fac = r.agency ? `${r.agency.code} ${r.agency.name}` : "";
-      return (
-        (r.full_name ?? "").toLowerCase().includes(q) ||
-        (r.email ?? "").toLowerCase().includes(q) ||
-        fac.toLowerCase().includes(q) ||
-        (r.username ?? "").toLowerCase().includes(q)
-      );
-    });
-  }, [rows, query]);
-
-  const pending = filtered.filter((r) => r.approval_status === "pending");
-  const approved = filtered.filter((r) => r.approval_status === "approved");
-
-  if (authLoading || !profile) {
+  if (authLoading || checking) return <div className="min-h-[60vh] bg-[#0B1521] py-20"><LoadingSpinner /></div>;
+  if (!ctx || ctx.level < MIN_STAFF_LEVEL) {
     return (
-      <div className="min-h-screen bg-midnight-deep flex items-center justify-center text-white/60 font-serif tracking-[0.3em] text-xs uppercase">
-        Verifying credentials…
+      <div className="min-h-[60vh] bg-[#0B1521] px-6 py-20">
+        <div className="mx-auto max-w-lg">
+          <EmptyState icon={ShieldAlert} title="Acces interzis" description="Această zonă este rezervată staff-ului universitar autorizat." />
+        </div>
       </div>
     );
   }
 
+  const tabs = visibleTabs(ctx.level);
+  const active = tabs.includes(tab) ? tab : tabs[0];
+
   return (
-    <div className="min-h-screen bg-midnight-deep text-white">
-      <div className="mx-auto max-w-7xl px-6 py-16 md:py-24">
-        <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-sm border border-gold/40 bg-midnight text-gold">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
-          <div className="flex-1">
-            <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="font-serif text-4xl md:text-5xl text-white">Staff Dashboard</h1>
-              <span className="inline-flex items-center rounded-full bg-gold/15 border border-gold/40 px-3 py-1 font-serif text-[10px] uppercase tracking-[0.3em] text-gold">
-                Administrator
-              </span>
-            </div>
-            <p className="mt-2 text-white/60 text-sm">Aprobă cereri din toate agențiile.</p>
-          </div>
-        </div>
-
-        {/* Tab Navigation */}
-        <div className="mt-8 flex border-b border-white/10">
-          <TabButton active={tab === "users"} onClick={() => setTab("users")} icon={<Users className="h-4 w-4" />}>
-            User Management
-          </TabButton>
-          <TabButton active={tab === "games"} onClick={() => setTab("games")} icon={<Gamepad2 className="h-4 w-4" />}>
-            Test Manager
-          </TabButton>
-          <TabButton active={tab === "arcade"} onClick={() => setTab("arcade")} icon={<Gamepad2 className="h-4 w-4" />}>
-            Arcade Manager
-          </TabButton>
-          <TabButton active={tab === "shop"} onClick={() => setTab("shop")} icon={<ShoppingBag className="h-4 w-4" />}>
-            Shop Manager
-          </TabButton>
-          <TabButton active={tab === "tickets"} onClick={() => setTab("tickets")} icon={<Ticket className="h-4 w-4" />}>
-            Tichete
-          </TabButton>
-        </div>
-
-        {tab === "users" && (
-          <>
-            <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-center">
-              <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Caută email, nume sau agenție…"
-                  className="w-full rounded-md border border-white/10 bg-midnight/60 pl-11 pr-4 py-3 text-sm text-white placeholder:text-white/40 focus:border-gold focus:outline-none"
-                />
-              </div>
-              <button
-                onClick={fetchData}
-                disabled={loading}
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-white/10 bg-midnight/60 px-5 py-3 font-serif text-xs uppercase tracking-[0.25em] text-white/85 transition-colors hover:border-gold/50 hover:text-gold disabled:opacity-60"
-              >
-                <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-                Reîmprospătează
-              </button>
-            </div>
-
-            {error && (
-              <div className="mt-6 rounded-md border border-[#e57373]/40 bg-[#e57373]/10 px-4 py-3 text-sm text-[#e57373]">
-                <strong>{error.code}:</strong> {error.message}
-              </div>
-            )}
-
-            <SectionCard title="Cereri în așteptare" count={pending.length} className="mt-10">
-              {pending.length === 0 ? (
-                <EmptyState label="Nicio cerere în așteptare." />
-              ) : (
-                <ul className="divide-y divide-white/5">
-                  {pending.map((r) => (
-                    <RowItem
-                      key={r.id}
-                      row={r}
-                      actions={
-                        <>
-                          <button
-                            disabled={updatingId === r.id}
-                            onClick={() => invokeManage(r.id, "approve")}
-                            className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-400/40 bg-emerald-400/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-emerald-300 hover:bg-emerald-400/20 disabled:opacity-50"
-                          >
-                            <Check className="h-3.5 w-3.5" /> Aprobă
-                          </button>
-                          <button
-                            disabled={updatingId === r.id}
-                            onClick={() => invokeManage(r.id, "reject")}
-                            className="inline-flex items-center gap-1.5 rounded-sm border border-[#e57373]/40 bg-[#e57373]/10 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-[#e57373] hover:bg-[#e57373]/20 disabled:opacity-50"
-                          >
-                            <X className="h-3.5 w-3.5" /> Respinge
-                          </button>
-                        </>
-                      }
-                    />
-                  ))}
-                </ul>
-              )}
-            </SectionCard>
-
-            <SectionCard title="Utilizatori aprobați" count={approved.length} className="mt-8">
-              {approved.length === 0 ? (
-                <EmptyState label="Niciun utilizator aprobat." />
-              ) : (
-                <ul className="divide-y divide-white/5">
-                  {approved.map((r) => (
-                    <RowItem
-                      key={r.id}
-                      row={r}
-                      actions={
-                        <>
-                          <select
-                            disabled={updatingId === r.id}
-                            value={(r.role ?? "").toLowerCase()}
-                            onChange={(e) => invokeManage(r.id, "update_role", e.target.value)}
-                            className="rounded-sm border border-gold/40 bg-midnight px-2 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-gold focus:border-gold focus:outline-none disabled:opacity-50"
-                          >
-                            {!ROLE_OPTIONS.includes((r.role ?? "").toLowerCase() as (typeof ROLE_OPTIONS)[number]) && (
-                              <option value={(r.role ?? "").toLowerCase()} className="bg-midnight-deep text-white">
-                                {(r.role ?? "—")}
-                              </option>
-                            )}
-                            {ROLE_OPTIONS.map((role) => (
-                              <option key={role} value={role} className="bg-midnight-deep text-white">
-                                {role}
-                              </option>
-                            ))}
-                          </select>
-                          <button
-                            onClick={() => setHistoryUser(r)}
-                            className="inline-flex items-center gap-1.5 rounded-sm border border-white/15 bg-white/5 px-3 py-1.5 font-serif text-[11px] uppercase tracking-[0.2em] text-white/80 hover:border-gold/50 hover:text-gold"
-                          >
-                            <History className="h-3.5 w-3.5" /> History
-                          </button>
-                        </>
-                      }
-                    />
-                  ))}
-                </ul>
-              )}
-            </SectionCard>
-          </>
-        )}
-
-        {tab === "games" && (
-          <div className="mt-8 flex flex-col gap-8">
-            <RouletteManager />
-            <QuizManager />
-            <ExistingTests />
-          </div>
-        )}
-
-        {tab === "arcade" && <ArcadeManager />}
-
-        {tab === "shop" && <div className="mt-8"><ShopManager /></div>}
-
-        {tab === "tickets" && <TicketManager />}
+    <div className="min-h-screen bg-[#0B1521] px-4 py-10 md:px-8">
+      <div className="mx-auto max-w-6xl">
+        <p className="text-[10px] uppercase tracking-[0.3em] text-[#C6A357]">
+          {isGlobal(ctx.level) ? "Acces global" : "Acces local · facultatea ta"} · nivel {ctx.level}
+        </p>
+        <h1 className="mt-2 font-serif text-3xl text-white md:text-4xl">Staff Dashboard</h1>
+        <nav className="mt-8 mb-6 flex w-full flex-row gap-6 overflow-x-auto border-b border-white/10">
+          {tabs.map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`whitespace-nowrap border-b-2 pb-3 font-serif text-xs uppercase tracking-[0.2em] transition-colors ${
+                active === t ? "border-[#C6A357] text-[#C6A357]" : "border-transparent text-white/50 hover:text-white/80"
+              }`}
+            >
+              {TAB_LABEL[t]}
+            </button>
+          ))}
+        </nav>
+        {active === "economie" && <EconomyTab ctx={ctx} />}
+        {active === "cronici" && <CroniciTab ctx={ctx} />}
+        {active === "arcade" && <ArcadeManager />}
+        {active === "tichete" && <TicketsTab ctx={ctx} />}
       </div>
-
-      <UserHistoryDrawer user={historyUser} onClose={() => setHistoryUser(null)} />
     </div>
   );
 }
 
+/* ---------------- TAB 1 ---------------- */
+type UserRow = { user_id: string; name: string; email: string; horizon_id: number | null; role: string; credits: number };
 
-function SectionCard({
-  title,
-  count,
-  children,
-  className = "",
-}: {
-  title: string;
-  count: number;
-  children: React.ReactNode;
-  className?: string;
-}) {
+function EconomyTab({ ctx }: { ctx: Ctx }) {
+  const [rows, setRows] = useState<UserRow[] | null>(null);
+  const [target, setTarget] = useState<UserRow | null>(null);
+
+  const load = useCallback(async () => {
+    setRows(null);
+    let q = supabase.from("user_roles").select("user_id, role, agency_id");
+    if (!isGlobal(ctx.level)) {
+      if (!ctx.agencyId) { setRows([]); return; }
+      q = q.eq("agency_id", ctx.agencyId);
+    }
+    const { data: roles, error } = await q;
+    if (error) { toast.error(`Utilizatorii nu au putut fi încărcați: ${error.message}`); setRows([]); return; }
+    const list = ((roles as RoleRow[] | null) ?? []).filter((r) => inScope(ctx.level, ctx.agencyId, r.agency_id));
+    const ids = list.map((r) => r.user_id);
+    if (!ids.length) { setRows([]); return; }
+    const { data: profs } = await supabase.from("profiles").select("user_id, username, full_name, email, horizon_id").in("user_id", ids);
+    const { data: wallets } = await supabase.from("arena_wallets").select("user_id, credits").in("user_id", ids);
+    const pMap = new Map(((profs as { user_id: string; username: string | null; full_name: string | null; email: string | null; horizon_id: number | null }[] | null) ?? []).map((p) => [p.user_id, p]));
+    const wMap = new Map(((wallets as { user_id: string; credits: number }[] | null) ?? []).map((w) => [w.user_id, w.credits]));
+    setRows(list.map((r) => {
+      const p = pMap.get(r.user_id);
+      return {
+        user_id: r.user_id,
+        name: p?.username || p?.full_name || r.user_id.slice(0, 8),
+        email: p?.email ?? "",
+        horizon_id: p?.horizon_id ?? null,
+        role: r.role ?? "student",
+        credits: wMap.get(r.user_id) ?? 0,
+      };
+    }));
+  }, [ctx]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  if (!rows) return <LoadingSpinner />;
+  if (!rows.length) return <EmptyState icon={Coins} title="Niciun utilizator" description="Nu există utilizatori în aria ta de acces." />;
+
   return (
-    <section className={`rounded-lg border border-white/10 bg-midnight/60 backdrop-blur-sm ${className}`}>
-      <header className="flex items-center gap-3 border-b border-white/5 px-6 py-4">
-        <h2 className="font-serif text-lg text-white">{title}</h2>
-        <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-white/10 px-2 py-0.5 font-sans text-xs font-semibold text-white/85">
-          {count}
-        </span>
-      </header>
-      <div className="px-2 py-2 md:px-4 md:py-3">{children}</div>
-    </section>
+    <div className={`${card} overflow-x-auto`}>
+      <table className="w-full min-w-[720px] text-left">
+        <thead>
+          <tr className="border-b border-white/10 text-[10px] uppercase tracking-[0.2em] text-[#C6A357]">
+            <th className="px-5 py-4">Utilizator</th><th className="px-5 py-4">Rol</th><th className="px-5 py-4">Horizon ID</th>
+            <th className="px-5 py-4 text-right">HC</th>{canTransferHc(ctx.level) && <th className="px-5 py-4" />}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-white/10">
+          {rows.map((r) => (
+            <tr key={r.user_id} className="hover:bg-white/5">
+              <td className="px-5 py-3"><p className="text-sm text-white">{r.name}</p><p className="text-xs text-white/40">{r.email}</p></td>
+              <td className="px-5 py-3 text-xs uppercase tracking-wider text-white/60">{r.role}</td>
+              <td className="px-5 py-3 text-xs text-white/60">{r.horizon_id ?? "—"}</td>
+              <td className="px-5 py-3 text-right font-serif text-[#C6A357]">{r.credits}</td>
+              {canTransferHc(ctx.level) && (
+                <td className="px-5 py-3 text-right"><button className={goldBtn} onClick={() => setTarget(r)}><Coins className="h-3 w-3" /> Modifică HC</button></td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {target && canTransferHc(ctx.level) && <TransferModal user={target} onClose={() => setTarget(null)} onDone={() => { setTarget(null); void load(); }} />}
+    </div>
   );
 }
 
-function EmptyState({ label }: { label: string }) {
-  return <div className="flex items-center justify-center px-6 py-14 text-sm text-white/45">{label}</div>;
-}
-
-function TabButton({
-  active,
-  onClick,
-  icon,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  children: React.ReactNode;
-}) {
+function TransferModal({ user, onClose, onDone }: { user: UserRow; onClose: () => void; onDone: () => void }) {
+  const [amount, setAmount] = useState("");
+  const [description, setDescription] = useState("");
+  const [saving, setSaving] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const n = Number(amount);
+    if (!Number.isInteger(n) || n === 0) { toast.error("Introdu o sumă întreagă, diferită de 0 (negativ pentru retragere)."); return; }
+    if (!description.trim()) { toast.error("Adaugă o descriere."); return; }
+    setSaving(true);
+    const { error } = await supabase.rpc("admin_transfer_hc", { target_user: user.user_id, amount: n, description: description.trim() });
+    setSaving(false);
+    if (error) { toast.error(`Transfer eșuat: ${error.message}`); return; }
+    toast.success(`${n > 0 ? "+" : ""}${n} HC pentru ${user.name}.`);
+    onDone();
+  };
   return (
-    <button
-      onClick={onClick}
-      className={`inline-flex items-center gap-2 px-5 py-3 font-serif text-xs uppercase tracking-[0.25em] border-b-2 transition-colors ${
-        active
-          ? "border-gold text-gold bg-gold/5"
-          : "border-transparent text-white/55 hover:text-white"
-      }`}
-    >
-      {icon}
-      {children}
-    </button>
-  );
-}
-
-
-function RowItem({ row, actions }: { row: Row; actions?: React.ReactNode }) {
-  const name = row.full_name ?? row.username ?? "Unnamed";
-  const inits = (name || row.email || "?")
-    .trim()
-    .split(/\s+/)
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-  return (
-    <li className="flex flex-col gap-3 px-4 py-4 md:flex-row md:items-center md:gap-4">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-midnight text-xs font-semibold uppercase text-gold">
-        {inits}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-serif text-base text-white">{name}</p>
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/55">
-          <span className="inline-flex items-center gap-1">
-            <Mail className="h-3 w-3" /> {row.email}
-          </span>
-          {row.agency && (
-            <span className="inline-flex items-center gap-1">
-              <GraduationCap className="h-3 w-3" /> {row.agency.code} — {row.agency.name}
-            </span>
-          )}
-          {row.agency?.sector && (
-            <span className="inline-flex items-center gap-1 text-white/45">{row.agency.sector}</span>
-          )}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
+      <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-md border border-[#C6A357]/30 bg-[#0B1521] p-6">
+        <h3 className="font-serif text-xl text-[#C6A357]">Modifică HC</h3>
+        <p className="mt-1 text-sm text-white/50">{user.name} · sold curent {user.credits} HC</p>
+        <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Sumă (ex. 100 sau -50)" className="mt-5 w-full rounded-sm border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-[#C6A357]" />
+        <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Descriere" className="mt-3 w-full rounded-sm border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-[#C6A357]" />
+        <div className="mt-6 flex justify-end gap-3">
+          <button type="button" className={ghostBtn} onClick={onClose}>Anulează</button>
+          <button type="submit" className={goldBtn} disabled={saving}>Confirmă</button>
         </div>
-      </div>
-      {actions && <div className="flex items-center gap-2 md:justify-end">{actions}</div>}
-    </li>
+      </form>
+    </div>
   );
 }
 
-type ActivityLog = {
-  id: string;
-  action_type?: string | null;
-  description?: string | null;
-  created_at: string;
-};
+/* ---------------- TAB 2 ---------------- */
+type PendingStory = { id: string; title: string | null; content: string | null; author_name: string | null; user_id: string | null; created_at: string };
 
-function UserHistoryDrawer({ user, onClose }: { user: Row | null; onClose: () => void }) {
-  const [logs, setLogs] = useState<ActivityLog[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
+function CroniciTab({ ctx }: { ctx: Ctx }) {
+  const [rows, setRows] = useState<PendingStory[] | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!user) return;
-    let active = true;
-    setLoading(true);
-    setErr(null);
-    supabase
-      .from("user_activity_logs")
-      .select("id, action_type, description, created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) setErr(error.message);
-        else setLogs((data as ActivityLog[]) ?? []);
-        setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [user]);
+  const load = useCallback(async () => {
+    setRows(null);
+    const { data, error } = await supabase.from("cronici").select("id, title, content, author_name, user_id, created_at").eq("status", "pending").order("created_at", { ascending: true });
+    if (error) { toast.error(`Cronicile nu au putut fi încărcate: ${error.message}`); setRows([]); return; }
+    let list = (data as PendingStory[] | null) ?? [];
+    if (!isGlobal(ctx.level)) {
+      const agencies = await agencyByUser(Array.from(new Set(list.map((s) => s.user_id).filter((v): v is string => Boolean(v)))));
+      list = list.filter((s) => s.user_id && inScope(ctx.level, ctx.agencyId, agencies[s.user_id]));
+    }
+    setRows(list);
+  }, [ctx]);
 
-  const name = user?.full_name ?? user?.username ?? user?.email ?? "User";
+  useEffect(() => { void load(); }, [load]);
 
+  const moderate = async (id: string, status: "approved" | "rejected") => {
+    setBusy(id);
+    const { error } = await supabase.rpc("moderate_cronica", { id, status });
+    setBusy(null);
+    if (error) { toast.error(`Moderare eșuată: ${error.message}`); return; }
+    toast.success(status === "approved" ? "Cronică aprobată." : "Cronică respinsă.");
+    setRows((cur) => cur?.filter((s) => s.id !== id) ?? null);
+  };
+
+  if (!rows) return <LoadingSpinner />;
+  if (!rows.length) return <EmptyState icon={BookOpen} title="Nicio cronică în așteptare" description="Toate poveștile au fost moderate." />;
   return (
-    <Sheet open={!!user} onOpenChange={(open: boolean) => !open && onClose()}>
-      <SheetContent
-        side="right"
-        className="w-full sm:max-w-lg overflow-y-auto border-l border-gold/25 bg-midnight-deep text-white"
-      >
-        <SheetHeader className="border-b border-white/10 pb-4 text-left">
-          <SheetTitle className="font-serif text-2xl text-gold">
-            {name}'s Activity Log
-          </SheetTitle>
-          <SheetDescription className="text-xs text-white/50">
-            Complete audit trail of administrative actions.
-          </SheetDescription>
-        </SheetHeader>
-
-        <div className="py-6">
-          {loading && <p className="text-center text-sm text-white/50">Se încarcă…</p>}
-          {err && (
-            <div className="rounded-md border border-[#e57373]/40 bg-[#e57373]/10 px-4 py-3 text-sm text-[#e57373]">
-              {err}
+    <div className="grid gap-4">
+      {rows.map((s) => (
+        <article key={s.id} className={`${card} p-5`}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="font-serif text-lg text-white">{s.title || "Fără titlu"}</h3>
+              <p className="text-xs text-white/40">{s.author_name ?? "Autor necunoscut"} · {new Date(s.created_at).toLocaleString("ro-RO")}</p>
             </div>
-          )}
-          {!loading && !err && logs.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-20 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-gold/30 bg-white/5 text-gold">
-                <History className="h-6 w-6" />
+            <div className="flex gap-2">
+              <button className={goldBtn} disabled={busy === s.id} onClick={() => moderate(s.id, "approved")}><Check className="h-3 w-3" /> Aprobă</button>
+              <button className={ghostBtn} disabled={busy === s.id} onClick={() => moderate(s.id, "rejected")}><X className="h-3 w-3" /> Respinge</button>
+            </div>
+          </div>
+          {s.content && <p className="mt-3 line-clamp-4 whitespace-pre-wrap text-sm leading-6 text-white/70">{s.content}</p>}
+        </article>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------- TAB 4 ---------------- */
+function TicketsTab({ ctx }: { ctx: Ctx }) {
+  const [rows, setRows] = useState<TicketRow[] | null>(null);
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [dosarFor, setDosarFor] = useState<TicketRow | null>(null);
+
+  const load = useCallback(async () => {
+    setRows(null);
+    const { data, error } = await supabase.from("tickets").select("*").order("created_at", { ascending: false });
+    if (error) { toast.error(`Tichetele nu au putut fi încărcate: ${error.message}`); setRows([]); return; }
+    let list = (data as TicketRow[] | null) ?? [];
+    const ids = Array.from(new Set(list.flatMap((t) => [t.creator_id, t.reported_user_id]).filter((v): v is string => Boolean(v))));
+    if (!isGlobal(ctx.level)) {
+      const agencies = await agencyByUser(ids);
+      list = list.filter((t) => inScope(ctx.level, ctx.agencyId, t.creator_id ? agencies[t.creator_id] : null) || inScope(ctx.level, ctx.agencyId, t.reported_user_id ? agencies[t.reported_user_id] : null));
+    }
+    setNames(await namesByUser(ids));
+    setRows(list);
+  }, [ctx]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const setStatus = async (t: TicketRow, status: TicketStatus) => {
+    const { error } = await supabase.from("tickets").update({ status }).eq("id", t.id);
+    if (error) { toast.error(`Status neactualizat: ${error.message}`); return; }
+    toast.success("Tichet actualizat.");
+    setRows((cur) => cur?.map((x) => (x.id === t.id ? { ...x, status } : x)) ?? null);
+  };
+
+  if (!rows) return <LoadingSpinner />;
+  return (
+    <div>
+      <div className="mb-4 flex justify-end"><button className={ghostBtn} onClick={() => void load()}><RefreshCw className="h-3 w-3" /> Reîmprospătează</button></div>
+      {!rows.length ? <EmptyState icon={Ticket} title="Niciun tichet" description="Nu există tichete în aria ta de acces." /> : (
+        <div className="grid gap-3">
+          {rows.map((t) => (
+            <div key={t.id} className={`${card} p-4`}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate font-serif text-white">{t.title || (t.ticket_type === "player_report" ? "Raportare student" : "Problemă")}</p>
+                  <p className="text-xs text-white/40">
+                    {t.creator_id ? names[t.creator_id] ?? "—" : "—"}
+                    {t.reported_user_id && <> → <span className="text-[#C6A357]">{names[t.reported_user_id] ?? "—"}</span></>}
+                    {" · "}{new Date(t.created_at).toLocaleString("ro-RO")}
+                  </p>
+                </div>
+                <span className={`rounded-sm border px-2.5 py-1 font-serif text-[10px] uppercase tracking-[0.18em] ${TICKET_STATUS_CLASS[t.status]}`}>{TICKET_STATUS_LABEL[t.status]}</span>
               </div>
-              <p className="mt-4 text-sm text-white/50">No activity recorded yet.</p>
+              {t.description && <p className="mt-3 whitespace-pre-wrap text-sm text-white/70">{t.description}</p>}
+              <div className="mt-4 flex flex-wrap gap-2">
+                {t.status === "nedeschis" && <button className={ghostBtn} onClick={() => setStatus(t, "deschis")}>Preia</button>}
+                {t.status !== "rezolvat" && <button className={goldBtn} onClick={() => setStatus(t, "rezolvat")}><Check className="h-3 w-3" /> Închide · rezolvat</button>}
+                {t.status !== "respins" && <button className={ghostBtn} onClick={() => setStatus(t, "respins")}><X className="h-3 w-3" /> Respinge</button>}
+                {canAddDosar(ctx.level) && t.reported_user_id && (
+                  <button className={ghostBtn} onClick={() => setDosarFor(t)}><FileWarning className="h-3 w-3" /> Adaugă la Dosar</button>
+                )}
+              </div>
             </div>
-          )}
-          {!loading && logs.length > 0 && (
-            <ol className="relative ml-1 border-l-2 border-white/10">
-              {logs.map((log) => (
-                <li key={log.id} className="relative mb-5 last:mb-0">
-                  <span className="absolute -left-[7px] mt-1.5 h-3 w-3 rounded-full bg-gold" />
-                  <div className="ml-6 rounded-xl border border-white/10 bg-white/5 p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <span className="rounded-full border border-gold/50 px-2 py-1 text-[10px] uppercase tracking-wider text-gold">
-                        {log.action_type ?? "action"}
-                      </span>
-                      <span className="flex items-center gap-1 text-xs text-white/50">
-                        <Clock className="h-3 w-3" />
-                        {new Date(log.created_at).toLocaleString("ro-RO", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                    </div>
-                    <p className="mt-3 text-sm leading-relaxed text-white/85">
-                      {log.description ?? "—"}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
+          ))}
         </div>
-      </SheetContent>
-    </Sheet>
+      )}
+      {dosarFor && canAddDosar(ctx.level) && (
+        <DosarModal ticket={dosarFor} studentName={names[dosarFor.reported_user_id ?? ""] ?? "student"} creatorId={ctx.userId} onClose={() => setDosarFor(null)} onDone={() => { setDosarFor(null); void load(); }} />
+      )}
+    </div>
+  );
+}
+
+function DosarModal({ ticket, studentName, creatorId, onClose, onDone }: { ticket: TicketRow; studentName: string; creatorId: string; onClose: () => void; onDone: () => void }) {
+  const [text, setText] = useState("");
+  const [saving, setSaving] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!text.trim()) { toast.error("Descrie sancțiunea."); return; }
+    setSaving(true);
+    // Dosar entries live in the existing tickets table (no second reporting system).
+    const { error } = await supabase.from("tickets").insert({
+      creator_id: creatorId,
+      ticket_type: "dosar_sanction",
+      status: "rezolvat",
+      reported_user_id: ticket.reported_user_id,
+      category: "Dosar",
+      title: `Sancțiune: ${studentName}`,
+      description: `${text.trim()}\n\n(Legat de tichetul ${ticket.id})`,
+    });
+    setSaving(false);
+    if (error) { toast.error(`Sancțiunea nu a putut fi salvată: ${error.message}`); return; }
+    toast.success("Sancțiune adăugată la dosar.");
+    onDone();
+  };
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
+      <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-md border border-[#C6A357]/30 bg-[#0B1521] p-6">
+        <h3 className="font-serif text-xl text-[#C6A357]">Dosar · {studentName}</h3>
+        <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Sancțiunea aplicată și motivul" className="mt-5 min-h-28 w-full rounded-sm border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-[#C6A357]" />
+        <div className="mt-6 flex justify-end gap-3">
+          <button type="button" className={ghostBtn} onClick={onClose}>Anulează</button>
+          <button type="submit" className={goldBtn} disabled={saving}>Salvează</button>
+        </div>
+      </form>
+    </div>
   );
 }
 
