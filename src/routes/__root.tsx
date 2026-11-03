@@ -13,6 +13,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MaintenanceGate } from "@/components/MaintenanceGate";
+import { PortalPresenceTracker } from "@/components/PortalPresenceTracker";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -126,6 +127,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <PortalPresenceTracker />
         <MaintenanceGate>
           <div className="flex min-h-screen flex-col bg-background text-foreground">
             <Header />
