@@ -127,6 +127,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <PortalPresenceTracker />
         <MaintenanceGate>
           <div className="flex min-h-screen flex-col bg-background text-foreground">
             <Header />
