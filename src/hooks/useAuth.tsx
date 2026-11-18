@@ -15,7 +15,7 @@ if (typeof window !== "undefined") {
     hasSsoTokens = true;
     // Clear the hash immediately so the URL looks clean while setSession resolves.
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    ssoSessionPromise = supabase.auth
+    ssoSessionPromise = authClient.auth
       .setSession({ access_token: accessToken, refresh_token: refreshToken })
       .then(({ error }) => {
         if (error) console.error("Failed to establish SSO session:", error);
