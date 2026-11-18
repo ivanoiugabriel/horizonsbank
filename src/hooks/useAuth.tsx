@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { supabase, type Profile } from "@/lib/supabase";
+import { supabase, authClient, type Profile } from "@/lib/supabase";
 
 let ssoSessionPromise: Promise<unknown> | null = null;
 let hasSsoTokens = false;
@@ -119,7 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+    const { data: sub } = authClient.auth.onAuthStateChange((_e, s) => {
       setSession(s);
       if (s?.user) setTimeout(() => loadProfile(s.user.id), 0);
       else setProfile(null);
@@ -127,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const initializeSession = async () => {
       await ssoSessionPromise;
-      const { data } = await supabase.auth.getSession();
+      const { data } = await authClient.auth.getSession();
       if (!active) return;
       setSession(data.session);
       if (data.session?.user) await loadProfile(data.session.user.id);
@@ -154,11 +154,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (session?.user) await loadProfile(session.user.id);
     },
     signIn: async (email, password) => {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await authClient.auth.signInWithPassword({ email, password });
       return { error: error?.message ?? null };
     },
     signUp: async (email, password, fullName) => {
-      const { error } = await supabase.auth.signUp({
+      const { error } = await authClient.auth.signUp({
         email,
         password,
         options: {
@@ -169,7 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { error: error?.message ?? null };
     },
     signOut: async () => {
-      await supabase.auth.signOut();
+      await authClient.auth.signOut();
     },
   };
 

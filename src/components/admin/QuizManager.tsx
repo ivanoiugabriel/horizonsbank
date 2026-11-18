@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import { Plus, Trash2, BookOpen, Save } from "lucide-react";
-import { supabase } from "@/lib/supabase";
+import { supabase, authClient } from "@/lib/supabase";
 
 type Question = {
   question_text: string;
@@ -108,7 +108,7 @@ export function QuizManager() {
     }
 
     setSaving(true);
-    const { data: userData } = await supabase.auth.getUser();
+    const { data: userData } = await authClient.auth.getUser();
     const uid = userData.user?.id ?? null;
 
     const payload = {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { supabase } from "@/lib/supabase";
+import { supabase, authClient } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
 import {
   HEARTBEAT_SECONDS,
@@ -120,7 +120,7 @@ export function PortalPresenceTracker() {
       if (idleMs >= LOGOUT_AFTER_MS) {
         loggingOutRef.current = true;
         setWarningOpen(false);
-        void supabase
+        void authClient
           .auth.signOut({ scope: "local" })
           .catch(() => undefined)
           .finally(() => {

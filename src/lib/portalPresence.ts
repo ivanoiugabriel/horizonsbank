@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { supabase, authClient } from "@/lib/supabase";
 import { PORTAL_FUNCTIONS_URL, SITE_CODE } from "@/lib/portalConfig";
 
 // ── Configuration (easy to change) ──────────────────────────────────────────
@@ -79,7 +79,7 @@ export async function sendHeartbeat(userId: string): Promise<HeartbeatResult> {
     /* ignore */
   }
 
-  const { data } = await supabase.auth.getSession();
+  const { data } = await authClient.auth.getSession();
   const token = data.session?.access_token;
   if (!token) return "skipped";
 

@@ -1,13 +1,18 @@
 import { createClient } from "@supabase/supabase-js";
 
-// Shared Supabase project across the Horizons ecosystem (University, Arena,
-// Card Game, Profile). The same anon key is used everywhere so SSO sessions
-// can be passed via URL hash from horizons-auth.
-const SUPABASE_URL = "https://nmwcaxxgmwybsmjjuryw.supabase.co";
-const SUPABASE_ANON_KEY =
+// Dual-client setup:
+// - authClient: Auth project (holds auth.users). Use ONLY for .auth methods.
+// - supabase:   Gamification data project. Use for all .from()/.rpc()/storage.
+// Both projects share the same JWT secret, so the Auth session's access token
+// is injected into every data request via the `accessToken` hook below.
+const AUTH_URL = "https://nmwcaxxgmwybsmjjuryw.supabase.co";
+const AUTH_ANON_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5td2NheHhnbXd5YnNtamp1cnl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxNzM0MjYsImV4cCI6MjA5Mzc0OTQyNn0.nSHvrGYhIVGvl-dDIKQciM1Domj3wwVtHX2YER8poKo";
+const DATA_URL = "https://aeylraqrtzbszduphcer.supabase.co";
+const DATA_ANON_KEY =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFleWxyYXFydHpic3pkdXBoY2VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMDk4NTgsImV4cCI6MjExMDU4NTg1OH0.wcn-jkyeRT9cSe5ETfiVMvdqVw1yx3B9_d1GDkeFEI8";
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+export const authClient = createClient(AUTH_URL, AUTH_ANON_KEY, {
   auth: {
     detectSessionInUrl: true,
     flowType: "implicit",
@@ -18,6 +23,14 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   },
 });
 
+// Always reads the current (auto-refreshed) Auth session token, so data
+// requests are authenticated right after login/app load and anonymous after logout.
+export const supabase = createClient(DATA_URL, DATA_ANON_KEY, {
+  accessToken: async () => {
+    const { data } = await authClient.auth.getSession();
+    return data.session?.access_token ?? null;
+  },
+});
 
 export type Role = string;
 

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabase, authClient } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,10 +22,10 @@ function UpdatePasswordPage() {
   useEffect(() => {
     // La click pe link-ul din email, Supabase setează sesiunea de tip "recovery"
     // automat (detectSessionInUrl: true). Așteptăm hidratarea ei.
-    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+    const { data: sub } = authClient.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") setReady(true);
     });
-    supabase.auth.getSession().then(({ data }) => {
+    authClient.auth.getSession().then(({ data }) => {
       if (data.session) setReady(true);
     });
     return () => sub.subscription.unsubscribe();
@@ -42,7 +42,7 @@ function UpdatePasswordPage() {
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error } = await authClient.auth.updateUser({ password });
     setLoading(false);
     if (error) {
       console.error("[update-password]", error);
