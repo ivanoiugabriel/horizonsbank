@@ -6,6 +6,10 @@ export const Route = createFileRoute("/terms")({
     meta: [
       { title: "Terms & Conditions — Horizons Arena" },
       { name: "description", content: "Terms and conditions for using Horizons Arena." },
+      { property: "og:title", content: "Terms & Conditions — Horizons Arena" },
+      { property: "og:description", content: "Terms and conditions for using Horizons Arena." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
 });

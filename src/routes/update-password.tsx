@@ -9,6 +9,16 @@ import { Lock } from "lucide-react";
 import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/update-password")({
+  head: () => ({
+    meta: [
+      { title: "Actualizare parolă — Horizons Arena" },
+      { name: "description", content: "Actualizează parola contului tău Horizons Arena." },
+      { property: "og:title", content: "Actualizare parolă — Horizons Arena" },
+      { property: "og:description", content: "Actualizează parola contului tău Horizons Arena." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: UpdatePasswordPage,
 });
 

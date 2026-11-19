@@ -13,7 +13,7 @@ type Tab = "feed" | "concurs" | "mele";
 const STATUS: Record<string, string> = { approved: "Aprobată", pending: "În așteptare", rejected: "Respinsă" };
 
 export function CroniciContent() {
-  const { session } = useAuth();
+  const { user, session } = useAuth();
   const [tab, setTab] = useState<Tab>("feed");
   const [open, setOpen] = useState<Cronica | null>(null);
   const tabs: [Tab, string][] = [["feed", "TOATE CRONICILE"], ["concurs", "CONCURS LUNAR"], ...(session ? [["mele", "POVEȘTILE MELE"] as [Tab, string]] : [])];
@@ -27,7 +27,7 @@ export function CroniciContent() {
       </div>
       {tab === "feed" && <Feed onOpen={setOpen} />}
       {tab === "concurs" && <Contest onOpen={setOpen} />}
-      {tab === "mele" && session && <Mine uid={session.user.id} onOpen={setOpen} />}
+      {tab === "mele" && user && <Mine uid={user.id} onOpen={setOpen} />}
       {open && <CronicaLightbox story={open} onClose={() => setOpen(null)} />}
     </>
   );

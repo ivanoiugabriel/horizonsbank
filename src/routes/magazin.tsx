@@ -20,6 +20,16 @@ import { toast } from "@/lib/toast";
 import { AddShopItemForm } from "@/components/AddShopItemForm";
 
 export const Route = createFileRoute("/magazin")({
+  head: () => ({
+    meta: [
+      { title: "Magazin Universitar — Horizons Arena" },
+      { name: "description", content: "Articolele și inventarul tău din magazinul Horizons Arena." },
+      { property: "og:title", content: "Magazin Universitar — Horizons Arena" },
+      { property: "og:description", content: "Articolele și inventarul tău din magazinul Horizons Arena." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: MagazinPage,
 });
 
@@ -74,7 +84,7 @@ function categoryVariant(c: ShopItem["category"]) {
 }
 
 function MagazinPage() {
-  const { session, profile, loading, refreshProfile } = useAuth();
+  const { user, session, profile, loading, refreshProfile } = useAuth();
   const [items, setItems] = useState<ShopItem[]>([]);
   const [inventory, setInventory] = useState<InventoryRow[]>([]);
   const [ownedItems, setOwnedItems] = useState<{ id: string; item_id: string; arena_shop_items: ShopItem | null }[]>([]);
@@ -84,7 +94,7 @@ function MagazinPage() {
   const [cards, setCards] = useState<Record<string, CardRow>>({});
 
   const isAdmin = profile?.role === "admin";
-  const userId = session?.user?.id;
+  const userId = user?.id;
 
   const loadAll = useCallback(async () => {
     setFetching(true);
@@ -197,13 +207,13 @@ function MagazinPage() {
   const cardInventory = inventory.filter((r) => r.card_id);
 
   const handleBuy = async (item: ShopItem) => {
-    if (!session?.user) {
+    if (!user) {
       toast.error("Conectează-te pentru a cumpăra.");
       return;
     }
     setBusy(item.id);
     const { error } = await supabase.rpc("buy_shop_item", {
-      p_user_id: session.user.id,
+      p_user_id: user.id,
       p_item_id: item.id,
       p_price: item.price,
       p_item_name: item.name,
@@ -219,9 +229,9 @@ function MagazinPage() {
   };
 
   const handleUse = async (inv: InventoryRow) => {
-    if (!inv.arena_shop_items) return;
+    if (!user || !inv.arena_shop_items) return;
     setBusy(inv.id);
-    const { error } = await supabase.rpc("use_inventory_item", { p_inv: inv.id });
+    const { error } = await supabase.rpc("use_inventory_item", { p_user_id: user.id, p_inv: inv.id });
     setBusy(null);
     if (error) {
       toast.error("Eroare: " + error.message);
@@ -236,8 +246,9 @@ function MagazinPage() {
   };
 
   const handleActivateTitle = async (titleName: string) => {
+    if (!user) return;
     const clean = titleName.replace(/^Titlu:\s*/i, "");
-    const { error } = await supabase.rpc("set_active_title", { p_title: clean });
+    const { error } = await supabase.rpc("set_active_title", { p_user_id: user.id, p_title: clean });
     if (error) return toast.error("Eroare: " + error.message);
     toast.success(`Titlu activ: ${clean}`);
     await refreshProfile();

@@ -2,3 +2,5 @@
 - [x] Add public contest leaderboard and social lightbox with likes, votes, comments, reports, shares and views.
 - [x] Verify live behavior and document any external-service blockers.
 - [x] Apply required package security update.
+- [x] Separate Auth identity from anonymous Gamification requests and audit explicit user IDs.
+- [x] Verify client isolation and document external RPC/security limitations: eight tests pass; preview requests use the data anon key. Real sign-in/protected actions require an external session; RPC signatures and verified server authorization remain externally managed and unverified.

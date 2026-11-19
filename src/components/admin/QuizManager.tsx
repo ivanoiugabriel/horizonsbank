@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import { Plus, Trash2, BookOpen, Save } from "lucide-react";
-import { supabase, authClient } from "@/lib/supabase";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/lib/supabase";
 
 type Question = {
   question_text: string;
@@ -18,6 +19,7 @@ const blankQuestion = (): Question => ({
 });
 
 export function QuizManager() {
+  const { user } = useAuth();
   const [title, setTitle] = useState("");
   const [totalPoints, setTotalPoints] = useState<number>(10);
   const [expiresAt, setExpiresAt] = useState("");
@@ -107,9 +109,9 @@ export function QuizManager() {
         return toast.error("Selectează cel puțin un răspuns corect / întrebare.");
     }
 
+    if (!user) return;
     setSaving(true);
-    const { data: userData } = await authClient.auth.getUser();
-    const uid = userData.user?.id ?? null;
+    const uid = user.id;
 
     const payload = {
       title: title.trim(),

@@ -67,7 +67,7 @@ export function QuizModal({ quizId, quizTitle, totalPoints, userId, onClose, onC
   };
 
   const submit = async () => {
-    if (questions.length === 0) return;
+    if (!userId || questions.length === 0) return;
     setSubmitting(true);
     const perQ = totalPoints / questions.length;
     let earned = 0;

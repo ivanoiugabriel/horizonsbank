@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { Session } from "@supabase/supabase-js";
+import type { Session, User } from "@supabase/supabase-js";
 import { supabase, authClient, type Profile } from "@/lib/supabase";
 
 let ssoSessionPromise: Promise<unknown> | null = null;
@@ -24,6 +24,7 @@ if (typeof window !== "undefined") {
 }
 
 type AuthCtx = {
+  user: User | null;
   session: Session | null;
   profile: Profile | null;
   loading: boolean;
@@ -146,6 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value: AuthCtx = {
+    user: session?.user ?? null,
     session,
     profile,
     loading,

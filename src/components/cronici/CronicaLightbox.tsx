@@ -8,8 +8,8 @@ import { croniciKeys, safeMediaUrl, socialOptions, type Cronica } from "@/lib/cr
 import { isContestEligible } from "@/lib/cronici-rules";
 
 export function CronicaLightbox({ story, onClose }: { story: Cronica; onClose: () => void }) {
-  const { session } = useAuth();
-  const uid = session?.user.id;
+  const { user } = useAuth();
+  const uid = user?.id;
   const qc = useQueryClient();
   const [text, setText] = useState("");
   const [votes, setVotes] = useState(story.votes);
@@ -19,15 +19,15 @@ export function CronicaLightbox({ story, onClose }: { story: Cronica; onClose: (
   const img = safeMediaUrl(story.image_url);
 
   useEffect(() => {
-    if (viewed.current) return;
+    if (viewed.current || !uid) return;
     viewed.current = true;
-    supabase.rpc("increment_cronica_views", { p_cronica_id: story.id }).then(({ error }) => {
+    supabase.rpc("increment_cronica_views", { p_cronica_id: story.id, p_user_id: uid }).then(({ error }) => {
       if (!error) { setViews((v) => v + 1); qc.invalidateQueries({ queryKey: croniciKeys.all }); }
     });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [story.id]);
+  }, [story.id, uid]);
 
   const refreshSocial = () => qc.invalidateQueries({ queryKey: croniciKeys.social(story.id, uid) });
 
@@ -47,7 +47,7 @@ export function CronicaLightbox({ story, onClose }: { story: Cronica; onClose: (
   const vote = useMutation({
     mutationFn: async () => {
       if (!uid) throw new Error("Autentifică-te pentru a vota.");
-      const { error } = await supabase.rpc("increment_cronica_votes", { p_cronica_id: story.id });
+      const { error } = await supabase.rpc("increment_cronica_votes", { p_cronica_id: story.id, p_user_id: uid });
       if (error) throw error;
     },
     onSuccess: () => { setVotes((v) => v + 1); toast.success("Vot înregistrat!"); qc.invalidateQueries({ queryKey: croniciKeys.contest }); },

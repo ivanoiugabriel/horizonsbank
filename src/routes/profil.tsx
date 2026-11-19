@@ -23,7 +23,14 @@ import { containsProfanity, validateUsernameFormat } from "@/lib/profanity";
 export const Route = createFileRoute("/profil")({
   component: ProfilePage,
   head: () => ({
-    meta: [{ title: "My Profile — Horizons Arena" }],
+    meta: [
+      { title: "My Profile — Horizons Arena" },
+      { name: "description", content: "Identitatea, agenția și statutul contului tău Horizons Arena." },
+      { property: "og:title", content: "My Profile — Horizons Arena" },
+      { property: "og:description", content: "Identitatea, agenția și statutul contului tău Horizons Arena." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
   }),
 });
 

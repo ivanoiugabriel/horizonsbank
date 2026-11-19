@@ -59,8 +59,7 @@ async function namesByUser(ids: string[]) {
 }
 
 function AdminDashboard() {
-  const { session, loading: authLoading } = useAuth();
-  const user = session?.user ?? null;
+  const { user, loading: authLoading } = useAuth();
   const [ctx, setCtx] = useState<Ctx | null>(null);
   const [checking, setChecking] = useState(true);
   const [tab, setTab] = useState<StaffTab>("economie");
@@ -194,16 +193,18 @@ function EconomyTab({ ctx }: { ctx: Ctx }) {
 }
 
 function TransferModal({ user, onClose, onDone }: { user: UserRow; onClose: () => void; onDone: () => void }) {
+  const { user: caller } = useAuth();
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [saving, setSaving] = useState(false);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!caller) return;
     const n = Number(amount);
     if (!Number.isInteger(n) || n === 0) { toast.error("Introdu o sumă întreagă, diferită de 0 (negativ pentru retragere)."); return; }
     if (!description.trim()) { toast.error("Adaugă o descriere."); return; }
     setSaving(true);
-    const { error } = await supabase.rpc("admin_transfer_hc", { target_user: user.user_id, amount: n, description: description.trim() });
+    const { error } = await supabase.rpc("admin_transfer_hc", { p_user_id: caller.id, target_user: user.user_id, amount: n, description: description.trim() });
     setSaving(false);
     if (error) { toast.error(`Transfer eșuat: ${error.message}`); return; }
     toast.success(`${n > 0 ? "+" : ""}${n} HC pentru ${user.name}.`);
@@ -247,8 +248,9 @@ function CroniciTab({ ctx }: { ctx: Ctx }) {
   useEffect(() => { void load(); }, [load]);
 
   const moderate = async (id: string, status: "approved" | "rejected") => {
+    if (!ctx.userId) return;
     setBusy(id);
-    const { error } = await supabase.rpc("moderate_cronica", { id, status });
+    const { error } = await supabase.rpc("moderate_cronica", { p_user_id: ctx.userId, id, status });
     setBusy(null);
     if (error) { toast.error(`Moderare eșuată: ${error.message}`); return; }
     toast.success(status === "approved" ? "Cronică aprobată." : "Cronică respinsă.");

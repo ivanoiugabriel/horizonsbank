@@ -20,7 +20,8 @@ export const contestOptions = queryOptions({ queryKey: croniciKeys.contest, quer
   if (error) throw error;
   return rankContest((data ?? []) as Cronica[]);
 }, staleTime: 30_000 });
-export const myStoriesOptions = (uid: string) => queryOptions({ queryKey: croniciKeys.mine(uid), queryFn: async () => {
+export const myStoriesOptions = (uid: string) => queryOptions({ queryKey: croniciKeys.mine(uid), enabled: Boolean(uid), queryFn: async () => {
+  if (!uid) return [];
   const { data, error } = await supabase.from('cronici').select(STORY_FIELDS).eq('user_id', uid).order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []) as Cronica[];

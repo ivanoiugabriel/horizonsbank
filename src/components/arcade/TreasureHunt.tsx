@@ -8,13 +8,13 @@ import { LoadingSpinner } from "@/components/LoadingSpinner";
 const DAILY_TREASURES = 4;
 
 export function TreasureHunt() {
-  const { session, loading: authLoading } = useAuth();
+  const { user, session, loading: authLoading } = useAuth();
   const [found, setFound] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (authLoading) return;
-    if (!session?.user) {
+    if (!user) {
       setFound(0);
       setLoading(false);
       return;
@@ -26,7 +26,7 @@ export function TreasureHunt() {
       const { count, error } = await supabase
         .from("arena_treasure_logs")
         .select("id", { count: "exact", head: true })
-        .eq("user_id", session.user.id)
+        .eq("user_id", user.id)
         .gte("claimed_at", todayStart.toISOString());
       if (!active) return;
       if (error) {
@@ -40,7 +40,7 @@ export function TreasureHunt() {
     return () => {
       active = false;
     };
-  }, [session?.user?.id, authLoading]);
+  }, [user?.id, authLoading]);
 
   const count = found ?? 0;
   const pct = Math.min(100, (count / DAILY_TREASURES) * 100);
@@ -89,7 +89,7 @@ export function TreasureHunt() {
             ))}
           </div>
 
-          {!session?.user && (
+          {!user && (
             <p className="mt-6 text-xs text-white/40">
               Conectează-te pentru a-ți urmări progresul zilnic.
             </p>

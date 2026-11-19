@@ -45,7 +45,7 @@ type PageTab = "report" | "management";
 type ReportTab = "bug" | "student";
 
 function TicketsPage() {
-  const { session, profile, loading: authLoading } = useAuth();
+  const { user, session, profile, loading: authLoading } = useAuth();
   const [pageTab, setPageTab] = useState<PageTab>("report");
   const [reportTab, setReportTab] = useState<ReportTab>("bug");
   const [tickets, setTickets] = useState<TicketRow[]>([]);
@@ -63,7 +63,7 @@ function TicketsPage() {
   const [studentFile, setStudentFile] = useState<File | null>(null);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const uid = session?.user.id;
+  const uid = user?.id;
   const isStaff = STAFF_ROLES.includes(profile?.role?.toLowerCase() ?? "");
 
   const fetchTickets = useCallback(async () => {
@@ -104,16 +104,16 @@ function TicketsPage() {
   }, [search, selected]);
 
   const uploadEvidence = async (file: File | null) => {
-    if (!file || !session?.user) return null;
+    if (!file || !user) return null;
     const ext = file.name.split(".").pop() ?? "bin";
-    const path = `${session.user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
     const { error } = await supabase.storage.from("tickets_evidence").upload(path, file, { cacheControl: "3600", upsert: false });
     if (error) throw new Error(`Încărcarea dovezii a eșuat: ${error.message}`);
     return path;
   };
 
   const submitTicket = async () => {
-    if (!session?.user) return;
+    if (!user) return;
     if (reportTab === "bug" && (!title.trim() || !bugDescription.trim())) {
       toast.error("Completează titlul și descrierea.");
       return;
@@ -126,8 +126,8 @@ function TicketsPage() {
     try {
       const evidencePath = await uploadEvidence(reportTab === "bug" ? bugFile : studentFile);
       const payload: Omit<TicketRow, "id" | "created_at"> = reportTab === "bug"
-        ? { creator_id: session.user.id, ticket_type: "bug", status: "nedeschis", reported_user_id: null, category, title: title.trim(), description: bugDescription.trim(), evidence_path: evidencePath }
-        : { creator_id: session.user.id, ticket_type: "player_report", status: "nedeschis", reported_user_id: selected?.user_id ?? null, category: reason, title: `Raportare: ${selected?.username ?? selected?.horizon_id ?? "student"}`, description: studentDescription.trim(), evidence_path: evidencePath };
+        ? { creator_id: user.id, ticket_type: "bug", status: "nedeschis", reported_user_id: null, category, title: title.trim(), description: bugDescription.trim(), evidence_path: evidencePath }
+        : { creator_id: user.id, ticket_type: "player_report", status: "nedeschis", reported_user_id: selected?.user_id ?? null, category: reason, title: `Raportare: ${selected?.username ?? selected?.horizon_id ?? "student"}`, description: studentDescription.trim(), evidence_path: evidencePath };
       const { error } = await supabase.from("tickets").insert(payload);
       if (error) throw new Error(error.message);
       toast.success("Tichetul a fost trimis cu succes.");

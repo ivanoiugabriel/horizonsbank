@@ -8,23 +8,33 @@ import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { EmptyState } from "@/components/EmptyState";
 
 export const Route = createFileRoute("/banca")({
+  head: () => ({
+    meta: [
+      { title: "Bancă — Horizons Arena" },
+      { name: "description", content: "Soldul și istoricul tranzacțiilor tale Horizons Arena." },
+      { property: "og:title", content: "Bancă — Horizons Arena" },
+      { property: "og:description", content: "Soldul și istoricul tranzacțiilor tale Horizons Arena." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: BancaPage,
 });
 
 function BancaPage() {
-  const { session, profile, loading } = useAuth();
+  const { user, session, profile, loading } = useAuth();
   const [txs, setTxs] = useState<Transaction[]>([]);
   const [txLoading, setTxLoading] = useState(true);
   const [txError, setTxError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!session?.user) return;
+    if (!user) return;
     setTxLoading(true);
     setTxError(null);
     supabase
       .from("arena_transactions")
       .select("id, user_id, amount, description, type, created_at")
-      .eq("user_id", session.user.id)
+      .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
         if (error) {
@@ -34,7 +44,7 @@ function BancaPage() {
         setTxs((data as Transaction[]) ?? []);
         setTxLoading(false);
       });
-  }, [session?.user?.id]);
+  }, [user?.id]);
 
   if (loading) return <LoadingSpinner />;
   if (!session)

@@ -38,7 +38,7 @@ function truncate(s: string, max: number) {
 }
 
 export function Roulette() {
-  const { refreshProfile } = useAuth();
+  const { user, refreshProfile } = useAuth();
   const [prizes, setPrizes] = useState<Prize[]>([]);
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
@@ -63,10 +63,10 @@ export function Roulette() {
   }, []);
 
   const spin = async () => {
-    if (spinning || prizes.length === 0) return;
+    if (!user || spinning || prizes.length === 0) return;
     setSpinning(true);
 
-    const { data, error } = await supabase.functions.invoke("spin_roulette");
+    const { data, error } = await supabase.functions.invoke("spin_roulette", { body: { p_user_id: user.id } });
 
     if (error || (data && data.success === false) || !data || !data.prize) {
       const realError = error?.message || data?.error || "Eroare necunoscută la server.";

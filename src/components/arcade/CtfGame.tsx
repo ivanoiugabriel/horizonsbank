@@ -3,6 +3,7 @@ import { Terminal, Loader2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { EmptyState } from "@/components/EmptyState";
+import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
 
 type Enigma = {
@@ -13,6 +14,7 @@ type Enigma = {
 };
 
 export function CtfGame() {
+  const { user } = useAuth();
   const [enigma, setEnigma] = useState<Enigma | null>(null);
   const [loading, setLoading] = useState(true);
   const [value, setValue] = useState("");
@@ -39,9 +41,10 @@ export function CtfGame() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!enigma || !value.trim()) return;
+    if (!user || !enigma || !value.trim()) return;
     setSubmitting(true);
     const { data, error } = await supabase.rpc("submit_ctf_answer", {
+      p_user_id: user.id,
       p_enigma_id: enigma.id,
       p_answer_attempt: value.trim(),
     });

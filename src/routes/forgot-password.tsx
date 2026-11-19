@@ -9,6 +9,16 @@ import { KeyRound } from "lucide-react";
 import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/forgot-password")({
+  head: () => ({
+    meta: [
+      { title: "Resetare parolă — Horizons Arena" },
+      { name: "description", content: "Recuperează accesul la contul tău Horizons Arena." },
+      { property: "og:title", content: "Resetare parolă — Horizons Arena" },
+      { property: "og:description", content: "Recuperează accesul la contul tău Horizons Arena." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: ForgotPasswordPage,
 });
 

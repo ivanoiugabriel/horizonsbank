@@ -15,7 +15,7 @@ import {
 import { toast } from "@/lib/toast";
 
 export function AgencySelect() {
-  const { session, refreshProfile } = useAuth();
+  const { user, refreshProfile } = useAuth();
   const [agencies, setAgencies] = useState<Agency[]>([]);
   const [agencyId, setAgencyId] = useState("");
   const [fullName, setFullName] = useState("");
@@ -30,10 +30,10 @@ export function AgencySelect() {
   }, []);
 
   const submit = async () => {
-    if (!agencyId || !fullName.trim() || !session?.user) return;
+    if (!agencyId || !fullName.trim() || !user) return;
     setSaving(true);
     // Identity (full_name) lives on profiles, hierarchy (agency_id) on user_roles.
-    const uid = session.user.id;
+    const uid = user.id;
     const [{ error: profErr }, { error: roleErr }] = await Promise.all([
       supabase
         .from("profiles")

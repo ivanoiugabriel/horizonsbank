@@ -4,6 +4,16 @@ import { Button } from "@/components/ui/button";
 import { CreditCard } from "lucide-react";
 
 export const Route = createFileRoute("/purchase-credits")({
+  head: () => ({
+    meta: [
+      { title: "Cumpără Credite — Horizons Arena" },
+      { name: "description", content: "Pachetele de credite disponibile în Horizons Arena." },
+      { property: "og:title", content: "Cumpără Credite — Horizons Arena" },
+      { property: "og:description", content: "Pachetele de credite disponibile în Horizons Arena." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: PurchaseCredits,
 });
 

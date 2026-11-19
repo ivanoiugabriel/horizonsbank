@@ -8,6 +8,16 @@ import { supabase } from "@/lib/supabase";
 const AUTH_SITE_URL = "https://horizons-auth.lovable.app";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Horizons Arena" },
+      { name: "description", content: "Contul tău Horizons Arena: credite, magazin și jocurile comunității." },
+      { property: "og:title", content: "Horizons Arena" },
+      { property: "og:description", content: "Contul tău Horizons Arena: credite, magazin și jocurile comunității." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Home,
 });
 

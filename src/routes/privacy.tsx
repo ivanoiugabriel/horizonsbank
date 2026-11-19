@@ -6,6 +6,10 @@ export const Route = createFileRoute("/privacy")({
     meta: [
       { title: "Privacy Policy — Horizons Arena" },
       { name: "description", content: "Privacy policy for Horizons Arena." },
+      { property: "og:title", content: "Privacy Policy — Horizons Arena" },
+      { property: "og:description", content: "Privacy policy for Horizons Arena." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
 });

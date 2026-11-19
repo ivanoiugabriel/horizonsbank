@@ -3,8 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 // Dual-client setup:
 // - authClient: Auth project (holds auth.users). Use ONLY for .auth methods.
 // - supabase:   Gamification data project. Use for all .from()/.rpc()/storage.
-// Both projects share the same JWT secret, so the Auth session's access token
-// is injected into every data request via the `accessToken` hook below.
+// Identity tokens belong ONLY to the Auth project. Data requests use the
+// Gamification project's own anon key; owner IDs are explicit query inputs.
 const AUTH_URL = "https://nmwcaxxgmwybsmjjuryw.supabase.co";
 const AUTH_ANON_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5td2NheHhnbXd5YnNtamp1cnl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxNzM0MjYsImV4cCI6MjA5Mzc0OTQyNn0.nSHvrGYhIVGvl-dDIKQciM1Domj3wwVtHX2YER8poKo";
@@ -23,12 +23,12 @@ export const authClient = createClient(AUTH_URL, AUTH_ANON_KEY, {
   },
 });
 
-// Always reads the current (auto-refreshed) Auth session token, so data
-// requests are authenticated right after login/app load and anonymous after logout.
+// Never attach the Auth project's ECC JWT to Gamification requests.
 export const supabase = createClient(DATA_URL, DATA_ANON_KEY, {
-  accessToken: async () => {
-    const { data } = await authClient.auth.getSession();
-    return data.session?.access_token ?? null;
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
   },
 });
 
