@@ -152,25 +152,25 @@ export function PortalPresenceTracker() {
   return (
     <Dialog open={warningOpen} onOpenChange={(open) => { if (open) setWarningOpen(true); }}>
       <DialogContent
-        className="border-white/10 bg-midnight text-white sm:max-w-md"
+        className="border-border bg-card text-foreground sm:max-w-md"
         onPointerDownOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
         <DialogHeader>
-          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-sm border border-gold/40 bg-gold/10 text-gold">
+          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-sm border border-border bg-muted text-primary">
             <TimerReset className="h-6 w-6" />
           </div>
-          <DialogTitle className="text-center font-serif text-xl text-white">
+          <DialogTitle className="text-center font-serif text-xl text-foreground">
             Ești încă aici?
           </DialogTitle>
-          <DialogDescription className="text-center text-white/60">
+          <DialogDescription className="text-center text-muted-foreground">
             Nu am detectat activitate recentă. Vei fi deconectat în{" "}
-            <span className="font-semibold tabular-nums text-gold">{formatCountdown(secondsLeft)}</span>.
+            <span className="font-semibold tabular-nums text-primary">{formatCountdown(secondsLeft)}</span>.
           </DialogDescription>
         </DialogHeader>
         <Button
           onClick={handleImHere}
-          className="mt-2 w-full border border-gold/60 bg-gold/10 font-serif text-xs uppercase tracking-[0.3em] text-gold hover:bg-gold hover:text-midnight"
+          className="mt-2 w-full border border-border bg-muted font-sans text-xs uppercase tracking-[0.3em] text-primary hover:bg-primary hover:text-primary-foreground"
         >
           Sunt aici
         </Button>

@@ -11,7 +11,7 @@
  * classes (e.g. --color-primary -> bg-primary, text-primary).
  *
  * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
+ * Brand colors are defined once as semantic CSS tokens.
  *
  * To add a new semantic color:
  * 1. Add the variable to :root (light value) and .dark (dark value)
@@ -61,90 +61,100 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-:root {
-  --radius: 0.625rem;
-  --background: oklch(0.29729 0.067972 252.983);
-  --foreground: oklch(0.931299 0.025091 81.124);
-  --card: oklch(0.931299 0.025091 81.124 / 5%);
-  --card-foreground: oklch(0.931299 0.025091 81.124);
-  --popover: oklch(0.210888 0.060816 250.694);
-  --popover-foreground: oklch(0.931299 0.025091 81.124);
-  --primary: oklch(0.731352 0.103572 85.01);
-  --primary-foreground: oklch(0.210888 0.060816 250.694);
-  --secondary: oklch(0.210888 0.060816 250.694);
-  --secondary-foreground: oklch(0.931299 0.025091 81.124);
-  --muted: oklch(0.210888 0.060816 250.694 / 70%);
-  --muted-foreground: oklch(0.931299 0.025091 81.124 / 65%);
-  --accent: oklch(0.731352 0.103572 85.01);
-  --accent-foreground: oklch(0.210888 0.060816 250.694);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.931299 0.025091 81.124);
-  --border: oklch(0.931299 0.025091 81.124 / 10%);
-  --input: oklch(0.931299 0.025091 81.124 / 15%);
-  --ring: oklch(0.731352 0.103572 85.01);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.210888 0.060816 250.694);
-  --sidebar-foreground: oklch(0.931299 0.025091 81.124);
-  --sidebar-primary: oklch(0.731352 0.103572 85.01);
-  --sidebar-primary-foreground: oklch(0.210888 0.060816 250.694);
-  --sidebar-accent: oklch(0.29729 0.067972 252.983);
-  --sidebar-accent-foreground: oklch(0.931299 0.025091 81.124);
-  --sidebar-border: oklch(0.931299 0.025091 81.124 / 10%);
-  --sidebar-ring: oklch(0.731352 0.103572 85.01);
+/* IUH.Horizons: one strictly dark palette across every surface. */
+:root, .dark {
+  --radius: 0.5rem;
+  --background: #0B1F36;
+  --foreground: #F1E7D6;
+  --card: #112E4E;
+  --card-foreground: #F1E7D6;
+  --surface-bar: #071526;
+  --popover: #112E4E;
+  --popover-foreground: #F1E7D6;
+  --primary: #C6A357;
+  --primary-hover: #D6B469;
+  --primary-foreground: #071526;
+  --secondary: #183D66;
+  --secondary-foreground: #F1E7D6;
+  --muted: #183D66;
+  --muted-foreground: #C5CEDB;
+  --text-tertiary: #8A9BB0;
+  --accent: #183D66;
+  --accent-foreground: #F1E7D6;
+  --accent-badge: #1D4ED8;
+  --destructive: #F1E7D6;
+  --destructive-foreground: #071526;
+  --border: rgba(198, 163, 87, 0.22);
+  --input: rgba(198, 163, 87, 0.22);
+  --ring: #C6A357;
+  --overlay: #071526;
+  --chart-1: #C6A357;
+  --chart-2: #1D4ED8;
+  --chart-3: #C5CEDB;
+  --chart-4: #D6B469;
+  --chart-5: #8A9BB0;
+  --sidebar: #071526;
+  --sidebar-foreground: #F1E7D6;
+  --sidebar-primary: #C6A357;
+  --sidebar-primary-foreground: #071526;
+  --sidebar-accent: #183D66;
+  --sidebar-accent-foreground: #F1E7D6;
+  --sidebar-border: rgba(198, 163, 87, 0.22);
+  --sidebar-ring: #C6A357;
+  --mh-primary: 213 69% 9%;
+  --mh-primary-light: 211 62% 25%;
+  --mh-gold: 41 49% 56%;
+  --mh-gold-light: 41 57% 63%;
 }
 
-:root {
-  /* Horizons brand (legacy hsl tokens) */
-  --mh-primary: 213 64% 19%;
-  --mh-primary-light: 213 50% 30%;
-  --mh-gold: 41 50% 56%;
-  --mh-gold-light: 41 70% 70%;
+@theme inline {
+  --color-surface-bar: var(--surface-bar);
+  --color-primary-hover: var(--primary-hover);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-accent-badge: var(--accent-badge);
+  --color-overlay: var(--overlay);
+  --color-midnight: var(--card);
+  --color-midnight-deep: var(--surface-bar);
+  --color-gold: var(--primary);
+  --color-gold-light: var(--primary-hover);
+  --color-ivory: var(--foreground);
+  --shadow-primary-glow: 0 0 20px rgba(198, 163, 87, 0.3);
+  --shadow-card: 0 12px 32px rgba(7, 21, 38, 0.18);
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Lato", ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme {
-  --color-midnight: oklch(0.29729 0.067972 252.983);
-  --color-midnight-deep: oklch(0.210888 0.060816 250.694);
-  --color-gold: oklch(0.731352 0.103572 85.01);
-  --color-gold-light: oklch(0.821 0.078 84.5);
-  --color-ivory: oklch(0.931299 0.025091 81.124);
-  --color-white: oklch(0.931299 0.025091 81.124);
-  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-}
-
-.dark, html {
-  color-scheme: dark;
-}
+html { color-scheme: dark; }
 
 @layer base {
-  * {
-    border-color: var(--color-border);
+  * { border-color: var(--border); letter-spacing: 0; }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
+  h1, h2, h3, h4, h5, h6, h1 span, h2 span, h3 span, h4 span { font-family: var(--font-serif) !important; }
+  p, span, button, input, textarea, select, table, label, time { font-family: var(--font-sans); }
+  p.font-serif { font-family: var(--font-serif); }
+  input:not([type=checkbox]):not([type=radio]), textarea, select {
+    background-color: var(--surface-bar); color: var(--foreground); border-color: var(--input);
   }
+  input::placeholder, textarea::placeholder { color: var(--text-tertiary); opacity: 1; }
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline-color: var(--primary); border-color: var(--primary); }
+  header, footer, aside { background-color: var(--surface-bar); }
+  main { background-color: var(--background) !important; }
+  th { color: var(--muted-foreground); }
+  tr { transition: background-color 180ms ease; }
+  tbody tr:hover { background-color: var(--muted); }
+}
 
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-  }
+/* Shared visual contracts for legacy custom controls as well as shadcn. */
+@layer components {
+  .bg-primary { color: var(--primary-foreground); font-weight: 700; }
+  button.bg-primary:hover, a.bg-primary:hover { background-color: var(--primary-hover); box-shadow: var(--shadow-primary-glow); }
+  .bg-card { border-color: var(--border); }
+  button.bg-card:hover, a .bg-card:hover, article.bg-card:hover { background-color: var(--muted); }
+  [role=dialog] { background-color: var(--card); color: var(--foreground); border-color: var(--border); }
+  [role=tablist], nav { border-color: var(--border); }
+  [role=tablist] { background-color: var(--surface-bar); }
+}
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-serif);
-  }
-
-  button {
-    font-family: var(--font-serif);
-  }
-
-  /* Page-level sections alternate between the two official navy surfaces. */
-  main > section:nth-of-type(odd) {
-    background-color: var(--color-midnight);
-  }
-
-  main > section:nth-of-type(even) {
-    background-color: var(--color-midnight-deep);
-  }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

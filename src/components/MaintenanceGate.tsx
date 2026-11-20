@@ -34,7 +34,7 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
   const stillLoading = isMaintenance === null || loading || isOptimisticallyLoggingIn;
   if (stillLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#001B3D] text-gold/70 font-serif uppercase tracking-[0.3em] text-xs">
+      <div className="flex min-h-screen items-center justify-center bg-card text-primary font-sans uppercase tracking-[0.3em] text-xs">
         Loading…
       </div>
     );
@@ -49,7 +49,7 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
   if (isMaintenance && isAdmin) {
     return (
       <>
-        <div className="sticky top-0 z-[100] flex items-center justify-center gap-2 bg-gold/95 px-4 py-2 text-center text-xs font-semibold uppercase tracking-[0.2em] text-midnight shadow-md">
+        <div className="sticky top-0 z-[100] flex items-center justify-center gap-2 bg-muted px-4 py-2 text-center text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground shadow-md">
           <AlertTriangle className="h-4 w-4" />
           Warning: Public Maintenance Mode is ACTIVE
         </div>
@@ -63,17 +63,17 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
 
 function MaintenancePage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#001B3D] px-6 text-center text-white">
-      <div className="flex h-24 w-24 items-center justify-center rounded-full border border-gold/40 bg-midnight/60 text-gold shadow-[0_0_60px_-10px_rgba(198,163,87,0.5)]">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-card px-6 text-center text-foreground">
+      <div className="flex h-24 w-24 items-center justify-center rounded-full border border-border bg-card text-primary shadow-primary-glow">
         <Lock className="h-12 w-12" />
       </div>
-      <p className="mt-8 font-serif text-[10px] uppercase tracking-[0.4em] text-gold">
+      <p className="mt-8 font-sans text-[10px] uppercase tracking-[0.4em] text-primary">
         Horizons Arena
       </p>
-      <h1 className="mt-4 font-serif text-4xl md:text-6xl tracking-tight">
+      <h1 className="font-serif mt-4  text-4xl md:text-6xl tracking-normal">
         System Upgrade in Progress
       </h1>
-      <p className="mt-6 max-w-xl text-base text-white/65">
+      <p className="mt-6 max-w-xl text-base text-muted-foreground">
         The Horizons Arena is currently undergoing scheduled improvements to enhance your experience.
         We will return shortly.
       </p>

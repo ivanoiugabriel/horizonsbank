@@ -41,24 +41,24 @@ const SOCIALS: { label: string; Icon: (p: { className?: string }) => React.React
   { label: "YouTube", Icon: ({ className }) => <Youtube className={className} /> },
 ];
 
-const linkCls = "font-sans text-sm text-[#F8F9FA]/75 transition-colors hover:text-gold";
-const headerCls = "mb-5 font-serif text-xs uppercase tracking-[0.3em] text-gold";
+const linkCls = "font-sans text-sm text-muted-foreground transition-colors hover:text-primary";
+const headerCls = "mb-5 font-sans text-xs uppercase tracking-[0.3em] text-primary";
 
 export function Footer() {
   return (
-    <footer className="bg-midnight-deep text-[#F8F9FA] border-t border-gold/20">
+    <footer className="bg-surface-bar text-foreground border-t border-border">
       <div className="mx-auto max-w-7xl px-6 py-16">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div>
             <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-sm border border-gold/40 bg-midnight text-gold">
+              <div className="flex h-10 w-10 items-center justify-center rounded-sm border border-border bg-card text-primary">
                 <Sparkles className="h-5 w-5" />
               </div>
-              <span className="font-serif text-lg font-semibold tracking-wide">
-                Horizons <span className="text-gold">Arena</span>
+              <span className="font-sans text-lg font-semibold tracking-wide">
+                Horizons <span className="text-primary">Arena</span>
               </span>
             </div>
-            <p className="mb-6 max-w-xs font-sans text-sm leading-relaxed text-[#F8F9FA]/70">
+            <p className="mb-6 max-w-xs font-sans text-sm leading-relaxed text-muted-foreground">
               The competitive arena of the Horizons ecosystem. Manage credits, take tests, and climb the leaderboard — all in one place.
             </p>
             <div className="flex items-center gap-3">
@@ -67,7 +67,7 @@ export function Footer() {
                   key={label}
                   href="#"
                   aria-label={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-sm border border-gold/30 text-[#F8F9FA]/75 transition-colors hover:border-gold hover:bg-gold/10 hover:text-gold"
+                  className="flex h-9 w-9 items-center justify-center rounded-sm border border-border text-muted-foreground transition-colors hover:border-primary hover:bg-muted hover:text-primary"
                 >
                   <Icon className="h-4 w-4" />
                 </a>
@@ -121,8 +121,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 border-t border-gold/15 pt-6">
-          <p className="text-center font-sans text-xs tracking-wide text-[#F8F9FA]/55">
+        <div className="mt-14 border-t border-border pt-6">
+          <p className="text-center font-sans text-xs tracking-wide text-muted-foreground">
             © 2026 Horizons Arena. All rights reserved.
           </p>
         </div>

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { ShieldAlert, Coins, BookOpen, Ticket, Check, X, RefreshCw, FileWarning } from "lucide-react";
@@ -37,9 +38,9 @@ const TAB_LABEL: Record<StaffTab, string> = {
 type Ctx = { level: number; agencyId: string | null; userId: string };
 type RoleRow = { user_id: string; role: string | null; agency_id: string | null };
 
-const card = "rounded-md border border-white/10 bg-white/5";
-const goldBtn = "inline-flex items-center gap-2 rounded-sm bg-[#C6A357] px-3 py-1.5 font-serif text-[10px] uppercase tracking-[0.18em] text-[#0B1521] hover:opacity-90 disabled:opacity-50";
-const ghostBtn = "inline-flex items-center gap-2 rounded-sm border border-white/15 px-3 py-1.5 font-serif text-[10px] uppercase tracking-[0.18em] text-white/70 hover:border-[#C6A357]/60 hover:text-[#C6A357] disabled:opacity-50";
+const card = "rounded-md border border-border bg-card";
+const goldBtn = "inline-flex items-center gap-2 rounded-sm bg-primary px-3 py-1.5 font-sans text-[10px] uppercase tracking-[0.18em] text-primary-foreground hover:opacity-90 disabled:opacity-50";
+const ghostBtn = "inline-flex items-center gap-2 rounded-sm border border-border px-3 py-1.5 font-sans text-[10px] uppercase tracking-[0.18em] text-muted-foreground hover:border-border hover:text-primary disabled:opacity-50";
 
 async function agencyByUser(ids: string[]) {
   const map: Record<string, string | null> = {};
@@ -80,10 +81,10 @@ function AdminDashboard() {
     })();
   }, [user, authLoading]);
 
-  if (authLoading || checking) return <div className="min-h-[60vh] bg-[#0B1521] py-20"><LoadingSpinner /></div>;
+  if (authLoading || checking) return <div className="min-h-[60vh] bg-background py-20"><LoadingSpinner /></div>;
   if (!ctx || ctx.level < MIN_STAFF_LEVEL) {
     return (
-      <div className="min-h-[60vh] bg-[#0B1521] px-6 py-20">
+      <div className="min-h-[60vh] bg-background px-6 py-20">
         <div className="mx-auto max-w-lg">
           <EmptyState icon={ShieldAlert} title="Acces interzis" description="Această zonă este rezervată staff-ului universitar autorizat." />
         </div>
@@ -95,23 +96,23 @@ function AdminDashboard() {
   const active = tabs.includes(tab) ? tab : tabs[0];
 
   return (
-    <div className="min-h-screen bg-[#0B1521] px-4 py-10 md:px-8">
+    <div className="min-h-screen bg-card px-4 py-10 md:px-8">
       <div className="mx-auto max-w-6xl">
-        <p className="text-[10px] uppercase tracking-[0.3em] text-[#C6A357]">
+        <p className="text-[10px] uppercase tracking-[0.3em] text-primary">
           {isGlobal(ctx.level) ? "Acces global" : "Acces local · facultatea ta"} · nivel {ctx.level}
         </p>
-        <h1 className="mt-2 font-serif text-3xl text-white md:text-4xl">Staff Dashboard</h1>
-        <nav className="mt-8 mb-6 flex w-full flex-row gap-6 overflow-x-auto border-b border-white/10">
+        <h1 className="font-serif mt-2  text-3xl text-foreground md:text-4xl">Staff Dashboard</h1>
+        <nav className="mt-8 mb-6 flex w-full flex-row gap-6 overflow-x-auto border-b border-border">
           {tabs.map((t) => (
-            <button
+            <Button variant="ghost"
               key={t}
               onClick={() => setTab(t)}
-              className={`whitespace-nowrap border-b-2 pb-3 font-serif text-xs uppercase tracking-[0.2em] transition-colors ${
-                active === t ? "border-[#C6A357] text-[#C6A357]" : "border-transparent text-white/50 hover:text-white/80"
+              className={`whitespace-nowrap border-b-2 pb-3 font-sans text-xs uppercase tracking-[0.2em] transition-colors ${
+                active === t ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-muted-foreground"
               }`}
             >
               {TAB_LABEL[t]}
-            </button>
+            </Button>
           ))}
         </nav>
         {active === "economie" && <EconomyTab ctx={ctx} />}
@@ -168,20 +169,20 @@ function EconomyTab({ ctx }: { ctx: Ctx }) {
     <div className={`${card} overflow-x-auto`}>
       <table className="w-full min-w-[720px] text-left">
         <thead>
-          <tr className="border-b border-white/10 text-[10px] uppercase tracking-[0.2em] text-[#C6A357]">
+          <tr className="border-b border-border text-[10px] uppercase tracking-[0.2em] text-primary">
             <th className="px-5 py-4">Utilizator</th><th className="px-5 py-4">Rol</th><th className="px-5 py-4">Horizon ID</th>
             <th className="px-5 py-4 text-right">HC</th>{canTransferHc(ctx.level) && <th className="px-5 py-4" />}
           </tr>
         </thead>
         <tbody className="divide-y divide-white/10">
           {rows.map((r) => (
-            <tr key={r.user_id} className="hover:bg-white/5">
-              <td className="px-5 py-3"><p className="text-sm text-white">{r.name}</p><p className="text-xs text-white/40">{r.email}</p></td>
-              <td className="px-5 py-3 text-xs uppercase tracking-wider text-white/60">{r.role}</td>
-              <td className="px-5 py-3 text-xs text-white/60">{r.horizon_id ?? "—"}</td>
-              <td className="px-5 py-3 text-right font-serif text-[#C6A357]">{r.credits}</td>
+            <tr key={r.user_id} className="hover:bg-card">
+              <td className="px-5 py-3"><p className="text-sm text-foreground">{r.name}</p><p className="text-xs text-text-tertiary">{r.email}</p></td>
+              <td className="px-5 py-3 text-xs uppercase tracking-wider text-muted-foreground">{r.role}</td>
+              <td className="px-5 py-3 text-xs text-muted-foreground">{r.horizon_id ?? "—"}</td>
+              <td className="px-5 py-3 text-right font-sans text-primary">{r.credits}</td>
               {canTransferHc(ctx.level) && (
-                <td className="px-5 py-3 text-right"><button className={goldBtn} onClick={() => setTarget(r)}><Coins className="h-3 w-3" /> Modifică HC</button></td>
+                <td className="px-5 py-3 text-right"><Button variant="ghost" className={goldBtn} onClick={() => setTarget(r)}><Coins className="h-3 w-3" /> Modifică HC</Button></td>
               )}
             </tr>
           ))}
@@ -211,15 +212,15 @@ function TransferModal({ user, onClose, onDone }: { user: UserRow; onClose: () =
     onDone();
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
-      <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-md border border-[#C6A357]/30 bg-[#0B1521] p-6">
-        <h3 className="font-serif text-xl text-[#C6A357]">Modifică HC</h3>
-        <p className="mt-1 text-sm text-white/50">{user.name} · sold curent {user.credits} HC</p>
-        <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Sumă (ex. 100 sau -50)" className="mt-5 w-full rounded-sm border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-[#C6A357]" />
-        <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Descriere" className="mt-3 w-full rounded-sm border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-[#C6A357]" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay/70 p-4" onClick={onClose}>
+      <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-md border border-border bg-card p-6">
+        <h3 className="font-serif text-xl text-primary">Modifică HC</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{user.name} · sold curent {user.credits} HC</p>
+        <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Sumă (ex. 100 sau -50)" className="mt-5 w-full rounded-sm border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none focus:border-primary" />
+        <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Descriere" className="mt-3 w-full rounded-sm border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none focus:border-primary" />
         <div className="mt-6 flex justify-end gap-3">
-          <button type="button" className={ghostBtn} onClick={onClose}>Anulează</button>
-          <button type="submit" className={goldBtn} disabled={saving}>Confirmă</button>
+          <Button variant="ghost" type="button" className={ghostBtn} onClick={onClose}>Anulează</Button>
+          <Button variant="ghost" type="submit" className={goldBtn} disabled={saving}>Confirmă</Button>
         </div>
       </form>
     </div>
@@ -265,15 +266,15 @@ function CroniciTab({ ctx }: { ctx: Ctx }) {
         <article key={s.id} className={`${card} p-5`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h3 className="font-serif text-lg text-white">{s.title || "Fără titlu"}</h3>
-              <p className="text-xs text-white/40">{s.author_name ?? "Autor necunoscut"} · {new Date(s.created_at).toLocaleString("ro-RO")}</p>
+              <h3 className="font-serif text-lg text-foreground">{s.title || "Fără titlu"}</h3>
+              <p className="text-xs text-text-tertiary">{s.author_name ?? "Autor necunoscut"} · {new Date(s.created_at).toLocaleString("ro-RO")}</p>
             </div>
             <div className="flex gap-2">
-              <button className={goldBtn} disabled={busy === s.id} onClick={() => moderate(s.id, "approved")}><Check className="h-3 w-3" /> Aprobă</button>
-              <button className={ghostBtn} disabled={busy === s.id} onClick={() => moderate(s.id, "rejected")}><X className="h-3 w-3" /> Respinge</button>
+              <Button variant="ghost" className={goldBtn} disabled={busy === s.id} onClick={() => moderate(s.id, "approved")}><Check className="h-3 w-3" /> Aprobă</Button>
+              <Button variant="ghost" className={ghostBtn} disabled={busy === s.id} onClick={() => moderate(s.id, "rejected")}><X className="h-3 w-3" /> Respinge</Button>
             </div>
           </div>
-          {s.content && <p className="mt-3 line-clamp-4 whitespace-pre-wrap text-sm leading-6 text-white/70">{s.content}</p>}
+          {s.content && <p className="mt-3 line-clamp-4 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{s.content}</p>}
         </article>
       ))}
     </div>
@@ -312,29 +313,29 @@ function TicketsTab({ ctx }: { ctx: Ctx }) {
   if (!rows) return <LoadingSpinner />;
   return (
     <div>
-      <div className="mb-4 flex justify-end"><button className={ghostBtn} onClick={() => void load()}><RefreshCw className="h-3 w-3" /> Reîmprospătează</button></div>
+      <div className="mb-4 flex justify-end"><Button variant="ghost" className={ghostBtn} onClick={() => void load()}><RefreshCw className="h-3 w-3" /> Reîmprospătează</Button></div>
       {!rows.length ? <EmptyState icon={Ticket} title="Niciun tichet" description="Nu există tichete în aria ta de acces." /> : (
         <div className="grid gap-3">
           {rows.map((t) => (
             <div key={t.id} className={`${card} p-4`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate font-serif text-white">{t.title || (t.ticket_type === "player_report" ? "Raportare student" : "Problemă")}</p>
-                  <p className="text-xs text-white/40">
+                  <p className="truncate font-sans text-foreground">{t.title || (t.ticket_type === "player_report" ? "Raportare student" : "Problemă")}</p>
+                  <p className="text-xs text-text-tertiary">
                     {t.creator_id ? names[t.creator_id] ?? "—" : "—"}
-                    {t.reported_user_id && <> → <span className="text-[#C6A357]">{names[t.reported_user_id] ?? "—"}</span></>}
+                    {t.reported_user_id && <> → <span className="text-primary">{names[t.reported_user_id] ?? "—"}</span></>}
                     {" · "}{new Date(t.created_at).toLocaleString("ro-RO")}
                   </p>
                 </div>
-                <span className={`rounded-sm border px-2.5 py-1 font-serif text-[10px] uppercase tracking-[0.18em] ${TICKET_STATUS_CLASS[t.status]}`}>{TICKET_STATUS_LABEL[t.status]}</span>
+                <span className={`rounded-sm border px-2.5 py-1 font-sans text-[10px] uppercase tracking-[0.18em] ${TICKET_STATUS_CLASS[t.status]}`}>{TICKET_STATUS_LABEL[t.status]}</span>
               </div>
-              {t.description && <p className="mt-3 whitespace-pre-wrap text-sm text-white/70">{t.description}</p>}
+              {t.description && <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">{t.description}</p>}
               <div className="mt-4 flex flex-wrap gap-2">
-                {t.status === "nedeschis" && <button className={ghostBtn} onClick={() => setStatus(t, "deschis")}>Preia</button>}
-                {t.status !== "rezolvat" && <button className={goldBtn} onClick={() => setStatus(t, "rezolvat")}><Check className="h-3 w-3" /> Închide · rezolvat</button>}
-                {t.status !== "respins" && <button className={ghostBtn} onClick={() => setStatus(t, "respins")}><X className="h-3 w-3" /> Respinge</button>}
+                {t.status === "nedeschis" && <Button variant="ghost" className={ghostBtn} onClick={() => setStatus(t, "deschis")}>Preia</Button>}
+                {t.status !== "rezolvat" && <Button variant="ghost" className={goldBtn} onClick={() => setStatus(t, "rezolvat")}><Check className="h-3 w-3" /> Închide · rezolvat</Button>}
+                {t.status !== "respins" && <Button variant="ghost" className={ghostBtn} onClick={() => setStatus(t, "respins")}><X className="h-3 w-3" /> Respinge</Button>}
                 {canAddDosar(ctx.level) && t.reported_user_id && (
-                  <button className={ghostBtn} onClick={() => setDosarFor(t)}><FileWarning className="h-3 w-3" /> Adaugă la Dosar</button>
+                  <Button variant="ghost" className={ghostBtn} onClick={() => setDosarFor(t)}><FileWarning className="h-3 w-3" /> Adaugă la Dosar</Button>
                 )}
               </div>
             </div>
@@ -371,13 +372,13 @@ function DosarModal({ ticket, studentName, creatorId, onClose, onDone }: { ticke
     onDone();
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
-      <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-md border border-[#C6A357]/30 bg-[#0B1521] p-6">
-        <h3 className="font-serif text-xl text-[#C6A357]">Dosar · {studentName}</h3>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Sancțiunea aplicată și motivul" className="mt-5 min-h-28 w-full rounded-sm border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-[#C6A357]" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay/70 p-4" onClick={onClose}>
+      <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-md border border-border bg-card p-6">
+        <h3 className="font-serif text-xl text-primary">Dosar · {studentName}</h3>
+        <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Sancțiunea aplicată și motivul" className="mt-5 min-h-28 w-full rounded-sm border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none focus:border-primary" />
         <div className="mt-6 flex justify-end gap-3">
-          <button type="button" className={ghostBtn} onClick={onClose}>Anulează</button>
-          <button type="submit" className={goldBtn} disabled={saving}>Salvează</button>
+          <Button variant="ghost" type="button" className={ghostBtn} onClick={onClose}>Anulează</Button>
+          <Button variant="ghost" type="submit" className={goldBtn} disabled={saving}>Salvează</Button>
         </div>
       </form>
     </div>

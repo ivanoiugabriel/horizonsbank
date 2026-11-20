@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { toast } from "@/lib/toast";
 import { Trash2, Plus, Gift } from "lucide-react";
@@ -115,10 +116,10 @@ export function RouletteManager() {
   };
 
   return (
-    <section className="rounded-lg border border-white/10 bg-midnight/60 p-6">
+    <section className="rounded-lg border border-border bg-card p-6">
       <div className="flex items-center gap-3 mb-4">
-        <Gift className="h-5 w-5 text-gold" />
-        <h3 className="font-serif text-xl text-white">Manager Ruletă</h3>
+        <Gift className="h-5 w-5 text-primary" />
+        <h3 className="font-serif text-xl text-foreground">Manager Ruletă</h3>
       </div>
 
       <form onSubmit={add} className="space-y-3 mb-6">
@@ -127,27 +128,27 @@ export function RouletteManager() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Nume premiu (afișat pe ruletă)"
-            className="md:col-span-6 rounded-md border border-gold/30 bg-midnight-deep px-4 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-gold focus:outline-none"
+            className="md:col-span-6 rounded-md border border-border bg-surface-bar px-4 py-2.5 text-sm text-foreground placeholder:text-text-tertiary focus:border-primary focus:outline-none"
           />
-          <div className="md:col-span-4 flex items-center gap-2 rounded-md border border-gold/30 bg-midnight-deep p-1">
-            <button
+          <div className="md:col-span-4 flex items-center gap-2 rounded-md border border-border bg-surface-bar p-1">
+            <Button variant="ghost"
               type="button"
               onClick={() => setPrizeType("credits")}
-              className={`flex-1 rounded-sm px-3 py-1.5 text-xs font-serif uppercase tracking-[0.2em] transition-colors ${
-                prizeType === "credits" ? "bg-gold text-midnight-deep" : "text-white/60 hover:text-white"
+              className={`flex-1 rounded-sm px-3 py-1.5 text-xs font-sans uppercase tracking-[0.2em] transition-colors ${
+                prizeType === "credits" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Credits
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="button"
               onClick={() => setPrizeType("item")}
-              className={`flex-1 rounded-sm px-3 py-1.5 text-xs font-serif uppercase tracking-[0.2em] transition-colors ${
-                prizeType === "item" ? "bg-gold text-midnight-deep" : "text-white/60 hover:text-white"
+              className={`flex-1 rounded-sm px-3 py-1.5 text-xs font-sans uppercase tracking-[0.2em] transition-colors ${
+                prizeType === "item" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Item
-            </button>
+            </Button>
           </div>
           <input
             type="number"
@@ -155,7 +156,7 @@ export function RouletteManager() {
             value={stock}
             onChange={(e) => setStock(Number(e.target.value))}
             placeholder="Stoc"
-            className="md:col-span-2 rounded-md border border-gold/30 bg-midnight-deep px-3 py-2.5 text-sm text-white text-center focus:border-gold focus:outline-none"
+            className="md:col-span-2 rounded-md border border-border bg-surface-bar px-3 py-2.5 text-sm text-foreground text-center focus:border-primary focus:outline-none"
           />
         </div>
 
@@ -167,13 +168,13 @@ export function RouletteManager() {
               value={rewardAmount}
               onChange={(e) => setRewardAmount(Number(e.target.value))}
               placeholder="Câte credite primește câștigătorul"
-              className="md:col-span-10 rounded-md border border-gold/30 bg-midnight-deep px-4 py-2.5 text-sm text-gold focus:border-gold focus:outline-none"
+              className="md:col-span-10 rounded-md border border-border bg-surface-bar px-4 py-2.5 text-sm text-primary focus:border-primary focus:outline-none"
             />
           ) : (
             <select
               value={itemId}
               onChange={(e) => setItemId(e.target.value)}
-              className="md:col-span-10 rounded-md border border-gold/30 bg-midnight-deep px-4 py-2.5 text-sm text-white focus:border-gold focus:outline-none"
+              className="md:col-span-10 rounded-md border border-border bg-surface-bar px-4 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
             >
               <option value="">— Selectează item din magazin —</option>
               {shopItems.map((it) => (
@@ -183,25 +184,25 @@ export function RouletteManager() {
               ))}
             </select>
           )}
-          <button
+          <Button variant="ghost"
             type="submit"
             disabled={loading}
-            className="md:col-span-2 inline-flex items-center justify-center gap-2 rounded-md bg-gold px-5 py-2.5 font-serif text-xs uppercase tracking-[0.2em] text-midnight-deep hover:bg-gold-light disabled:opacity-60"
+            className="md:col-span-2 inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 font-sans text-xs uppercase tracking-[0.2em] text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
           >
             <Plus className="h-4 w-4" /> Adaugă
-          </button>
+          </Button>
         </div>
       </form>
 
       {prizes.length === 0 ? (
-        <p className="text-sm text-white/45 text-center py-8">Niciun premiu activ.</p>
+        <p className="text-sm text-text-tertiary text-center py-8">Niciun premiu activ.</p>
       ) : (
         <ul className="divide-y divide-white/5">
           {prizes.map((p) => (
             <li key={p.id} className="flex items-center gap-3 py-3">
-              <span className="flex-1 font-serif text-white">
+              <span className="flex-1 font-sans text-foreground">
                 {p.name}
-                <span className="ml-2 inline-flex items-center rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 font-sans text-[10px] uppercase tracking-[0.2em] text-gold">
+                <span className="ml-2 inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 font-sans text-[10px] uppercase tracking-[0.2em] text-primary">
                   {p.prize_type === "credits"
                     ? `${p.reward_amount ?? 0} CR`
                     : p.item?.name
@@ -210,21 +211,21 @@ export function RouletteManager() {
                 </span>
               </span>
               <div className="flex items-center gap-2">
-                <span className="text-xs uppercase tracking-[0.2em] text-white/50">Stoc</span>
+                <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Stoc</span>
                 <input
                   type="number"
                   min={0}
                   value={p.stock}
                   onChange={(e) => updateStock(p.id, Number(e.target.value))}
-                  className="w-20 rounded-md border border-gold/30 bg-midnight-deep px-2 py-1 text-sm text-gold text-center focus:border-gold focus:outline-none"
+                  className="w-20 rounded-md border border-border bg-surface-bar px-2 py-1 text-sm text-primary text-center focus:border-primary focus:outline-none"
                 />
               </div>
-              <button
+              <Button variant="ghost"
                 onClick={() => remove(p.id)}
-                className="rounded-sm border border-[#e57373]/40 bg-[#e57373]/10 p-2 text-[#e57373] hover:bg-[#e57373]/20"
+                className="rounded-sm border border-border bg-accent-badge p-2 text-primary hover:bg-accent-badge"
               >
                 <Trash2 className="h-4 w-4" />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

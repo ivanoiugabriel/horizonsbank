@@ -16,11 +16,11 @@ export const Route = createFileRoute("/terms")({
 
 function TermsPage() {
   return (
-    <div className="min-h-screen bg-midnight-deep text-white">
+    <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-3xl px-6 py-20">
-        <h1 className="font-serif text-4xl md:text-5xl text-white mb-6">Terms & Conditions</h1>
-        <p className="font-sans text-white/60 text-sm mb-10">Last updated: June 2026</p>
-        <div className="space-y-6 font-sans text-base leading-relaxed text-white/80">
+        <h1 className="font-serif text-4xl md:text-5xl text-foreground mb-6">Terms & Conditions</h1>
+        <p className="font-sans text-muted-foreground text-sm mb-10">Last updated: June 2026</p>
+        <div className="space-y-6 font-sans text-base leading-relaxed text-muted-foreground">
           <p>
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
             incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
@@ -31,12 +31,12 @@ function TermsPage() {
             fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
             culpa qui officia deserunt mollit anim id est laborum.
           </p>
-          <h2 className="font-serif text-2xl text-gold pt-4">1. Use of Service</h2>
+          <h2 className="font-serif text-2xl text-primary pt-4">1. Use of Service</h2>
           <p>
             Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium
             doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore.
           </p>
-          <h2 className="font-serif text-2xl text-gold pt-4">2. Accounts</h2>
+          <h2 className="font-serif text-2xl text-primary pt-4">2. Accounts</h2>
           <p>
             Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed
             quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.

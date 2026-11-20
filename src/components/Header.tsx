@@ -51,14 +51,14 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50">
       {/* Global bar */}
-      <div className="bg-midnight-deep border-b border-gold/20">
+      <div className="bg-surface-bar border-b border-border">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
           <a href="/" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-gold/40 bg-midnight text-gold">
+            <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-border bg-card text-primary">
               <Sparkles className="h-5 w-5" />
             </div>
-            <span className="font-serif text-lg font-semibold tracking-wide text-white">
-              Horizons <span className="text-gold">Arena</span>
+            <span className="font-sans text-lg font-semibold tracking-wide text-foreground">
+              Horizons <span className="text-primary">Arena</span>
             </span>
 
           </a>
@@ -79,14 +79,14 @@ export function Header() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="text-white hover:bg-white/10 md:hidden"
+                  className="text-foreground hover:bg-card md:hidden"
                 >
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
               <SheetContent
                 side="right"
-                className="w-full bg-midnight-deep p-0 text-white sm:w-96"
+                className="w-full bg-surface-bar p-0 text-foreground sm:w-96"
               >
                 <SheetTitle className="sr-only">Meniu</SheetTitle>
                 <MobileMenu onNavigate={() => setMobileOpen(false)} />
@@ -97,14 +97,14 @@ export function Header() {
       </div>
 
       {/* Secondary local bar */}
-      <div className="relative bg-midnight-deep border-b border-gold/20">
-        <div className="mx-auto flex h-12 max-w-7xl items-center justify-center gap-1 px-4">
+      <div className="relative bg-surface-bar border-b border-border">
+        <div className="mx-auto flex h-12 max-w-7xl items-center justify-start gap-1 overflow-x-auto px-4 md:justify-center">
           {LOCAL_LINKS.map(({ to, label, exact }) => (
             <Link
               key={to}
               to={to as never}
               activeOptions={exact ? { exact: true } : undefined}
-              className="font-serif text-sm uppercase tracking-[0.2em] text-white/70 px-4 py-3 transition-colors hover:text-gold [&.active]:text-gold [&.active]:border-b-2 [&.active]:border-gold"
+              className="whitespace-nowrap font-sans text-sm uppercase tracking-[0.2em] text-muted-foreground px-4 py-3 transition-colors hover:text-primary [&.active]:text-primary [&.active]:border-b-2 [&.active]:border-primary"
             >
               {label}
             </Link>
@@ -127,10 +127,10 @@ function GlobalNavLink({
   external: boolean;
   active: boolean;
 }) {
-  const cls = `relative px-4 py-2 font-serif text-sm uppercase tracking-[0.18em] transition-colors ${
+  const cls = `relative px-4 py-2 whitespace-nowrap font-sans text-sm uppercase tracking-[0.18em] transition-colors ${
     active
-      ? "text-gold after:absolute after:left-1/2 after:bottom-0 after:h-[2px] after:w-8 after:-translate-x-1/2 after:bg-gold"
-      : "text-white/70 hover:text-white"
+      ? "text-primary after:absolute after:left-1/2 after:bottom-0 after:h-[2px] after:w-8 after:-translate-x-1/2 after:bg-primary"
+      : "text-muted-foreground hover:text-foreground"
   }`;
   if (external) {
     return (
@@ -149,20 +149,20 @@ function GlobalNavLink({
 function MobileMenu({ onNavigate }: { onNavigate: () => void }) {
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-gold/30 px-5 py-5">
+      <div className="border-b border-border px-5 py-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-gold/40 text-gold">
+          <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-border text-primary">
             <Sparkles className="h-5 w-5" />
           </div>
-          <span className="font-serif text-base font-semibold text-white">
-            Horizons <span className="text-gold">Arena</span>
+          <span className="font-sans text-base font-semibold text-foreground">
+            Horizons <span className="text-primary">Arena</span>
           </span>
 
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto px-3 py-5">
-        <p className="px-3 pb-2 font-serif text-[10px] uppercase tracking-[0.3em] text-gold/80">
+        <p className="px-3 pb-2 font-sans text-[10px] uppercase tracking-[0.3em] text-primary">
           Network
         </p>
         {GLOBAL_LINKS.map((l) =>
@@ -171,7 +171,7 @@ function MobileMenu({ onNavigate }: { onNavigate: () => void }) {
               key={l.label}
               href={l.href}
               onClick={onNavigate}
-              className="block rounded-sm px-3 py-2 font-serif text-sm uppercase tracking-[0.18em] text-white/80 hover:bg-white/5 hover:text-gold"
+              className="block rounded-sm px-3 py-2 whitespace-nowrap font-sans text-sm uppercase tracking-[0.18em] text-muted-foreground hover:bg-card hover:text-primary"
             >
               {l.label}
             </a>
@@ -180,8 +180,8 @@ function MobileMenu({ onNavigate }: { onNavigate: () => void }) {
               key={l.label}
               to={l.href as never}
               onClick={onNavigate}
-              className={`block rounded-sm px-3 py-2 font-serif text-sm uppercase tracking-[0.18em] ${
-                l.active ? "text-gold" : "text-white/80 hover:text-gold"
+              className={`block rounded-sm px-3 py-2 whitespace-nowrap font-sans text-sm uppercase tracking-[0.18em] ${
+                l.active ? "text-primary" : "text-muted-foreground hover:text-primary"
               }`}
             >
               {l.label}
@@ -189,7 +189,7 @@ function MobileMenu({ onNavigate }: { onNavigate: () => void }) {
           ),
         )}
 
-        <p className="mt-6 px-3 pb-2 font-serif text-[10px] uppercase tracking-[0.3em] text-gold/80">
+        <p className="mt-6 px-3 pb-2 font-sans text-[10px] uppercase tracking-[0.3em] text-primary">
           Profile
         </p>
         {LOCAL_LINKS.map(({ to, label, exact }) => (
@@ -198,14 +198,14 @@ function MobileMenu({ onNavigate }: { onNavigate: () => void }) {
             to={to as never}
             activeOptions={exact ? { exact: true } : undefined}
             onClick={onNavigate}
-            className="block rounded-sm px-3 py-2 font-serif text-sm uppercase tracking-[0.18em] text-white/80 hover:bg-white/5 hover:text-gold [&.active]:text-gold"
+            className="block rounded-sm px-3 py-2 whitespace-nowrap font-sans text-sm uppercase tracking-[0.18em] text-muted-foreground hover:bg-card hover:text-primary [&.active]:text-primary"
           >
             {label}
           </Link>
         ))}
       </div>
 
-      <div className="border-t border-gold/20 p-4">
+      <div className="border-t border-border p-4">
         <MobileAuthAction onNavigate={onNavigate} />
       </div>
     </div>
@@ -228,7 +228,7 @@ function firstName(name: string | null | undefined, email: string | null | undef
 function AuthPlaceholder({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-sm border border-gold/30 bg-midnight/40 px-3 py-1.5 text-xs font-medium uppercase tracking-widest text-gold/80 ${className}`}
+      className={`inline-flex items-center gap-2 rounded-sm border border-border bg-card px-3 py-1.5 text-xs font-medium uppercase tracking-widest text-primary ${className}`}
       aria-live="polite"
     >
       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -254,12 +254,12 @@ function UserWidget() {
   if (!session?.user) {
     if (isOptimisticallyLoggingIn || loading) return <AuthPlaceholder />;
     return (
-      <button
+      <Button variant="ghost"
         onClick={redirectToAuth}
-        className="inline-flex rounded-sm border border-gold/40 px-3 py-1.5 text-xs font-medium uppercase tracking-widest text-gold transition-colors hover:bg-gold hover:text-midnight"
+        className="inline-flex rounded-sm border border-border px-3 py-1.5 text-xs font-medium uppercase tracking-widest text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
       >
         Sign In
-      </button>
+      </Button>
     );
   }
 
@@ -270,31 +270,31 @@ function UserWidget() {
 
   return (
     <div ref={ref} className="relative">
-      <button
+      <Button variant="ghost"
         onClick={() => setOpen((v) => !v)}
-        className="group flex items-center gap-2 rounded-sm border border-gold/30 bg-midnight/40 px-2 py-1.5 pr-3 transition-colors hover:border-gold/60"
+        className="group flex items-center gap-2 rounded-sm border border-border bg-card px-2 py-1.5 pr-3 transition-colors hover:border-border"
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-gold/50 bg-midnight text-[10px] font-semibold uppercase tracking-wider text-gold">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-[10px] font-semibold uppercase tracking-wider text-primary">
           {inits}
         </span>
-        <span className="font-serif text-xs uppercase tracking-[0.18em] text-white/90 group-hover:text-gold">
+        <span className="font-sans text-xs uppercase tracking-[0.18em] text-muted-foreground group-hover:text-primary">
           {firstName(name, email)}
         </span>
         <ChevronDown
-          className={`h-3 w-3 text-gold/70 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`h-3 w-3 text-primary transition-transform ${open ? "rotate-180" : ""}`}
         />
-      </button>
+      </Button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-72 origin-top-right overflow-hidden rounded-sm border border-gold/30 bg-midnight-deep/95 shadow-2xl backdrop-blur-xl">
-          <div className="flex flex-col items-center border-b border-gold/15 px-6 py-6 text-center">
-            <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-gold/50 bg-midnight text-sm font-semibold uppercase tracking-wider text-gold">
+        <div className="absolute right-0 top-full z-50 mt-2 w-72 origin-top-right overflow-hidden rounded-sm border border-border bg-surface-bar shadow-2xl backdrop-blur-xl">
+          <div className="flex flex-col items-center border-b border-border px-6 py-6 text-center">
+            <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-border bg-card text-sm font-semibold uppercase tracking-wider text-primary">
               {inits}
             </span>
-            <p className="font-serif text-base text-white">{name || firstName(name, email)}</p>
-            <p className="mt-0.5 text-xs text-white/50">{email}</p>
+            <p className="font-sans text-base text-foreground">{name || firstName(name, email)}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{email}</p>
             {typeof profile?.credits === "number" && (
-              <p className="mt-2 font-serif text-xs uppercase tracking-[0.2em] text-gold">
+              <p className="mt-2 font-sans text-xs uppercase tracking-[0.2em] text-primary">
                 {profile.credits} credite
               </p>
             )}
@@ -303,7 +303,7 @@ function UserWidget() {
             <Link
               to="/profil"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-3 px-5 py-2.5 font-serif text-sm tracking-wide text-white/85 transition-colors hover:bg-white/5 hover:text-gold"
+              className="flex items-center gap-3 px-5 py-2.5 font-sans text-sm tracking-wide text-muted-foreground transition-colors hover:bg-card hover:text-primary"
             >
               <User className="h-4 w-4" />
               My Profile
@@ -311,7 +311,7 @@ function UserWidget() {
             <Link
               to="/tickets"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-3 px-5 py-2.5 font-serif text-sm tracking-wide text-white/85 transition-colors hover:bg-white/5 hover:text-gold"
+              className="flex items-center gap-3 px-5 py-2.5 font-sans text-sm tracking-wide text-muted-foreground transition-colors hover:bg-card hover:text-primary"
             >
               <Ticket className="h-4 w-4" />
               Tichete
@@ -320,23 +320,23 @@ function UserWidget() {
               <Link
                 to="/admin"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 px-5 py-2.5 font-serif text-sm tracking-wide text-gold transition-colors hover:bg-gold/10"
+                className="flex items-center gap-3 px-5 py-2.5 font-sans text-sm tracking-wide text-primary transition-colors hover:bg-muted"
               >
                 <ShieldCheck className="h-4 w-4" />
                 Dashboard
               </Link>
             )}
-            <div className="my-1 h-px bg-gold/15" />
-            <button
+            <div className="my-1 h-px bg-muted" />
+            <Button variant="ghost"
               onClick={async () => {
                 setOpen(false);
                 await signOut();
               }}
-              className="flex w-full items-center gap-3 px-5 py-2.5 text-left font-serif text-sm tracking-wide text-[#e57373] transition-colors hover:bg-[#e57373]/10 hover:text-[#ff8a8a]"
+              className="flex w-full items-center gap-3 px-5 py-2.5 text-left font-sans text-sm tracking-wide text-primary transition-colors hover:bg-accent-badge hover:text-primary"
             >
               <LogOut className="h-4 w-4" />
               Sign Out
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -349,45 +349,45 @@ function MobileAuthAction({ onNavigate }: { onNavigate: () => void }) {
   if (!session?.user) {
     if (isOptimisticallyLoggingIn || loading) {
       return (
-        <div className="flex w-full items-center justify-center rounded-sm border border-gold/30 py-2">
+        <div className="flex w-full items-center justify-center rounded-sm border border-border py-2">
           <AuthPlaceholder className="border-0 bg-transparent" />
         </div>
       );
     }
     return (
-      <button
+      <Button variant="ghost"
         onClick={() => {
           onNavigate();
           redirectToAuth();
         }}
-        className="block w-full rounded-sm border border-gold/50 py-2 text-center font-serif text-sm uppercase tracking-[0.2em] text-gold hover:bg-gold hover:text-midnight"
+        className="block w-full rounded-sm border border-border py-2 text-center whitespace-nowrap font-sans text-sm uppercase tracking-[0.2em] text-primary hover:bg-primary hover:text-primary-foreground"
       >
         Sign In
-      </button>
+      </Button>
     );
   }
   const email = session.user.email ?? "";
   const name = profile?.full_name ?? null;
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-3 rounded-sm border border-gold/20 bg-midnight/40 px-3 py-2">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-gold/50 bg-midnight text-[11px] font-semibold uppercase text-gold">
+      <div className="flex items-center gap-3 rounded-sm border border-border bg-card px-3 py-2">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-[11px] font-semibold uppercase text-primary">
           {initials(name, email)}
         </span>
         <div className="min-w-0">
-          <p className="truncate font-serif text-sm text-white">{name || firstName(name, email)}</p>
-          <p className="truncate text-[11px] text-white/50">{email}</p>
+          <p className="truncate font-sans text-sm text-foreground">{name || firstName(name, email)}</p>
+          <p className="truncate text-[11px] text-muted-foreground">{email}</p>
         </div>
       </div>
-      <button
+      <Button variant="ghost"
         onClick={async () => {
           onNavigate();
           await signOut();
         }}
-        className="block w-full rounded-sm border border-[#e57373]/50 py-2 text-center font-serif text-sm uppercase tracking-[0.2em] text-[#e57373] hover:bg-[#e57373]/10"
+        className="block w-full rounded-sm border border-border py-2 text-center whitespace-nowrap font-sans text-sm uppercase tracking-[0.2em] text-primary hover:bg-accent-badge"
       >
         Sign Out
-      </button>
+      </Button>
     </div>
   );
 }

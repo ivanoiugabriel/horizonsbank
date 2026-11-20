@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import { Plus, Trash2, BookOpen, Save } from "lucide-react";
@@ -172,10 +173,10 @@ export function QuizManager() {
   };
 
   return (
-    <section className="rounded-lg border border-white/10 bg-midnight/60 p-6">
+    <section className="rounded-lg border border-border bg-card p-6">
       <div className="flex items-center gap-3 mb-4">
-        <BookOpen className="h-5 w-5 text-gold" />
-        <h3 className="font-serif text-xl text-white">Manager Teste</h3>
+        <BookOpen className="h-5 w-5 text-primary" />
+        <h3 className="font-serif text-xl text-foreground">Manager Teste</h3>
       </div>
 
       <form onSubmit={submit} className="space-y-5">
@@ -184,7 +185,7 @@ export function QuizManager() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Titlu test"
-            className="md:col-span-2 rounded-md border border-white/10 bg-midnight-deep px-4 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-gold focus:outline-none"
+            className="md:col-span-2 rounded-md border border-border bg-surface-bar px-4 py-2.5 text-sm text-foreground placeholder:text-text-tertiary focus:border-primary focus:outline-none"
           />
           <input
             type="number"
@@ -192,39 +193,39 @@ export function QuizManager() {
             value={totalPoints}
             onChange={(e) => setTotalPoints(Number(e.target.value))}
             placeholder="Puncte totale"
-            className="rounded-md border border-white/10 bg-midnight-deep px-4 py-2.5 text-sm text-white focus:border-gold focus:outline-none"
+            className="rounded-md border border-border bg-surface-bar px-4 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
           />
         </div>
         <input
           type="datetime-local"
           value={expiresAt}
           onChange={(e) => setExpiresAt(e.target.value)}
-          className="w-full rounded-md border border-white/10 bg-midnight-deep px-4 py-2.5 text-sm text-white focus:border-gold focus:outline-none"
+          className="w-full rounded-md border border-border bg-surface-bar px-4 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
         />
 
         <div className="space-y-4">
           {questions.map((q, qi) => (
-            <div key={qi} className="rounded-md border border-white/10 bg-midnight-deep/60 p-4 space-y-3">
+            <div key={qi} className="rounded-md border border-border bg-surface-bar p-4 space-y-3">
               <div className="flex items-start gap-3">
-                <span className="font-serif text-gold text-sm pt-2">Q{qi + 1}</span>
+                <span className="font-sans text-primary text-sm pt-2">Q{qi + 1}</span>
                 <input
                   value={q.question_text}
                   onChange={(e) => updateQuestion(qi, { question_text: e.target.value })}
                   placeholder="Text întrebare"
-                  className="flex-1 rounded-md border border-white/10 bg-midnight px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-gold focus:outline-none"
+                  className="flex-1 rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-text-tertiary focus:border-primary focus:outline-none"
                 />
                 {questions.length > 1 && (
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => removeQuestion(qi)}
-                    className="rounded-sm border border-[#e57373]/40 bg-[#e57373]/10 p-2 text-[#e57373] hover:bg-[#e57373]/20"
+                    className="rounded-sm border border-border bg-accent-badge p-2 text-primary hover:bg-accent-badge"
                   >
                     <Trash2 className="h-4 w-4" />
-                  </button>
+                  </Button>
                 )}
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-white/70">
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={q.is_multiple}
@@ -234,7 +235,7 @@ export function QuizManager() {
                       correct_options: e.target.checked ? q.correct_options : q.correct_options.slice(0, 1),
                     })
                   }
-                  className="accent-gold"
+                  className="accent-primary"
                 />
                 Răspuns multiplu
               </label>
@@ -250,53 +251,53 @@ export function QuizManager() {
                         checked={isCorrect}
                         disabled={!opt.trim()}
                         onChange={() => toggleCorrect(qi, opt)}
-                        className="accent-gold"
+                        className="accent-primary"
                       />
                       <input
                         value={opt}
                         onChange={(e) => updateOption(qi, oi, e.target.value)}
                         placeholder={`Opțiunea ${oi + 1}`}
-                        className="flex-1 rounded-md border border-white/10 bg-midnight px-3 py-1.5 text-sm text-white placeholder:text-white/40 focus:border-gold focus:outline-none"
+                        className="flex-1 rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground placeholder:text-text-tertiary focus:border-primary focus:outline-none"
                       />
                       {q.options.length > 2 && (
-                        <button
+                        <Button variant="ghost"
                           type="button"
                           onClick={() => removeOption(qi, oi)}
-                          className="text-white/40 hover:text-[#e57373]"
+                          className="text-text-tertiary hover:text-primary"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        </Button>
                       )}
                     </div>
                   );
                 })}
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={() => addOption(qi)}
-                  className="text-xs font-serif uppercase tracking-[0.2em] text-gold hover:text-gold-light"
+                  className="text-xs font-sans uppercase tracking-[0.2em] text-primary hover:text-primary"
                 >
                   + Opțiune
-                </button>
+                </Button>
               </div>
             </div>
           ))}
         </div>
 
         <div className="flex flex-col md:flex-row gap-3">
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={addQuestion}
-            className="inline-flex items-center justify-center gap-2 rounded-md border border-gold/40 bg-gold/10 px-5 py-2.5 font-serif text-xs uppercase tracking-[0.2em] text-gold hover:bg-gold/20"
+            className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-muted px-5 py-2.5 font-sans text-xs uppercase tracking-[0.2em] text-primary hover:bg-muted"
           >
             <Plus className="h-4 w-4" /> Întrebare ({questions.length}/10)
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             type="submit"
             disabled={saving}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-gold px-5 py-2.5 font-serif text-xs uppercase tracking-[0.2em] text-midnight-deep hover:bg-gold-light disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 font-sans text-xs uppercase tracking-[0.2em] text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
           >
             <Save className="h-4 w-4" /> {saving ? "Se salvează..." : "Salvează testul"}
-          </button>
+          </Button>
         </div>
       </form>
     </section>

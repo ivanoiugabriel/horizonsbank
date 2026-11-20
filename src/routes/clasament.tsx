@@ -127,20 +127,20 @@ const RANK_STYLES: Record<
   { row: string; badge: string; icon: typeof Crown; label: string }
 > = {
   1: {
-    row: "border-gold/60 bg-gold/10 shadow-[0_0_45px_-12px_rgba(198,163,87,0.7)]",
-    badge: "border-gold bg-gold text-midnight-deep",
+    row: "border-border bg-muted shadow-primary-glow",
+    badge: "border-primary bg-primary text-primary-foreground",
     icon: Crown,
     label: "Locul 1",
   },
   2: {
-    row: "border-white/30 bg-white/[0.07]",
-    badge: "border-white/50 bg-white/20 text-white",
+    row: "border-border bg-card",
+    badge: "border-border bg-card text-foreground",
     icon: Medal,
     label: "Locul 2",
   },
   3: {
-    row: "border-orange-400/40 bg-orange-500/[0.08]",
-    badge: "border-orange-400/70 bg-orange-500/25 text-orange-200",
+    row: "border-border bg-accent-badge",
+    badge: "border-border bg-accent-badge text-primary",
     icon: Medal,
     label: "Locul 3",
   },
@@ -163,43 +163,43 @@ function ClasamentPage() {
   const myCredits = profile?.credits ?? rows.find((r) => r.user_id === currentUserId)?.credits ?? 0;
 
   return (
-    <div className="min-h-screen bg-midnight-deep px-4 py-12 sm:py-16">
+    <div className="min-h-screen bg-background px-4 py-12 sm:py-16">
       <div className="mx-auto w-full max-w-4xl">
         {/* Header */}
         <header className="mb-8 text-center">
-          <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-sm border border-gold/40 bg-gold/10 text-gold">
+          <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-sm border border-border bg-muted text-primary">
             <Trophy className="h-6 w-6" />
           </div>
-          <h1 className="font-serif text-4xl font-semibold tracking-wide text-gold sm:text-5xl">
+          <h1 className="font-serif text-4xl font-semibold tracking-wide text-primary sm:text-5xl">
             Clasament Arena
           </h1>
-          <p className="mt-3 text-sm text-white/50 sm:text-base">
+          <p className="mt-3 text-sm text-muted-foreground sm:text-base">
             Cei mai bogați jucători din ecosistem.
           </p>
         </header>
 
         {/* Glass container */}
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm sm:p-6">
+        <div className="rounded-xl border border-border bg-card p-4 backdrop-blur-sm sm:p-6">
           {isPending ? (
             <LeaderboardSkeleton />
           ) : isError ? (
             <div className="flex flex-col items-center gap-4 px-4 py-16 text-center">
-              <p className="font-serif text-lg text-white">Clasamentul nu a putut fi încărcat.</p>
-              <p className="max-w-md text-sm text-white/50">
+              <p className="font-sans text-lg text-foreground">Clasamentul nu a putut fi încărcat.</p>
+              <p className="max-w-md text-sm text-muted-foreground">
                 {error?.message || "A apărut o problemă la comunicarea cu serverul."}
               </p>
               <Button
                 onClick={() => refetch()}
-                className="border border-gold bg-gold text-midnight-deep hover:bg-gold-light"
+                className="border border-primary bg-primary text-primary-foreground hover:bg-primary-hover"
               >
                 Încearcă din nou
               </Button>
             </div>
           ) : rows.length === 0 ? (
             <div className="flex flex-col items-center gap-3 px-4 py-16 text-center">
-              <Users className="h-8 w-8 text-gold/60" />
-              <p className="font-serif text-lg text-white">Nimeni nu apare încă în clasament.</p>
-              <p className="text-sm text-white/50">
+              <Users className="h-8 w-8 text-primary" />
+              <p className="font-sans text-lg text-foreground">Nimeni nu apare încă în clasament.</p>
+              <p className="text-sm text-muted-foreground">
                 Clasamentul se completează pe măsură ce jucătorii adună credite.
               </p>
             </div>
@@ -218,8 +218,8 @@ function ClasamentPage() {
                       "flex items-center gap-3 rounded-lg border px-3 py-3 transition-colors sm:gap-4 sm:px-4",
                       style
                         ? style.row
-                        : "border-white/10 bg-white/[0.03] hover:border-gold/30 hover:bg-white/[0.06]",
-                      isMe && !style ? "border-gold/60 bg-white/10" : "",
+                        : "border-border bg-card hover:border-border hover:bg-card",
+                      isMe && !style ? "border-border bg-card" : "",
                     ].join(" ")}
                   >
                     {/* Rank */}
@@ -228,7 +228,7 @@ function ClasamentPage() {
                         "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm font-semibold",
                         style
                           ? style.badge
-                          : "border-white/15 bg-white/5 text-white/70",
+                          : "border-border bg-card text-muted-foreground",
                       ].join(" ")}
                     >
                       {rank}
@@ -236,15 +236,15 @@ function ClasamentPage() {
 
                     {/* Player */}
                     <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-2 truncate font-serif text-base text-white">
+                      <p className="flex items-center gap-2 truncate font-sans text-base text-foreground">
                         <span className="truncate">{displayName(row)}</span>
                         {isMe && (
-                          <span className="shrink-0 rounded-full border border-gold/50 px-2 py-0.5 text-[10px] uppercase tracking-widest text-gold">
+                          <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-widest text-primary">
                             Tu
                           </span>
                         )}
                       </p>
-                      <p className="mt-0.5 truncate text-xs text-white/40">
+                      <p className="mt-0.5 truncate text-xs text-text-tertiary">
                         {`Locul ${rank}`}
                         {row.horizon_id !== null ? ` • Horizon ID ${row.horizon_id}` : ""}
                       </p>
@@ -253,12 +253,12 @@ function ClasamentPage() {
                     {/* Score */}
                     <div className="flex shrink-0 items-center gap-2">
                       <Icon
-                        className={`h-4 w-4 ${style ? "text-gold" : "text-white/25"}`}
+                        className={`h-4 w-4 ${style ? "text-primary" : "text-text-tertiary"}`}
                         aria-hidden
                       />
                       <span
-                        className={`font-serif text-base tabular-nums sm:text-lg ${
-                          style ? "text-gold" : "text-gold/80"
+                        className={`font-sans text-base tabular-nums sm:text-lg ${
+                          style ? "text-primary" : "text-primary"
                         }`}
                       >
                         {formatCredits(row.credits)}
@@ -273,18 +273,18 @@ function ClasamentPage() {
 
         {/* Positioned summary for the signed-in user */}
         {session?.user && !isPending && !isError && rows.length > 0 && (
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-5 py-4">
-            <p className="font-serif text-sm text-white/70">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-5 py-4">
+            <p className="font-sans text-sm text-muted-foreground">
               {myRank > 0
                 ? `Ești pe locul ${myRank} din ${rows.length} jucători afișați.`
                 : "Nu aparești încă în top 50. Continuă să acumulezi credite."}
             </p>
-            <p className="font-serif text-lg text-gold">{formatCredits(myCredits)}</p>
+            <p className="font-sans text-lg text-primary">{formatCredits(myCredits)}</p>
           </div>
         )}
 
         {rows.length > 0 && (
-          <p className="mt-4 text-center text-[11px] uppercase tracking-[0.2em] text-white/30">
+          <p className="mt-4 text-center text-[11px] uppercase tracking-[0.2em] text-text-tertiary">
             {isRefetching ? "Se reîncarcă…" : "Actualizat automat · Top 50 jucători"}
           </p>
         )}
@@ -299,7 +299,7 @@ function LeaderboardSkeleton() {
       {Array.from({ length: 10 }).map((_, i) => (
         <li
           key={i}
-          className="flex items-center gap-4 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3"
+          className="flex items-center gap-4 rounded-lg border border-border bg-card px-4 py-3"
         >
           <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
           <div className="flex-1 space-y-2">

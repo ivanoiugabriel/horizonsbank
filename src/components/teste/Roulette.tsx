@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
 import { Sparkles, X } from "lucide-react";
@@ -14,7 +15,7 @@ type Prize = {
   item_id: string | null;
 };
 
-const SECTOR_COLORS = ["#C6A357", "#112E4E", "#E0C282", "#0A1A2F", "#8B6F2E", "#1E3A5F"];
+const SECTOR_COLORS = ["var(--primary)", "var(--card)", "var(--primary-hover)", "var(--surface-bar)", "var(--accent-badge)", "var(--muted)"];
 
 const SIZE = 360;
 const CENTER = SIZE / 2;
@@ -96,10 +97,10 @@ export function Roulette() {
 
   if (prizes.length === 0) {
     return (
-      <section className="rounded-lg border border-white/10 bg-midnight/60 p-10 text-center">
-        <Sparkles className="h-8 w-8 text-gold mx-auto mb-3" />
-        <h2 className="font-serif text-2xl text-white">Ruleta Horizons</h2>
-        <p className="mt-2 text-sm text-white/50">Niciun premiu disponibil momentan.</p>
+      <section className="rounded-lg border border-border bg-card p-10 text-center">
+        <Sparkles className="h-8 w-8 text-primary mx-auto mb-3" />
+        <h2 className="font-serif text-2xl text-foreground">Ruleta Horizons</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Niciun premiu disponibil momentan.</p>
       </section>
     );
   }
@@ -109,10 +110,10 @@ export function Roulette() {
   const maxChars = prizes.length > 10 ? 10 : prizes.length > 6 ? 13 : 16;
 
   return (
-    <section className="rounded-lg border border-gold/30 bg-midnight/60 p-8">
+    <section className="rounded-lg border border-border bg-card p-8">
       <div className="text-center mb-6">
-        <p className="font-serif text-[10px] uppercase tracking-[0.4em] text-gold">Horizons Arena</p>
-        <h2 className="font-serif text-3xl md:text-4xl text-white mt-1">Ruleta Norocului</h2>
+        <p className="font-sans text-[10px] uppercase tracking-[0.4em] text-primary">Horizons Arena</p>
+        <h2 className="font-serif text-3xl md:text-4xl text-foreground mt-1">Ruleta Norocului</h2>
       </div>
 
       <div className="relative mx-auto" style={{ width: SIZE, height: SIZE, maxWidth: "100%" }}>
@@ -124,12 +125,12 @@ export function Roulette() {
             height: 0,
             borderLeft: "14px solid transparent",
             borderRight: "14px solid transparent",
-            borderTop: "24px solid #C6A357",
+            borderTop: "24px solid var(--primary)",
           }}
         />
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
-          className="w-full h-full rounded-full border-4 border-gold shadow-2xl bg-midnight-deep"
+          className="w-full h-full rounded-full border-4 border-primary shadow-2xl bg-surface-bar"
         >
           <g
             ref={wheelRef}
@@ -153,20 +154,20 @@ export function Roulette() {
                   <path
                     d={slicePath(CENTER, CENTER, RADIUS, start, end)}
                     fill={color}
-                    stroke="rgba(0,0,0,0.25)"
+                    stroke="var(--border)"
                     strokeWidth={1}
                   />
                   <g transform={`rotate(${mid} ${CENTER} ${CENTER})`}>
                     <text
                       x={CENTER}
                       y={CENTER - LABEL_RADIUS}
-                      fill="#fff"
-                      fontFamily="'Playfair Display', serif"
+                      fill="var(--foreground)"
+                      fontFamily="Lato, sans-serif"
                       fontSize={fontSize}
                       fontWeight={600}
                       textAnchor="middle"
                       dominantBaseline="middle"
-                      style={{ paintOrder: "stroke", stroke: "rgba(0,0,0,0.7)", strokeWidth: 2 }}
+                      style={{ paintOrder: "stroke", stroke: "var(--surface-bar)", strokeWidth: 2 }}
                     >
                       {label}
                     </text>
@@ -178,40 +179,40 @@ export function Roulette() {
         </svg>
 
         {/* Center spin button */}
-        <button
+        <Button variant="ghost"
           onClick={spin}
           disabled={spinning}
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 h-20 w-20 rounded-full bg-gold text-midnight-deep font-serif text-sm uppercase tracking-[0.2em] shadow-xl border-4 border-midnight-deep hover:bg-gold-light disabled:opacity-70"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 h-20 w-20 rounded-full bg-primary text-primary-foreground font-sans text-sm uppercase tracking-[0.2em] shadow-xl border-4 border-border hover:bg-primary-hover disabled:opacity-70"
         >
           {spinning ? "..." : "SPIN"}
-        </button>
+        </Button>
       </div>
 
       {won && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="relative max-w-md w-full rounded-lg border border-gold bg-midnight p-8 text-center shadow-2xl">
-            <button
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay/80 p-4">
+          <div className="relative max-w-md w-full rounded-lg border border-primary bg-card p-8 text-center shadow-2xl">
+            <Button variant="ghost"
               onClick={() => setWon(null)}
-              className="absolute top-3 right-3 text-white/60 hover:text-white"
+              className="absolute top-3 right-3 text-muted-foreground hover:text-foreground"
             >
               <X className="h-5 w-5" />
-            </button>
-            <Sparkles className="h-10 w-10 text-gold mx-auto" />
-            <p className="mt-3 font-serif text-[10px] uppercase tracking-[0.4em] text-gold">Felicitări!</p>
-            <h3 className="mt-2 font-serif text-3xl text-white">Ai câștigat</h3>
-            <p className="mt-4 font-serif text-2xl text-gold">{won.name}</p>
+            </Button>
+            <Sparkles className="h-10 w-10 text-primary mx-auto" />
+            <p className="mt-3 font-sans text-[10px] uppercase tracking-[0.4em] text-primary">Felicitări!</p>
+            <h3 className="font-serif mt-2  text-3xl text-foreground">Ai câștigat</h3>
+            <p className="mt-4 font-sans text-2xl text-primary">{won.name}</p>
             {won.prize_type === "credits" && (won.reward_amount ?? 0) > 0 && (
-              <p className="mt-1 text-sm text-white/70">+{won.reward_amount} credite adăugate în cont</p>
+              <p className="mt-1 text-sm text-muted-foreground">+{won.reward_amount} credite adăugate în cont</p>
             )}
             {won.prize_type === "item" && (
-              <p className="mt-1 text-sm text-white/70">Item adăugat în inventarul tău</p>
+              <p className="mt-1 text-sm text-muted-foreground">Item adăugat în inventarul tău</p>
             )}
-            <button
+            <Button variant="ghost"
               onClick={() => setWon(null)}
-              className="mt-6 inline-flex items-center justify-center rounded-md bg-gold px-6 py-2.5 font-serif text-xs uppercase tracking-[0.2em] text-midnight-deep hover:bg-gold-light"
+              className="mt-6 inline-flex items-center justify-center rounded-md bg-primary px-6 py-2.5 font-sans text-xs uppercase tracking-[0.2em] text-primary-foreground hover:bg-primary-hover"
             >
               Continuă
-            </button>
+            </Button>
           </div>
         </div>
       )}

@@ -1,12 +1,13 @@
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { Plus, Trash2, Terminal, Bug } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { supabase } from "@/lib/supabase";
 
 const inputCls =
-  "w-full rounded-md border border-gold/30 bg-[#112E4E] px-4 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-gold focus:outline-none";
+  "w-full rounded-md border border-border bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-text-tertiary focus:border-primary focus:outline-none";
 const btnCls =
-  "inline-flex items-center justify-center gap-2 rounded-md bg-[#C6A357] px-5 py-2.5 font-serif text-xs uppercase tracking-[0.2em] text-[#112E4E] transition-opacity hover:opacity-90 disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 font-sans text-xs uppercase tracking-[0.2em] text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
 
 type Enigma = {
   id: string;
@@ -104,10 +105,10 @@ function CtfManager() {
   };
 
   return (
-    <section className="rounded-lg border border-white/10 bg-[#112E4E] p-6">
+    <section className="rounded-lg border border-border bg-card p-6">
       <div className="mb-4 flex items-center gap-3">
-        <Terminal className="h-5 w-5 text-gold" />
-        <h3 className="font-serif text-xl text-white">CTF Manager</h3>
+        <Terminal className="h-5 w-5 text-primary" />
+        <h3 className="font-serif text-xl text-foreground">CTF Manager</h3>
       </div>
 
       <form onSubmit={add} className="mb-6 space-y-3">
@@ -128,42 +129,42 @@ function CtfManager() {
             onChange={(e) => setImageUrl(e.target.value)}
             placeholder="Image URL (opțional)"
           />
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => setIsActive((v) => !v)}
-            className={`md:col-span-3 rounded-md border px-4 py-2.5 font-serif text-xs uppercase tracking-[0.2em] transition-colors ${
-              isActive ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300" : "border-white/15 bg-white/5 text-white/60"
+            className={`md:col-span-3 rounded-md border px-4 py-2.5 font-sans text-xs uppercase tracking-[0.2em] transition-colors ${
+              isActive ? "border-border bg-accent-badge text-primary" : "border-border bg-card text-muted-foreground"
             }`}
           >
             {isActive ? "Activă" : "Inactivă"}
-          </button>
-          <button type="submit" disabled={saving} className={`${btnCls} md:col-span-2`}>
+          </Button>
+          <Button variant="ghost" type="submit" disabled={saving} className={`${btnCls} md:col-span-2`}>
             <Plus className="h-4 w-4" /> Adaugă
-          </button>
+          </Button>
         </div>
       </form>
 
       {rows.length === 0 ? (
-        <p className="py-8 text-center text-sm text-white/45">Nicio enigmă.</p>
+        <p className="py-8 text-center text-sm text-text-tertiary">Nicio enigmă.</p>
       ) : (
         <ul className="divide-y divide-white/5">
           {rows.map((r) => (
             <li key={r.id} className="flex items-center gap-3 py-3">
-              <span className="flex-1 truncate font-serif text-white">{r.title ?? "—"}</span>
-              <button
+              <span className="flex-1 truncate font-sans text-foreground">{r.title ?? "—"}</span>
+              <Button variant="ghost"
                 onClick={() => toggle(r)}
                 className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.2em] ${
-                  r.is_active ? "border-emerald-400/40 text-emerald-300" : "border-white/15 text-white/50"
+                  r.is_active ? "border-border text-primary" : "border-border text-muted-foreground"
                 }`}
               >
                 {r.is_active ? "Activă" : "Inactivă"}
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 onClick={() => remove(r.id)}
-                className="rounded-sm border border-[#e57373]/40 bg-[#e57373]/10 p-2 text-[#e57373] hover:bg-[#e57373]/20"
+                className="rounded-sm border border-border bg-accent-badge p-2 text-primary hover:bg-accent-badge"
               >
                 <Trash2 className="h-4 w-4" />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -233,10 +234,10 @@ function BugManager() {
   };
 
   return (
-    <section className="rounded-lg border border-white/10 bg-[#112E4E] p-6">
+    <section className="rounded-lg border border-border bg-card p-6">
       <div className="mb-4 flex items-center gap-3">
-        <Bug className="h-5 w-5 text-gold" />
-        <h3 className="font-serif text-xl text-white">Bug Manager</h3>
+        <Bug className="h-5 w-5 text-primary" />
+        <h3 className="font-serif text-xl text-foreground">Bug Manager</h3>
       </div>
 
       <form onSubmit={add} className="mb-6 space-y-3">
@@ -262,29 +263,29 @@ function BugManager() {
             <option value="mediu">Mediu</option>
             <option value="greu">Greu</option>
           </select>
-          <button type="submit" disabled={saving} className={`${btnCls} md:col-span-2`}>
+          <Button variant="ghost" type="submit" disabled={saving} className={`${btnCls} md:col-span-2`}>
             <Plus className="h-4 w-4" /> Adaugă
-          </button>
+          </Button>
         </div>
       </form>
 
       {rows.length === 0 ? (
-        <p className="py-8 text-center text-sm text-white/45">Niciun text adăugat.</p>
+        <p className="py-8 text-center text-sm text-text-tertiary">Niciun text adăugat.</p>
       ) : (
         <ul className="divide-y divide-white/5">
           {rows.map((r) => (
             <li key={r.id} className="flex items-center gap-3 py-3">
-              <span className="min-w-0 flex-1 truncate text-sm text-white/85">{r.text_complet}</span>
-              <span className="rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 text-[10px] uppercase tracking-[0.2em] text-gold">
+              <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{r.text_complet}</span>
+              <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] uppercase tracking-[0.2em] text-primary">
                 {r.cuvant_gresit}
               </span>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-white/45">{r.dificultate ?? "—"}</span>
-              <button
+              <span className="text-[10px] uppercase tracking-[0.2em] text-text-tertiary">{r.dificultate ?? "—"}</span>
+              <Button variant="ghost"
                 onClick={() => remove(r.id)}
-                className="rounded-sm border border-[#e57373]/40 bg-[#e57373]/10 p-2 text-[#e57373] hover:bg-[#e57373]/20"
+                className="rounded-sm border border-border bg-accent-badge p-2 text-primary hover:bg-accent-badge"
               >
                 <Trash2 className="h-4 w-4" />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

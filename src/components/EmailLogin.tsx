@@ -39,9 +39,9 @@ export function EmailLogin() {
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4">
-      <Card className="w-full max-w-md border-border/50 bg-card/50 backdrop-blur">
+      <Card className="w-full max-w-md border-border bg-card backdrop-blur">
         <CardHeader className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--mh-primary))] text-[hsl(var(--mh-gold))]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-card text-primary">
             <Lock className="h-6 w-6" />
           </div>
           <CardTitle className="mt-2 text-2xl">Mine Horizons — Student</CardTitle>
@@ -94,7 +94,7 @@ export function EmailLogin() {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-[hsl(var(--mh-gold))] text-[hsl(var(--mh-primary))] hover:bg-[hsl(var(--mh-gold))]/90"
+                  className="w-full bg-primary text-foreground hover:bg-muted"
                 >
                   {loading ? "Se procesează..." : mode === "signin" ? "Conectare" : "Creează cont"}
                 </Button>
@@ -102,7 +102,7 @@ export function EmailLogin() {
                   <div className="text-center">
                     <Link
                       to="/forgot-password"
-                      className="text-sm text-muted-foreground underline-offset-4 hover:text-[hsl(var(--mh-gold))] hover:underline"
+                      className="text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
                     >
                       Ți-ai uitat parola?
                     </Link>

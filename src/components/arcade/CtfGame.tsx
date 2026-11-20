@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { Terminal, Loader2 } from "lucide-react";
 import { toast } from "@/lib/toast";
@@ -66,8 +67,8 @@ export function CtfGame() {
   };
 
   return (
-    <div className="rounded-lg border border-emerald-400/25 bg-black/90 p-6 font-mono">
-      <div className="flex items-center gap-2 text-emerald-400 text-xs uppercase tracking-[0.3em]">
+    <div className="rounded-lg border border-border bg-overlay/90 p-6 font-sans">
+      <div className="flex items-center gap-2 text-primary text-xs uppercase tracking-[0.3em]">
         <Terminal className="h-4 w-4" />
         Enigma Săptămânii
       </div>
@@ -78,9 +79,9 @@ export function CtfGame() {
         <EmptyState icon={Terminal} title="Niciun joc activ" description="Revino mai târziu pentru noi provocări." />
       ) : (
         <>
-          <h3 className="mt-5 text-lg text-[#C6A357]">&gt; {enigma.title ?? "Enigma"}</h3>
+          <h3 className="font-serif mt-5 text-lg text-primary">&gt; {enigma.title ?? "Enigma"}</h3>
           {enigma.description && (
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-emerald-300/90">
+            <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-primary">
               {enigma.description}
             </p>
           )}
@@ -88,7 +89,7 @@ export function CtfGame() {
             <img
               src={enigma.image_url}
               alt={enigma.title ?? "Enigma"}
-              className="mt-4 w-full rounded-md border border-emerald-400/20"
+              className="mt-4 w-full rounded-md border border-border"
             />
           )}
 
@@ -97,16 +98,16 @@ export function CtfGame() {
               value={value}
               onChange={(e) => setValue(e.target.value)}
               placeholder="root@arena:~$ introdu codul..."
-              className="flex-1 rounded-md border border-emerald-400/30 bg-black/70 px-4 py-2.5 text-sm text-emerald-300 placeholder:text-emerald-400/35 focus:border-emerald-400 focus:outline-none"
+              className="flex-1 rounded-md border border-border bg-overlay/70 px-4 py-2.5 text-sm text-primary placeholder:text-primary focus:border-border focus:outline-none"
             />
-            <button
+            <Button variant="ghost"
               type="submit"
               disabled={submitting || !value.trim()}
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#C6A357] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.25em] text-[#112E4E] transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.25em] text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               Decriptează
-            </button>
+            </Button>
           </form>
         </>
       )}

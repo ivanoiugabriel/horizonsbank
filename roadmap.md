@@ -4,3 +4,5 @@
 - [x] Apply required package security update.
 - [x] Separate Auth identity from anonymous Gamification requests and audit explicit user IDs.
 - [x] Verify client isolation and document external RPC/security limitations: eight tests pass; preview requests use the data anon key. Real sign-in/protected actions require an external session; RPC signatures and verified server authorization remain externally managed and unverified.
+- [x] Apply the Dark Academia palette, typography and controls across every visual surface.
+- [x] Verify desktop/mobile public pages, game tabs, gold hover glow, mobile menu and fixture lightbox; eight regression tests pass. Authenticated staff screens remain unverified without an external session; no data/auth logic changed.

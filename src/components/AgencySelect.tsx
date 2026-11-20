@@ -63,7 +63,7 @@ export function AgencySelect() {
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4">
-      <Card className="w-full max-w-lg border-border/50 bg-card/50 backdrop-blur">
+      <Card className="w-full max-w-lg border-border bg-card backdrop-blur">
         <CardHeader>
           <CardTitle className="text-2xl">Bun venit la Mine Horizons</CardTitle>
           <CardDescription>
@@ -88,7 +88,7 @@ export function AgencySelect() {
               <SelectContent className="max-h-80">
                 {agencies.map((f) => (
                   <SelectItem key={f.id} value={f.id}>
-                    <span className="font-semibold text-[hsl(var(--mh-gold))]">{f.code}</span>
+                    <span className="font-semibold text-primary">{f.code}</span>
                     <span className="ml-2 text-muted-foreground">— {f.name}</span>
                   </SelectItem>
                 ))}
@@ -98,7 +98,7 @@ export function AgencySelect() {
           <Button
             disabled={!agencyId || !fullName.trim() || saving}
             onClick={submit}
-            className="w-full bg-[hsl(var(--mh-gold))] text-[hsl(var(--mh-primary))] hover:bg-[hsl(var(--mh-gold))]/90"
+            className="w-full bg-primary text-foreground hover:bg-muted"
           >
             {saving ? "Se trimite..." : "Trimite cererea"}
           </Button>

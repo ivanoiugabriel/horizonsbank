@@ -258,8 +258,8 @@ function MagazinPage() {
   if (!session)
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <ShoppingBag className="mx-auto mb-4 h-12 w-12 text-[hsl(var(--mh-gold))]" />
-        <h1 className="text-3xl font-bold">Magazin Universitar</h1>
+        <ShoppingBag className="mx-auto mb-4 h-12 w-12 text-primary" />
+        <h1 className="font-serif text-3xl font-bold">Magazin Universitar</h1>
         <p className="mt-2 text-muted-foreground">Conectează-te pentru a accesa magazinul.</p>
       </main>
     );
@@ -270,27 +270,27 @@ function MagazinPage() {
     <main className="mx-auto max-w-6xl px-4 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
-            <ShoppingBag className="h-7 w-7 text-[hsl(var(--mh-gold))]" />
+          <h1 className="font-serif flex items-center gap-2 text-3xl font-bold tracking-normal">
+            <ShoppingBag className="h-7 w-7 text-primary" />
             Magazin Universitar
           </h1>
           <p className="mt-1 text-muted-foreground">
             Cheltuie creditele Horizons pe titluri, scutiri și cosmetice.
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-[hsl(var(--mh-gold))]/40 bg-[hsl(var(--mh-gold))]/10 px-4 py-2">
-          <Coins className="h-4 w-4 text-[hsl(var(--mh-gold))]" />
+        <div className="flex items-center gap-2 rounded-full border border-border bg-muted px-4 py-2">
+          <Coins className="h-4 w-4 text-primary" />
           <span className="text-sm text-muted-foreground">Credite:</span>
-          <span className="font-mono font-bold text-[hsl(var(--mh-gold))]">
+          <span className="font-sans font-bold text-primary">
             {profile?.credits ?? 0} HC
           </span>
         </div>
       </div>
 
       {locked && (
-        <Card className="mt-6 border-amber-500/30 bg-amber-500/5">
+        <Card className="mt-6 border-border bg-accent-badge">
           <CardContent className="flex items-center gap-3 p-5">
-            <Lock className="h-5 w-5 text-amber-500" />
+            <Lock className="h-5 w-5 text-primary" />
             <p className="text-sm">
               Contul tău este în curs de aprobare. Nu poți efectua cumpărături până la validare.
             </p>
@@ -331,7 +331,7 @@ function MagazinPage() {
                 return (
                   <Card
                     key={item.id}
-                    className="flex flex-col overflow-hidden border-border/60 bg-card/60 transition-colors hover:border-[hsl(var(--mh-gold))]/50"
+                    className="flex flex-col overflow-hidden border-border bg-card transition-colors hover:border-border"
                   >
                     {item.image_url && (
                       <div className="aspect-video w-full overflow-hidden bg-muted">
@@ -354,9 +354,9 @@ function MagazinPage() {
                             </Badge>
                           )}
                         </div>
-                        <div className="flex items-center gap-1 text-[hsl(var(--mh-gold))]">
+                        <div className="flex items-center gap-1 text-primary">
                           <Coins className="h-4 w-4" />
-                          <span className="font-mono font-bold">{item.price}</span>
+                          <span className="font-sans font-bold">{item.price}</span>
                         </div>
                       </div>
                       <CardTitle className="text-lg">{item.name}</CardTitle>
@@ -373,7 +373,7 @@ function MagazinPage() {
                         />
                       )}
                       <Button
-                        className="w-full bg-[hsl(var(--mh-gold))] text-[hsl(var(--mh-primary))] hover:bg-[hsl(var(--mh-gold))]/90"
+                        className="w-full bg-primary text-foreground hover:bg-muted"
                         disabled={owned || outOfStock || !canAfford || locked || busy === item.id}
                         onClick={() => handleBuy(item)}
                       >
@@ -399,7 +399,7 @@ function MagazinPage() {
           {fetching ? (
             <p className="py-12 text-center text-muted-foreground">Se încarcă inventarul...</p>
           ) : shopInventory.length === 0 && cardInventory.length === 0 && ownedItems.length === 0 ? (
-            <Card className="border-border/50 bg-card/50">
+            <Card className="border-border bg-card">
               <CardContent className="flex flex-col items-center gap-3 p-12 text-center">
                 <Package className="h-10 w-10 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
@@ -426,7 +426,7 @@ function MagazinPage() {
                       const name = it?.name ?? "Articol indisponibil";
                       const category: ShopItem["category"] = it?.category ?? "altele";
                       return (
-                        <Card key={row.id} className="overflow-hidden border-border/60 bg-card/60">
+                        <Card key={row.id} className="overflow-hidden border-border bg-card">
                           {it?.image_url && (
                             <div className="aspect-video w-full overflow-hidden bg-muted">
                               <img src={it.image_url} alt={name} className="h-full w-full object-cover" />
@@ -437,7 +437,7 @@ function MagazinPage() {
                               <Badge variant={categoryVariant(category)}>
                                 {CATEGORY_LABEL[category]}
                               </Badge>
-                              <span className="inline-flex items-center gap-1 rounded-full border border-[hsl(var(--mh-gold))]/40 bg-[hsl(var(--mh-gold))]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[hsl(var(--mh-gold))]">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
                                 <CheckCircle2 className="h-3 w-3" /> Deținut
                               </span>
                             </div>
@@ -465,7 +465,7 @@ function MagazinPage() {
                       const isActiveTitle =
                         category === "titlu" && profile?.active_title === titleClean;
                       return (
-                        <Card key={row.id} className="overflow-hidden border-border/60 bg-card/60">
+                        <Card key={row.id} className="overflow-hidden border-border bg-card">
                           {it?.image_url && (
                             <div className="aspect-video w-full overflow-hidden bg-muted">
                               <img
@@ -550,7 +550,7 @@ function MagazinPage() {
                     {cardInventory.map((row) => {
                       const c = row.card_id ? cards[row.card_id] : null;
                       return (
-                        <Card key={row.id} className="overflow-hidden border-border/60 bg-card/60">
+                        <Card key={row.id} className="overflow-hidden border-border bg-card">
                           {c?.image_url && (
                             <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
                               <img
@@ -591,11 +591,11 @@ function MagazinPage() {
 
 function TitlePreview({ name, title }: { name: string; title: string }) {
   return (
-    <div className="rounded-lg border border-[hsl(var(--mh-gold))]/30 bg-[hsl(var(--mh-primary))]/40 p-3">
+    <div className="rounded-lg border border-border bg-card p-3">
       <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Previzualizare</p>
       <p className="mt-1 text-sm">
-        <Sparkles className="mr-1 inline h-3.5 w-3.5 text-[hsl(var(--mh-gold))]" />
-        <span className="font-semibold text-[hsl(var(--mh-gold))]">{title}</span>{" "}
+        <Sparkles className="mr-1 inline h-3.5 w-3.5 text-primary" />
+        <span className="font-semibold text-primary">{title}</span>{" "}
         <span className="text-foreground/90">{name}</span>
       </p>
     </div>

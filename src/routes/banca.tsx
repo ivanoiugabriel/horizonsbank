@@ -54,7 +54,7 @@ function BancaPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="text-3xl font-bold tracking-tight">Bancă Horizons</h1>
+      <h1 className="font-serif text-3xl font-bold tracking-normal">Bancă Horizons</h1>
       <p className="mt-1 text-muted-foreground">Contul tău digital de credite studențești.</p>
 
       {/* CARD */}
@@ -63,16 +63,16 @@ function BancaPage() {
       </div>
 
       {locked ? (
-        <Card className="mt-8 border-amber-500/30 bg-amber-500/5">
+        <Card className="mt-8 border-border bg-accent-badge">
           <CardContent className="flex items-center gap-3 p-5">
-            <Lock className="h-5 w-5 text-amber-500" />
+            <Lock className="h-5 w-5 text-primary" />
             <p className="text-sm">
               Cererea ta este în curs de aprobare de către Decanat. Accesul la cont este restricționat.
             </p>
           </CardContent>
         </Card>
       ) : (
-        <Card className="mt-8 border-border/50 bg-card/50">
+        <Card className="mt-8 border-border bg-card">
           <CardHeader>
             <CardTitle>Istoric tranzacții</CardTitle>
             <CardDescription>Toate creditele câștigate și cheltuite.</CardDescription>
@@ -98,13 +98,13 @@ function BancaPage() {
                   return (
                     <li
                       key={t.id}
-                      className="flex items-center justify-between gap-4 border-b border-white/5 px-5 py-4 last:border-b-0"
+                      className="flex items-center justify-between gap-4 border-b border-border px-5 py-4 last:border-b-0"
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-sans text-sm font-medium text-white">
+                        <p className="truncate font-sans text-sm font-medium text-foreground">
                           {t.description || (isEarn ? "Credite primite" : "Cheltuială")}
                         </p>
-                        <p className="mt-1 text-xs text-white/50">
+                        <p className="mt-1 text-xs text-muted-foreground">
                           {new Date(t.created_at).toLocaleString("ro-RO", {
                             day: "2-digit",
                             month: "short",
@@ -115,8 +115,8 @@ function BancaPage() {
                         </p>
                       </div>
                       <div
-                        className={`font-mono text-base font-semibold tabular-nums ${
-                          isEarn ? "text-emerald-400" : "text-white/80"
+                        className={`font-sans text-base font-semibold tabular-nums ${
+                          isEarn ? "text-primary" : "text-muted-foreground"
                         }`}
                       >
                         {isEarn ? "+" : "-"} {abs} HC
@@ -155,40 +155,40 @@ function CreditCard({
     <div
       className={`relative h-56 w-full max-w-md overflow-hidden rounded-2xl p-6 shadow-2xl transition-all duration-500 ${
         locked
-          ? "bg-gradient-to-br from-zinc-700 to-zinc-900 grayscale"
-          : "bg-gradient-to-br from-[hsl(var(--mh-primary))] via-[hsl(var(--mh-primary-light))] to-[hsl(var(--mh-primary))]"
+          ? "bg-gradient-to-br from-foreground to-foreground grayscale"
+          : "bg-gradient-to-br from-foreground via-foreground to-foreground"
       }`}
     >
       <div
         className={`absolute -right-20 -top-20 h-56 w-56 rounded-full blur-3xl ${
-          locked ? "bg-zinc-500/20" : "bg-[hsl(var(--mh-gold))]/30"
+          locked ? "bg-card" : "bg-card"
         }`}
       />
       <div className="relative flex h-full flex-col justify-between">
         <div className="flex items-start justify-between">
           <div>
-            <p className={`text-xs uppercase tracking-widest ${locked ? "text-zinc-400" : "text-[hsl(var(--mh-gold))]"}`}>
+            <p className={`text-xs uppercase tracking-widest ${locked ? "text-foreground" : "text-primary"}`}>
               Mine Horizons
             </p>
-            <p className="mt-1 text-sm font-medium text-white/80">Credite Horizons</p>
+            <p className="mt-1 text-sm font-medium text-muted-foreground">Credite Horizons</p>
           </div>
-          <Wifi className={`h-6 w-6 rotate-90 ${locked ? "text-zinc-400" : "text-[hsl(var(--mh-gold))]"}`} />
+          <Wifi className={`h-6 w-6 rotate-90 ${locked ? "text-foreground" : "text-primary"}`} />
         </div>
         <div>
-          <p className={`text-3xl font-bold ${locked ? "text-zinc-300" : "text-white"}`}>
+          <p className={`text-3xl font-bold ${locked ? "text-foreground" : "text-foreground"}`}>
             {locked ? "•••• ••••" : `${profile?.credits ?? 0} HC`}
           </p>
         </div>
         <div className="flex items-end justify-between">
           <div>
-            <p className="text-[10px] uppercase tracking-widest text-white/50">Titular</p>
-            <p className="text-sm font-medium text-white/90">
+            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Titular</p>
+            <p className="text-sm font-medium text-muted-foreground">
               {profile?.full_name ?? profile?.email ?? "Student"}
             </p>
           </div>
           <p
-            className={`font-mono text-sm font-semibold ${
-              locked ? "text-zinc-400" : "text-[hsl(var(--mh-gold))]"
+            className={`font-sans text-sm font-semibold ${
+              locked ? "text-foreground" : "text-primary"
             }`}
           >
             {agencyCode}

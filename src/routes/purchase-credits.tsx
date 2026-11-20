@@ -27,15 +27,15 @@ function PurchaseCredits() {
   return (
     <div className="mx-auto max-w-5xl p-8">
       <div className="mb-6 flex items-center gap-3">
-        <CreditCard className="h-7 w-7 text-[hsl(var(--mh-gold))]" />
-        <h1 className="text-3xl font-bold">Cumpără Credite</h1>
+        <CreditCard className="h-7 w-7 text-primary" />
+        <h1 className="font-serif text-3xl font-bold">Cumpără Credite</h1>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         {PACKAGES.map((p) => (
           <Card key={p.name}>
             <CardContent className="p-6 text-center">
-              <h2 className="text-lg font-semibold">{p.name}</h2>
-              <p className="mt-2 text-3xl font-bold text-[hsl(var(--mh-gold))]">{p.credits}</p>
+              <h2 className="font-serif text-lg font-semibold">{p.name}</h2>
+              <p className="mt-2 text-3xl font-bold text-primary">{p.credits}</p>
               <p className="text-sm text-muted-foreground">credite</p>
               <p className="mt-3 text-xl font-semibold">{p.price}</p>
               <Button className="mt-4 w-full">Cumpără</Button>

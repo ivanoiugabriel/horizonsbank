@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { Bug, Gamepad2 } from "lucide-react";
 import { toast } from "@/lib/toast";
@@ -88,10 +89,10 @@ export function SpotTheBug() {
   };
 
   return (
-    <div className="rounded-lg border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
-      <div className="flex items-center gap-2 text-[#C6A357]">
+    <div className="rounded-lg border border-border bg-card p-6 backdrop-blur-sm">
+      <div className="flex items-center gap-2 text-primary">
         <Bug className="h-5 w-5" />
-        <h3 className="font-serif text-xl text-white">Detectivul de Erori</h3>
+        <h3 className="font-serif text-xl text-foreground">Detectivul de Erori</h3>
       </div>
 
       {loading ? (
@@ -100,35 +101,35 @@ export function SpotTheBug() {
         <EmptyState icon={Gamepad2} title="Niciun joc activ" description="Revino mai târziu pentru noi provocări." />
       ) : !started ? (
         <>
-          <p className="mt-3 text-sm text-white/60">
+          <p className="mt-3 text-sm text-muted-foreground">
             Găsește cuvântul greșit din text în mai puțin de {ROUND_SECONDS} secunde.
           </p>
-          <button
+          <Button variant="ghost"
             onClick={() => {
               setIndex(0);
               setStarted(true);
             }}
-            className="mt-6 w-full rounded-md bg-[#C6A357] px-5 py-2.5 font-serif text-xs uppercase tracking-[0.25em] text-[#112E4E] transition-opacity hover:opacity-90"
+            className="mt-6 w-full rounded-md bg-primary px-5 py-2.5 font-sans text-xs uppercase tracking-[0.25em] text-primary-foreground transition-opacity hover:opacity-90"
           >
             Start Joc
-          </button>
+          </Button>
         </>
       ) : (
         <>
-          <div className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+          <div className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-card">
             <div
-              className="h-full bg-[#C6A357] transition-[width] duration-1000 ease-linear"
+              className="h-full bg-primary transition-[width] duration-1000 ease-linear"
               style={{ width: `${(left / ROUND_SECONDS) * 100}%` }}
             />
           </div>
-          <div className="mt-2 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-white/45">
+          <div className="mt-2 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-text-tertiary">
             <span>
               Runda {index + 1} / {bugs.length}
             </span>
             <span>{left}s</span>
           </div>
 
-          <p className="mt-5 leading-loose text-white/85">
+          <p className="mt-5 leading-loose text-muted-foreground">
             {(current?.text_complet ?? "").split(/(\s+)/).map((token, i) => {
               if (!token.trim()) return <span key={i}>{token}</span>;
               const key = `${index}-${i}`;
@@ -138,10 +139,10 @@ export function SpotTheBug() {
                   onClick={() => click(token, key)}
                   className={`cursor-pointer rounded px-1 transition-colors ${
                     found === key
-                      ? "bg-emerald-400/25 text-emerald-300"
+                      ? "bg-accent-badge text-primary"
                       : wrong === key
-                        ? "bg-red-500/25 text-red-300"
-                        : "hover:bg-[#C6A357]/20 hover:text-[#C6A357]"
+                        ? "bg-muted text-destructive"
+                        : "hover:bg-muted hover:text-primary"
                   }`}
                 >
                   {token}

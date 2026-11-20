@@ -76,10 +76,10 @@ export function AddShopItemForm({ onCreated }: Props) {
   };
 
   return (
-    <Card className="border-[hsl(var(--mh-gold))]/30 bg-card/60">
+    <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
-          <Plus className="h-5 w-5 text-[hsl(var(--mh-gold))]" />
+          <Plus className="h-5 w-5 text-primary" />
           Adaugă Produs
         </CardTitle>
       </CardHeader>
@@ -121,7 +121,7 @@ export function AddShopItemForm({ onCreated }: Props) {
             <Button
               type="submit"
               disabled={busy}
-              className="w-full bg-[hsl(var(--mh-gold))] text-[hsl(var(--mh-primary))] hover:bg-[hsl(var(--mh-gold))]/90"
+              className="w-full bg-primary text-foreground hover:bg-muted"
             >
               {busy ? "Se adaugă..." : "Adaugă în Magazin"}
             </Button>

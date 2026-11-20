@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useEffect, useState, useCallback } from "react";
 import { toast } from "@/lib/toast";
 import { Trash2, BookOpen, Clock, Award, Calendar, AlertTriangle } from "lucide-react";
@@ -74,33 +75,33 @@ export function ExistingTests() {
   const isExpired = (iso: string) => new Date(iso).getTime() < Date.now();
 
   return (
-    <section className="rounded-lg border border-white/10 bg-midnight/60 p-6">
+    <section className="rounded-lg border border-border bg-card p-6">
       <div className="flex items-center gap-3 mb-4">
-        <BookOpen className="h-5 w-5 text-gold" />
-        <h3 className="font-serif text-xl text-white">Teste Existente</h3>
-        <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-white/10 px-2 py-0.5 font-sans text-xs font-semibold text-white/85">
+        <BookOpen className="h-5 w-5 text-primary" />
+        <h3 className="font-serif text-xl text-foreground">Teste Existente</h3>
+        <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-card px-2 py-0.5 font-sans text-xs font-semibold text-muted-foreground">
           {quizzes.length}
         </span>
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center px-6 py-14 text-sm text-white/45">
+        <div className="flex items-center justify-center px-6 py-14 text-sm text-text-tertiary">
           Se încarcă testele…
         </div>
       ) : quizzes.length === 0 ? (
-        <div className="flex flex-col items-center justify-center px-6 py-14 text-sm text-white/45 gap-2">
-          <AlertTriangle className="h-5 w-5 text-white/30" />
+        <div className="flex flex-col items-center justify-center px-6 py-14 text-sm text-text-tertiary gap-2">
+          <AlertTriangle className="h-5 w-5 text-text-tertiary" />
           Nicio test în sistem.
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-white/10">
-                <th className="py-3 px-3 font-serif text-xs uppercase tracking-[0.2em] text-gold/80">Titlu</th>
-                <th className="py-3 px-3 font-serif text-xs uppercase tracking-[0.2em] text-gold/80 w-28">Puncte</th>
-                <th className="py-3 px-3 font-serif text-xs uppercase tracking-[0.2em] text-gold/80 w-40">Expiră</th>
-                <th className="py-3 px-3 font-serif text-xs uppercase tracking-[0.2em] text-gold/80 w-40">Creat</th>
+              <tr className="border-b border-border">
+                <th className="py-3 px-3 font-sans text-xs uppercase tracking-[0.2em] text-primary">Titlu</th>
+                <th className="py-3 px-3 font-sans text-xs uppercase tracking-[0.2em] text-primary w-28">Puncte</th>
+                <th className="py-3 px-3 font-sans text-xs uppercase tracking-[0.2em] text-primary w-40">Expiră</th>
+                <th className="py-3 px-3 font-sans text-xs uppercase tracking-[0.2em] text-primary w-40">Creat</th>
                 <th className="py-3 px-3 w-16"></th>
               </tr>
             </thead>
@@ -108,41 +109,41 @@ export function ExistingTests() {
               {quizzes.map((q) => {
                 const expired = isExpired(q.expires_at);
                 return (
-                  <tr key={q.id} className="group hover:bg-white/[0.02] transition-colors">
+                  <tr key={q.id} className="group hover:bg-card transition-colors">
                     <td className="py-3 px-3">
                       <div className="flex items-center gap-2">
-                        <span className="font-serif text-sm text-white">{q.title}</span>
+                        <span className="font-sans text-sm text-foreground">{q.title}</span>
                         {expired && (
-                          <span className="inline-flex items-center rounded-sm bg-[#e57373]/10 border border-[#e57373]/30 px-1.5 py-0.5 font-sans text-[10px] uppercase tracking-wider text-[#e57373]">
+                          <span className="inline-flex items-center rounded-sm bg-accent-badge border border-border px-1.5 py-0.5 font-sans text-[10px] uppercase tracking-wider text-primary">
                             Expirat
                           </span>
                         )}
                       </div>
                     </td>
                     <td className="py-3 px-3">
-                      <span className="inline-flex items-center gap-1.5 font-sans text-xs text-gold">
+                      <span className="inline-flex items-center gap-1.5 font-sans text-xs text-primary">
                         <Award className="h-3.5 w-3.5" /> {q.total_points}
                       </span>
                     </td>
                     <td className="py-3 px-3">
-                      <span className="inline-flex items-center gap-1.5 font-sans text-xs text-white/60">
+                      <span className="inline-flex items-center gap-1.5 font-sans text-xs text-muted-foreground">
                         <Clock className="h-3.5 w-3.5" /> {formatDate(q.expires_at)}
                       </span>
                     </td>
                     <td className="py-3 px-3">
-                      <span className="inline-flex items-center gap-1.5 font-sans text-xs text-white/60">
+                      <span className="inline-flex items-center gap-1.5 font-sans text-xs text-muted-foreground">
                         <Calendar className="h-3.5 w-3.5" /> {formatDate(q.created_at)}
                       </span>
                     </td>
                     <td className="py-3 px-3">
-                      <button
+                      <Button variant="ghost"
                         onClick={() => handleDelete(q.id, q.title)}
                         disabled={deletingId === q.id}
-                        className="rounded-sm border border-[#e57373]/40 bg-[#e57373]/10 p-2 text-[#e57373] hover:bg-[#e57373]/20 disabled:opacity-50 transition-colors"
+                        className="rounded-sm border border-border bg-accent-badge p-2 text-primary hover:bg-accent-badge disabled:opacity-50 transition-colors"
                         title="Șterge testul"
                       >
                         <Trash2 className="h-4 w-4" />
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 );

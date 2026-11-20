@@ -102,10 +102,10 @@ export const SECTOR_TOKENS: Record<
     bgSoftClass: string;
   }
 > = {
-  red: { label: "Red Sector", hex: "#DC2626", dotClass: "bg-red-600", borderClass: "border-red-600", textClass: "text-red-400", bgSoftClass: "bg-red-600/10" },
-  blue: { label: "Blue Sector", hex: "#2563EB", dotClass: "bg-blue-600", borderClass: "border-blue-600", textClass: "text-blue-400", bgSoftClass: "bg-blue-600/10" },
-  green: { label: "Green Sector", hex: "#16A34A", dotClass: "bg-green-600", borderClass: "border-green-600", textClass: "text-green-400", bgSoftClass: "bg-green-600/10" },
-  yellow: { label: "Yellow Sector", hex: "#CA8A04", dotClass: "bg-yellow-500", borderClass: "border-yellow-500", textClass: "text-yellow-400", bgSoftClass: "bg-yellow-500/10" },
+  red: { label: "Red Sector", hex: "var(--primary)", dotClass: "bg-accent-badge", borderClass: "border-border", textClass: "text-foreground", bgSoftClass: "bg-muted" },
+  blue: { label: "Blue Sector", hex: "var(--primary)", dotClass: "bg-accent-badge", borderClass: "border-border", textClass: "text-foreground", bgSoftClass: "bg-muted" },
+  green: { label: "Green Sector", hex: "var(--primary)", dotClass: "bg-accent-badge", borderClass: "border-border", textClass: "text-foreground", bgSoftClass: "bg-muted" },
+  yellow: { label: "Yellow Sector", hex: "var(--primary)", dotClass: "bg-accent-badge", borderClass: "border-border", textClass: "text-foreground", bgSoftClass: "bg-muted" },
 };
 
 export const SECTOR_ORDER: SectorKey[] = ["red", "blue", "green", "yellow"];

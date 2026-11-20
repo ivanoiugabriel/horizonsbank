@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
@@ -35,22 +36,22 @@ function TestePage() {
   const [activeTab, setActiveTab] = useState<Tab>("ruleta");
 
   return (
-    <main className="min-h-screen bg-midnight-deep">
+    <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-6xl px-4 py-12 md:py-16">
         {/* Tab Navigation */}
-        <div className="flex flex-row gap-6 border-b border-white/10 w-full mb-6 overflow-x-auto">
+        <div className="flex flex-row gap-6 border-b border-border bg-surface-bar w-full mb-6 overflow-x-auto">
           {TABS.map((t) => (
-            <button
+            <Button variant="ghost"
               key={t.key}
               onClick={() => setActiveTab(t.key)}
               className={`whitespace-nowrap text-sm uppercase tracking-widest font-semibold px-2 py-4 transition-colors cursor-pointer border-b-2 -mb-px ${
                 activeTab === t.key
-                  ? "text-[#C6A357] border-[#C6A357]"
-                  : "text-white/50 border-transparent hover:text-white/80"
+                  ? "text-primary border-primary"
+                  : "text-muted-foreground border-transparent hover:text-muted-foreground"
               }`}
             >
               {t.label}
-            </button>
+            </Button>
           ))}
         </div>
 
