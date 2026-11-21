@@ -53,81 +53,90 @@ function BancaPage() {
   const locked = profile?.approval_status !== "approved";
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="font-serif text-3xl font-bold tracking-normal">Bancă Horizons</h1>
-      <p className="mt-1 text-muted-foreground">Contul tău digital de credite studențești.</p>
+    <main className="min-h-screen">
+      <section className="section-navy px-4 py-16 md:py-20">
+        <div className="mx-auto max-w-5xl">
+          <h1 className="font-serif text-3xl font-bold tracking-normal">Bancă Horizons</h1>
+          <p className="mt-1 text-muted-foreground">Contul tău digital de credite studențești.</p>
 
-      {/* CARD */}
-      <div className="mt-8 flex justify-center">
-        <CreditCard locked={locked} profile={profile} />
-      </div>
+          <div className="mt-8 flex justify-center">
+            <CreditCard locked={locked} profile={profile} />
+          </div>
 
-      {locked ? (
-        <Card className="mt-8 border-border bg-accent-badge">
-          <CardContent className="flex items-center gap-3 p-5">
-            <Lock className="h-5 w-5 text-primary" />
-            <p className="text-sm">
-              Cererea ta este în curs de aprobare de către Decanat. Accesul la cont este restricționat.
-            </p>
-          </CardContent>
-        </Card>
-      ) : (
-        <Card className="mt-8 border-border bg-card">
-          <CardHeader>
-            <CardTitle>Istoric tranzacții</CardTitle>
-            <CardDescription>Toate creditele câștigate și cheltuite.</CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
-            {txLoading ? (
-              <LoadingSpinner />
-            ) : txError ? (
-              <p className="py-8 text-center text-sm text-rose-400">
-                Eroare la încărcare: {txError}
-              </p>
-            ) : txs.length === 0 ? (
-              <EmptyState
-                icon={Wallet}
-                title="Portofel Gol"
-                description="Nu ai efectuat nicio tranzacție recentă."
-              />
-            ) : (
-              <ul className="divide-y divide-white/5">
-                {txs.map((t) => {
-                  const isEarn = t.type === "earn" || (t.amount ?? 0) > 0;
-                  const abs = Math.abs(t.amount ?? 0);
-                  return (
-                    <li
-                      key={t.id}
-                      className="flex items-center justify-between gap-4 border-b border-border px-5 py-4 last:border-b-0"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate font-sans text-sm font-medium text-foreground">
-                          {t.description || (isEarn ? "Credite primite" : "Cheltuială")}
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {new Date(t.created_at).toLocaleString("ro-RO", {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </p>
-                      </div>
-                      <div
-                        className={`font-sans text-base font-semibold tabular-nums ${
-                          isEarn ? "text-primary" : "text-muted-foreground"
-                        }`}
-                      >
-                        {isEarn ? "+" : "-"} {abs} HC
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
+          {locked && (
+            <Card className="mt-8 border-border bg-accent-badge">
+              <CardContent className="flex items-center gap-3 p-5">
+                <Lock className="h-5 w-5 text-primary" />
+                <p className="text-sm">
+                  Cererea ta este în curs de aprobare de către Decanat. Accesul la cont este restricționat.
+                </p>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </section>
+
+      {!locked && (
+        <section className="section-cream px-4 py-16 md:py-20">
+          <div className="mx-auto max-w-5xl">
+            <Card className="border-border bg-card">
+              <CardHeader>
+                <CardTitle>Istoric tranzacții</CardTitle>
+                <CardDescription>Toate creditele câștigate și cheltuite.</CardDescription>
+              </CardHeader>
+              <CardContent className="p-0">
+                {txLoading ? (
+                  <LoadingSpinner />
+                ) : txError ? (
+                  <p className="py-8 text-center text-sm text-destructive">
+                    Eroare la încărcare: {txError}
+                  </p>
+                ) : txs.length === 0 ? (
+                  <EmptyState
+                    icon={Wallet}
+                    title="Portofel Gol"
+                    description="Nu ai efectuat nicio tranzacție recentă."
+                  />
+                ) : (
+                  <ul className="divide-y divide-divider">
+                    {txs.map((t) => {
+                      const isEarn = t.type === "earn" || (t.amount ?? 0) > 0;
+                      const abs = Math.abs(t.amount ?? 0);
+                      return (
+                        <li
+                          key={t.id}
+                          className="flex items-center justify-between gap-4 border-b border-border px-5 py-4 last:border-b-0"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-sans text-sm font-medium text-foreground">
+                              {t.description || (isEarn ? "Credite primite" : "Cheltuială")}
+                            </p>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {new Date(t.created_at).toLocaleString("ro-RO", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
+                            </p>
+                          </div>
+                          <div
+                            className={`font-sans text-base font-semibold tabular-nums ${
+                              isEarn ? "text-primary" : "text-muted-foreground"
+                            }`}
+                          >
+                            {isEarn ? "+" : "-"} {abs} HC
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </section>
       )}
     </main>
   );

@@ -96,31 +96,38 @@ function AdminDashboard() {
   const active = tabs.includes(tab) ? tab : tabs[0];
 
   return (
-    <div className="min-h-screen bg-card px-4 py-10 md:px-8">
-      <div className="mx-auto max-w-6xl">
-        <p className="text-[10px] uppercase tracking-[0.3em] text-primary">
-          {isGlobal(ctx.level) ? "Acces global" : "Acces local · facultatea ta"} · nivel {ctx.level}
-        </p>
-        <h1 className="font-serif mt-2  text-3xl text-foreground md:text-4xl">Staff Dashboard</h1>
-        <nav className="mt-8 mb-6 flex w-full flex-row gap-6 overflow-x-auto border-b border-border">
-          {tabs.map((t) => (
-            <Button variant="ghost"
-              key={t}
-              onClick={() => setTab(t)}
-              className={`whitespace-nowrap border-b-2 pb-3 font-sans text-xs uppercase tracking-[0.2em] transition-colors ${
-                active === t ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-muted-foreground"
-              }`}
-            >
-              {TAB_LABEL[t]}
-            </Button>
-          ))}
-        </nav>
-        {active === "economie" && <EconomyTab ctx={ctx} />}
-        {active === "cronici" && <CroniciTab ctx={ctx} />}
-        {active === "arcade" && <ArcadeManager />}
-        {active === "tichete" && <TicketsTab ctx={ctx} />}
-      </div>
-    </div>
+    <main className="min-h-screen">
+      <section className="section-navy px-4 py-16 md:px-8 md:py-20">
+        <div className="mx-auto max-w-6xl">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-primary">
+            {isGlobal(ctx.level) ? "Acces global" : "Acces local · facultatea ta"} · nivel {ctx.level}
+          </p>
+          <h1 className="font-serif mt-2 text-3xl text-foreground md:text-4xl">Staff Dashboard</h1>
+          <nav className="dark-surface mt-8 flex w-full flex-row gap-6 overflow-x-auto border-b border-border bg-surface-bar px-4">
+            {tabs.map((t) => (
+              <Button variant="ghost"
+                key={t}
+                onClick={() => setTab(t)}
+                className={`whitespace-nowrap border-b-2 pb-3 font-sans text-xs uppercase tracking-[0.2em] transition-colors ${
+                  active === t ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-muted-foreground"
+                }`}
+              >
+                {TAB_LABEL[t]}
+              </Button>
+            ))}
+          </nav>
+        </div>
+      </section>
+
+      <section className="section-cream px-4 py-16 md:px-8 md:py-20">
+        <div className="mx-auto max-w-6xl">
+          {active === "economie" && <EconomyTab ctx={ctx} />}
+          {active === "cronici" && <CroniciTab ctx={ctx} />}
+          {active === "arcade" && <ArcadeManager />}
+          {active === "tichete" && <TicketsTab ctx={ctx} />}
+        </div>
+      </section>
+    </main>
   );
 }
 
@@ -174,7 +181,7 @@ function EconomyTab({ ctx }: { ctx: Ctx }) {
             <th className="px-5 py-4 text-right">HC</th>{canTransferHc(ctx.level) && <th className="px-5 py-4" />}
           </tr>
         </thead>
-        <tbody className="divide-y divide-white/10">
+        <tbody className="divide-y divide-divider">
           {rows.map((r) => (
             <tr key={r.user_id} className="hover:bg-card">
               <td className="px-5 py-3"><p className="text-sm text-foreground">{r.name}</p><p className="text-xs text-text-tertiary">{r.email}</p></td>

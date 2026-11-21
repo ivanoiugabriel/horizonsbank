@@ -36,35 +36,36 @@ function TestePage() {
   const [activeTab, setActiveTab] = useState<Tab>("ruleta");
 
   return (
-    <main className="min-h-screen bg-background">
-      <div className="mx-auto max-w-6xl px-4 py-12 md:py-16">
-        {/* Tab Navigation */}
-        <div className="flex flex-row gap-6 border-b border-border bg-surface-bar w-full mb-6 overflow-x-auto">
-          {TABS.map((t) => (
-            <Button variant="ghost"
-              key={t.key}
-              onClick={() => setActiveTab(t.key)}
-              className={`whitespace-nowrap text-sm uppercase tracking-widest font-semibold px-2 py-4 transition-colors cursor-pointer border-b-2 -mb-px ${
-                activeTab === t.key
-                  ? "text-primary border-primary"
-                  : "text-muted-foreground border-transparent hover:text-muted-foreground"
-              }`}
-            >
-              {t.label}
-            </Button>
-          ))}
+    <main className="min-h-screen">
+      <section className="section-navy px-4 py-16 md:py-20">
+        <div className="mx-auto max-w-6xl">
+          <div className="dark-surface flex w-full flex-row gap-6 overflow-x-auto border-b border-border bg-surface-bar">
+            {TABS.map((t) => (
+              <Button variant="ghost"
+                key={t.key}
+                onClick={() => setActiveTab(t.key)}
+                className={`whitespace-nowrap text-sm uppercase tracking-widest font-semibold px-2 py-4 transition-colors cursor-pointer border-b-2 -mb-px ${
+                  activeTab === t.key
+                    ? "text-primary border-primary"
+                    : "text-muted-foreground border-transparent hover:text-muted-foreground"
+                }`}
+              >
+                {t.label}
+              </Button>
+            ))}
+          </div>
         </div>
+      </section>
 
-        {activeTab === "ruleta" && <Roulette />}
-
-        {activeTab === "cronici" && <CroniciContent />}
-
-        {activeTab === "enigma" && <CtfGame />}
-
-        {activeTab === "bug" && <SpotTheBug />}
-
-        {activeTab === "comori" && <TreasureHunt />}
-      </div>
+      <section className="section-cream px-4 py-16 md:py-20">
+        <div className="mx-auto max-w-6xl">
+          {activeTab === "ruleta" && <Roulette />}
+          {activeTab === "cronici" && <CroniciContent />}
+          {activeTab === "enigma" && <CtfGame />}
+          {activeTab === "bug" && <SpotTheBug />}
+          {activeTab === "comori" && <TreasureHunt />}
+        </div>
+      </section>
     </main>
   );
 }

@@ -163,10 +163,9 @@ function ClasamentPage() {
   const myCredits = profile?.credits ?? rows.find((r) => r.user_id === currentUserId)?.credits ?? 0;
 
   return (
-    <div className="min-h-screen bg-background px-4 py-12 sm:py-16">
-      <div className="mx-auto w-full max-w-4xl">
-        {/* Header */}
-        <header className="mb-8 text-center">
+    <main className="min-h-screen">
+      <section className="section-navy px-4 py-16 sm:py-20">
+        <div className="mx-auto w-full max-w-4xl text-center">
           <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-sm border border-border bg-muted text-primary">
             <Trophy className="h-6 w-6" />
           </div>
@@ -176,10 +175,12 @@ function ClasamentPage() {
           <p className="mt-3 text-sm text-muted-foreground sm:text-base">
             Cei mai bogați jucători din ecosistem.
           </p>
-        </header>
+        </div>
+      </section>
 
-        {/* Glass container */}
-        <div className="rounded-xl border border-border bg-card p-4 backdrop-blur-sm sm:p-6">
+      <section className="section-cream px-4 py-16 sm:py-20">
+        <div className="mx-auto w-full max-w-4xl">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
           {isPending ? (
             <LeaderboardSkeleton />
           ) : isError ? (
@@ -288,8 +289,9 @@ function ClasamentPage() {
             {isRefetching ? "Se reîncarcă…" : "Actualizat automat · Top 50 jucători"}
           </p>
         )}
-      </div>
-    </div>
+        </div>
+      </section>
+    </main>
   );
 }
 

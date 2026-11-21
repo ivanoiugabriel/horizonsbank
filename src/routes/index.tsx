@@ -86,19 +86,25 @@ function Dashboard() {
   }, [profile?.agency_id]);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-12 text-foreground">
-      <h1 className="font-serif text-4xl tracking-normal">
-        Bună, <span className="text-primary">{profile?.full_name ?? profile?.email}</span>
-      </h1>
-      <p className="mt-2 text-muted-foreground">
-        Agenția: <span className="font-semibold text-foreground">{agencyName || "—"}</span>
-      </p>
+    <main className="min-h-screen">
+      <section className="section-navy px-4 py-16 md:py-20">
+        <div className="mx-auto max-w-7xl">
+          <h1 className="font-serif text-4xl tracking-normal">
+            Bună, <span className="text-primary">{profile?.full_name ?? profile?.email}</span>
+          </h1>
+          <p className="mt-2 text-muted-foreground">
+            Agenția: <span className="font-semibold text-foreground">{agencyName || "—"}</span>
+          </p>
+        </div>
+      </section>
 
-      <div className="mt-10 grid gap-6 md:grid-cols-3">
-        <FeatureCard to="/banca" icon={<Wallet className="h-6 w-6" />} title="Bancă" desc="Gestionează creditele Horizons și vezi istoricul tranzacțiilor." />
-        <FeatureCard to="/magazin" icon={<Sparkles className="h-6 w-6" />} title="Magazin" desc="Cheltuie creditele Horizons pe titluri, scutiri și cosmetice." />
-        <FeatureCard to="/profil" icon={<GraduationCap className="h-6 w-6" />} title="Profil" desc="Profilul tău academic și informații despre agenție." />
-      </div>
+      <section className="section-cream px-4 py-16 md:py-20">
+        <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-3">
+          <FeatureCard to="/banca" icon={<Wallet className="h-6 w-6" />} title="Bancă" desc="Gestionează creditele Horizons și vezi istoricul tranzacțiilor." />
+          <FeatureCard to="/magazin" icon={<Sparkles className="h-6 w-6" />} title="Magazin" desc="Cheltuie creditele Horizons pe titluri, scutiri și cosmetice." />
+          <FeatureCard to="/profil" icon={<GraduationCap className="h-6 w-6" />} title="Profil" desc="Profilul tău academic și informații despre agenție." />
+        </div>
+      </section>
     </main>
   );
 }

@@ -5,4 +5,7 @@
 - [x] Separate Auth identity from anonymous Gamification requests and audit explicit user IDs.
 - [x] Verify client isolation and document external RPC/security limitations: eight tests pass; preview requests use the data anon key. Real sign-in/protected actions require an external session; RPC signatures and verified server authorization remain externally managed and unverified.
 - [x] Apply the Dark Academia palette, typography and controls across every visual surface.
+- [x] Add reusable navy/cream alternating section themes with automatic contrast adaptation.
+- [x] Apply full-width alternating sections to existing multi-section pages while keeping navigation and footer dark; single-screen structures remain intact.
+- [x] Verify public desktop/mobile rendering, exact section colors, dark tab bars, card/button contrast and overflow; eight regression tests pass. Signed-in-only layouts remain unverified without an external session; no data/auth logic changed.
 - [x] Verify desktop/mobile public pages, game tabs, gold hover glow, mobile menu and fixture lightbox; eight regression tests pass. Authenticated staff screens remain unverified without an external session; no data/auth logic changed.

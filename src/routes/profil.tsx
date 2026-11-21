@@ -76,22 +76,25 @@ function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto max-w-7xl px-6 py-12 md:py-16">
-        {/* Header */}
-        <header className="border-b border-border pb-8 mb-10">
-          <p className="font-sans text-xs uppercase tracking-[0.35em] text-primary mb-3">
-            Arena Registry
-          </p>
-          <h1 className="font-serif text-4xl md:text-5xl text-foreground">My Profile</h1>
-          <p className="mt-3 font-sans text-base text-muted-foreground max-w-2xl">
-            Manage your gladiator identity, agency standing, and arena privileges.
-          </p>
-        </header>
+    <main className="min-h-screen">
+      <section className="section-navy px-6 py-16 md:py-20">
+        <div className="mx-auto max-w-7xl">
+          <header className="border-b border-border bg-transparent pb-8">
+            <p className="font-sans text-xs uppercase tracking-[0.35em] text-primary mb-3">
+              Arena Registry
+            </p>
+            <h1 className="font-serif text-4xl md:text-5xl text-foreground">My Profile</h1>
+            <p className="mt-3 font-sans text-base text-muted-foreground max-w-2xl">
+              Manage your gladiator identity, agency standing, and arena privileges.
+            </p>
+          </header>
+        </div>
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-[250px_1fr] gap-10">
+      <section className="section-cream px-6 py-16 md:py-20">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 md:grid-cols-[250px_1fr]">
           {/* Sidebar */}
-          <aside className="space-y-1">
+          <aside className="dark-surface space-y-1">
             {TABS.map(({ key, label, Icon }) => {
               const isActive = activeTab === key;
               return (
@@ -140,8 +143,8 @@ function ProfilePage() {
             {activeTab === "hub" && <EcosystemHub />}
           </section>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
 

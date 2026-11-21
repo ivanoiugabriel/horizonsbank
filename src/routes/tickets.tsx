@@ -146,21 +146,21 @@ function TicketsPage() {
   if (!session) return <main className="min-h-[70vh] bg-surface-bar px-4 py-24 text-center"><h1 className="font-serif text-4xl text-primary">Tichete</h1><p className="mt-3 text-sm text-muted-foreground">Autentifică-te pentru a trimite și vedea tichetele tale.</p></main>;
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-16">
-        <header className="mb-8">
-          <p className="font-sans text-[10px] uppercase tracking-[0.35em] text-primary">Centrul de suport Arena</p>
-          <h1 className="font-serif mt-2  text-4xl text-foreground sm:text-5xl">Tichete</h1>
-        </header>
+    <main className="min-h-screen">
+      <section className="section-navy px-4 py-16 sm:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl">
+          <header className="mb-8 bg-transparent">
+            <p className="font-sans text-[10px] uppercase tracking-[0.35em] text-primary">Centrul de suport Arena</p>
+            <h1 className="font-serif mt-2 text-4xl text-foreground sm:text-5xl">Tichete</h1>
+          </header>
 
-        <nav className="flex flex-wrap gap-3 border-b border-border pb-5" aria-label="Secțiuni tichete">
-          <GoldTab active={pageTab === "report"} onClick={() => setPageTab("report")}>Raportează</GoldTab>
-          {isStaff && <GoldTab active={pageTab === "management"} onClick={() => setPageTab("management")}>Management Tichete</GoldTab>}
-        </nav>
+          <nav className="dark-surface flex flex-wrap gap-3 border-b border-border bg-surface-bar px-4 pb-5 pt-4" aria-label="Secțiuni tichete">
+            <GoldTab active={pageTab === "report"} onClick={() => setPageTab("report")}>Raportează</GoldTab>
+            {isStaff && <GoldTab active={pageTab === "management"} onClick={() => setPageTab("management")}>Management Tichete</GoldTab>}
+          </nav>
 
-        {pageTab === "report" ? (
-          <>
-            <section className="pt-8">
+          {pageTab === "report" && (
+            <div className="pt-8">
               <div className="flex flex-wrap gap-3">
                 <GoldTab active={reportTab === "bug"} onClick={() => setReportTab("bug")}>Raportare problemă</GoldTab>
                 <GoldTab active={reportTab === "student"} onClick={() => setReportTab("student")}>Raportare student</GoldTab>
@@ -208,17 +208,23 @@ function TicketsPage() {
                   </Button>
                 </div>
               </div>
-            </section>
+            </div>
+          )}
+        </div>
+      </section>
 
-            <section className="mt-12">
-              <div className="mb-4 flex items-end justify-between border-b border-border pb-4"><div><p className="text-[10px] uppercase tracking-[0.25em] text-primary">Istoric personal</p><h2 className="font-serif mt-1  text-2xl text-foreground">Tichetele mele</h2></div><span className="font-sans text-sm text-text-tertiary">{tickets.length}</span></div>
+      <section className="section-cream px-4 py-16 sm:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl">
+          {pageTab === "report" ? (
+            <div>
+              <div className="mb-4 flex items-end justify-between border-b border-border pb-4"><div><p className="text-[10px] uppercase tracking-[0.25em] text-primary">Istoric personal</p><h2 className="font-serif mt-1 text-2xl text-foreground">Tichetele mele</h2></div><span className="font-sans text-sm text-text-tertiary">{tickets.length}</span></div>
               <div className="overflow-hidden border border-border">
-                {loading ? <LoadingSpinner /> : tickets.length === 0 ? <EmptyState icon={ShieldCheck} title="Dosarul tău este curat." description="Felicitări! Nu ai nicio abatere înregistrată în ecosistem." /> : <ul className="divide-y divide-white/10">{tickets.map((ticket) => <li key={ticket.id} className="flex flex-col gap-3 bg-card px-4 py-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="truncate font-sans text-foreground">{ticket.title || "Tichet"}</p><p className="mt-1 text-xs text-text-tertiary">{ticket.category ?? "Fără categorie"} · {new Date(ticket.created_at).toLocaleString("ro-RO")}</p></div><StatusBadge status={ticket.status} /></li>)}</ul>}
+                {loading ? <LoadingSpinner /> : tickets.length === 0 ? <EmptyState icon={ShieldCheck} title="Dosarul tău este curat." description="Felicitări! Nu ai nicio abatere înregistrată în ecosistem." /> : <ul className="divide-y divide-divider">{tickets.map((ticket) => <li key={ticket.id} className="flex flex-col gap-3 bg-card px-4 py-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="truncate font-sans text-foreground">{ticket.title || "Tichet"}</p><p className="mt-1 text-xs text-text-tertiary">{ticket.category ?? "Fără categorie"} · {new Date(ticket.created_at).toLocaleString("ro-RO")}</p></div><StatusBadge status={ticket.status} /></li>)}</ul>}
               </div>
-            </section>
-          </>
-        ) : <TicketManager embedded />}
-      </div>
+            </div>
+          ) : <TicketManager embedded />}
+        </div>
+      </section>
     </main>
   );
 }

@@ -267,7 +267,9 @@ function MagazinPage() {
   const locked = profile?.approval_status !== "approved";
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
+    <main className="min-h-screen">
+      <section className="section-navy px-4 py-16 md:py-20">
+        <div className="mx-auto max-w-6xl">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-serif flex items-center gap-2 text-3xl font-bold tracking-normal">
@@ -298,8 +300,13 @@ function MagazinPage() {
         </Card>
       )}
 
+        </div>
+      </section>
+
+      <section className="section-cream px-4 py-16 md:py-20">
+        <div className="mx-auto max-w-6xl">
       {isAdmin && (
-        <div className="mt-6">
+        <div className="mb-6">
           <AddShopItemForm onCreated={loadAll} />
         </div>
       )}
@@ -373,7 +380,7 @@ function MagazinPage() {
                         />
                       )}
                       <Button
-                        className="w-full bg-primary text-foreground hover:bg-muted"
+                        className="w-full bg-primary text-primary-foreground hover:bg-primary-hover"
                         disabled={owned || outOfStock || !canAfford || locked || busy === item.id}
                         onClick={() => handleBuy(item)}
                       >
@@ -585,6 +592,8 @@ function MagazinPage() {
           )}
         </TabsContent>
       </Tabs>
+        </div>
+      </section>
     </main>
   );
 }

@@ -88,6 +88,18 @@
   --input: rgba(198, 163, 87, 0.22);
   --ring: #C6A357;
   --overlay: #071526;
+  --divider: rgba(198, 163, 87, 0.22);
+  --input-fill: var(--surface-bar);
+  --section-cream: #F1E7D6;
+  --section-cream-card: #FAF6EE;
+  --section-cream-heading: #071526;
+  --section-cream-body: #0B1F36;
+  --section-cream-muted: #183D66;
+  --section-cream-subtle: #334155;
+  --section-cream-hover: #E8DECA;
+  --section-cream-border: rgba(198, 163, 87, 0.4);
+  --section-cream-divider: rgba(198, 163, 87, 0.35);
+  --section-cream-destructive: #7F1D1D;
   --chart-1: #C6A357;
   --chart-2: #1D4ED8;
   --chart-3: #C5CEDB;
@@ -113,6 +125,14 @@
   --color-text-tertiary: var(--text-tertiary);
   --color-accent-badge: var(--accent-badge);
   --color-overlay: var(--overlay);
+  --color-divider: var(--divider);
+  --color-section-cream: var(--section-cream);
+  --color-section-cream-card: var(--section-cream-card);
+  --color-section-cream-heading: var(--section-cream-heading);
+  --color-section-cream-body: var(--section-cream-body);
+  --color-section-cream-muted: var(--section-cream-muted);
+  --color-section-cream-subtle: var(--section-cream-subtle);
+  --color-section-cream-hover: var(--section-cream-hover);
   --color-midnight: var(--card);
   --color-midnight-deep: var(--surface-bar);
   --color-gold: var(--primary);
@@ -133,7 +153,7 @@ html { color-scheme: dark; }
   p, span, button, input, textarea, select, table, label, time { font-family: var(--font-sans); }
   p.font-serif { font-family: var(--font-serif); }
   input:not([type=checkbox]):not([type=radio]), textarea, select {
-    background-color: var(--surface-bar); color: var(--foreground); border-color: var(--input);
+    background-color: var(--input-fill); color: var(--foreground); border-color: var(--input);
   }
   input::placeholder, textarea::placeholder { color: var(--text-tertiary); opacity: 1; }
   input:focus-visible, textarea:focus-visible, select:focus-visible { outline-color: var(--primary); border-color: var(--primary); }
@@ -142,6 +162,58 @@ html { color-scheme: dark; }
   th { color: var(--muted-foreground); }
   tr { transition: background-color 180ms ease; }
   tbody tr:hover { background-color: var(--muted); }
+}
+
+/* Editorial sections: navy odd sections, monogram cream even sections. */
+@layer components {
+  .section-navy,
+  .dark-surface,
+  .section-cream :where(.bg-surface-bar, .bg-accent-badge, [role="tablist"], [role="dialog"]) {
+    --background: #0B1F36;
+    --foreground: #F1E7D6;
+    --card: #112E4E;
+    --card-foreground: #F1E7D6;
+    --muted: #183D66;
+    --muted-foreground: #C5CEDB;
+    --text-tertiary: #8A9BB0;
+    --accent: #183D66;
+    --accent-foreground: #F1E7D6;
+    --border: rgba(198, 163, 87, 0.22);
+    --divider: rgba(198, 163, 87, 0.22);
+    --input-fill: var(--surface-bar);
+    color: var(--foreground);
+  }
+
+  .section-navy {
+    background-color: var(--background);
+  }
+
+  .section-cream {
+    --background: var(--section-cream);
+    --foreground: var(--section-cream-body);
+    --card: var(--section-cream-card);
+    --card-foreground: var(--section-cream-heading);
+    --muted: var(--section-cream-hover);
+    --muted-foreground: var(--section-cream-muted);
+    --text-tertiary: var(--section-cream-subtle);
+    --accent: var(--section-cream-hover);
+    --accent-foreground: var(--section-cream-heading);
+    --border: var(--section-cream-border);
+    --divider: var(--section-cream-divider);
+    --input-fill: var(--section-cream-card);
+    --destructive: var(--section-cream-destructive);
+    --destructive-foreground: var(--section-cream-card);
+    background-color: var(--section-cream);
+    color: var(--section-cream-body);
+  }
+
+  .section-cream :is(h1, h2, h3, h4, h5, h6):not(.text-primary):not(.text-primary-foreground):not(.text-muted-foreground) {
+    color: var(--section-cream-heading);
+  }
+
+  .section-cream .bg-card {
+    color: var(--card-foreground);
+  }
 }
 
 /* Shared visual contracts for legacy custom controls as well as shadcn. */

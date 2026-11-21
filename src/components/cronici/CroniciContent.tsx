@@ -21,7 +21,7 @@ export function CroniciContent() {
 
   return (
     <>
-      <div className="mb-6 flex w-full flex-row gap-6 overflow-x-auto border-b border-border">
+      <div className="dark-surface mb-6 flex w-full flex-row gap-6 overflow-x-auto border-b border-border bg-surface-bar px-4">
         {tabs.map(([k, l]) => (
           <Button variant="ghost" key={k} onClick={() => setTab(k)} className={`-mb-[1px] whitespace-nowrap bg-transparent pb-4 text-sm font-semibold uppercase tracking-widest transition-colors ${tab === k ? "border-b-2 border-primary text-primary" : "border-b-2 border-transparent text-muted-foreground hover:text-muted-foreground"}`}>{l}</Button>
         ))}

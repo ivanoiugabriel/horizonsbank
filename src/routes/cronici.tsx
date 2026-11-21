@@ -17,10 +17,14 @@ export const Route = createFileRoute("/cronici")({
 
 function CroniciPage() {
   return (
-    <main>
-      <section className="min-h-screen px-4 py-12">
+    <main className="min-h-screen">
+      <section className="section-navy px-4 py-16 md:py-20">
         <div className="mx-auto max-w-6xl">
-          <h1 className="font-serif mb-8 text-4xl text-primary">Cronici</h1>
+          <h1 className="font-serif text-4xl text-primary">Cronici</h1>
+        </div>
+      </section>
+      <section className="section-cream px-4 py-16 md:py-20">
+        <div className="mx-auto max-w-6xl">
           <CroniciContent />
         </div>
       </section>
