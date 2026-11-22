@@ -9,3 +9,5 @@
 - [x] Apply full-width alternating sections to existing multi-section pages while keeping navigation and footer dark; single-screen structures remain intact.
 - [x] Verify public desktop/mobile rendering, exact section colors, dark tab bars, card/button contrast and overflow; eight regression tests pass. Signed-in-only layouts remain unverified without an external session; no data/auth logic changed.
 - [x] Verify desktop/mobile public pages, game tabs, gold hover glow, mobile menu and fixture lightbox; eight regression tests pass. Authenticated staff screens remain unverified without an external session; no data/auth logic changed.
+- [x] Add inverted navy/cream hover states with automatic child-text contrast for cards, rows, clickable surfaces and secondary buttons.
+- [x] Verify hover backgrounds, border/text contrast, nested controls, 300ms transitions and unchanged gold CTAs on desktop and mobile; eight regression tests pass.

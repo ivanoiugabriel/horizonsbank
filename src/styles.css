@@ -227,6 +227,61 @@ html { color-scheme: dark; }
   [role=tablist] { background-color: var(--surface-bar); }
 }
 
+/* Interactive surfaces invert with their editorial section, including child text tokens. */
+@layer components {
+  .section-navy :is(.bg-card, li.bg-muted, li.bg-secondary, li.bg-accent, li.bg-accent-badge, tbody tr, a.bg-secondary, button.bg-secondary, [role="button"].bg-secondary, a.bg-muted, button.bg-muted, [role="button"].bg-muted),
+  .dark-surface :is(.bg-card, li.bg-muted, li.bg-secondary, li.bg-accent, li.bg-accent-badge, tbody tr, a.bg-secondary, button.bg-secondary, [role="button"].bg-secondary, a.bg-muted, button.bg-muted, [role="button"].bg-muted),
+  .section-cream :is(.bg-card, li.bg-muted, li.bg-secondary, li.bg-accent, li.bg-accent-badge, tbody tr, a.bg-secondary, button.bg-secondary, [role="button"].bg-secondary, a.bg-muted, button.bg-muted, [role="button"].bg-muted) {
+    transition: all 300ms ease-out !important;
+  }
+
+  .section-navy :is(.bg-card, li.bg-muted, li.bg-secondary, li.bg-accent, li.bg-accent-badge, tbody tr, a.bg-secondary, button.bg-secondary, [role="button"].bg-secondary, a.bg-muted, button.bg-muted, [role="button"].bg-muted):hover,
+  .dark-surface :is(.bg-card, li.bg-muted, li.bg-secondary, li.bg-accent, li.bg-accent-badge, tbody tr, a.bg-secondary, button.bg-secondary, [role="button"].bg-secondary, a.bg-muted, button.bg-muted, [role="button"].bg-muted):hover {
+    --foreground: #071526;
+    --card-foreground: #071526;
+    --secondary-foreground: #071526;
+    --accent-foreground: #071526;
+    --muted-foreground: #0B1F36;
+    --text-tertiary: #183D66;
+    background-color: var(--section-cream) !important;
+    border-color: var(--primary) !important;
+    color: var(--foreground);
+  }
+
+  .section-cream :is(.bg-card, li.bg-muted, li.bg-secondary, li.bg-accent, li.bg-accent-badge, tbody tr, a.bg-secondary, button.bg-secondary, [role="button"].bg-secondary, a.bg-muted, button.bg-muted, [role="button"].bg-muted):hover {
+    --foreground: #F1E7D6;
+    --card-foreground: #F1E7D6;
+    --secondary-foreground: #F1E7D6;
+    --accent-foreground: #F1E7D6;
+    --muted-foreground: #C5CEDB;
+    --text-tertiary: #C5CEDB;
+    --section-cream-heading: #F1E7D6;
+    background-color: #112E4E !important;
+    border-color: var(--primary) !important;
+    color: var(--foreground);
+  }
+
+  .section-navy :is(.bg-card, li.bg-muted, li.bg-secondary, li.bg-accent, li.bg-accent-badge, tbody tr):hover :is(.bg-card, .bg-secondary, .bg-muted, .bg-accent):not(:hover),
+  .dark-surface :is(.bg-card, li.bg-muted, li.bg-secondary, li.bg-accent, li.bg-accent-badge, tbody tr):hover :is(.bg-card, .bg-secondary, .bg-muted, .bg-accent):not(:hover) {
+    --foreground: #F1E7D6;
+    --card-foreground: #F1E7D6;
+    --secondary-foreground: #F1E7D6;
+    --accent-foreground: #F1E7D6;
+    --muted-foreground: #C5CEDB;
+    --text-tertiary: #8A9BB0;
+  }
+
+  .section-cream :is(.bg-card, li.bg-muted, li.bg-secondary, li.bg-accent, li.bg-accent-badge, tbody tr):hover :is(.bg-card, .bg-secondary, .bg-muted, .bg-accent):not(:hover) {
+    --foreground: #0B1F36;
+    --card-foreground: #071526;
+    --secondary-foreground: #F1E7D6;
+    --accent-foreground: #071526;
+    --muted-foreground: #183D66;
+    --text-tertiary: #334155;
+    --section-cream-heading: #071526;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
