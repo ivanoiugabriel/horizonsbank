@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase, authClient, type Profile } from "@/lib/supabase";
+import { SESSION_KEY, clearLocalSession, markSessionStartIfMissing, redirectToPortal } from "@/lib/ssoSession";
 
 let ssoSessionPromise: Promise<unknown> | null = null;
 let hasSsoTokens = false;
@@ -11,8 +12,12 @@ if (typeof window !== "undefined") {
   const accessToken = params?.get("access_token");
   const refreshToken = params?.get("refresh_token");
 
+  const query = new URLSearchParams(window.location.search);
+  const code = query.get("code");
+
   if (accessToken && refreshToken) {
     hasSsoTokens = true;
+    try { localStorage.setItem(SESSION_KEY, Date.now().toString()); } catch { /* ignore */ }
     // Clear the hash immediately so the URL looks clean while setSession resolves.
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
     ssoSessionPromise = authClient.auth
@@ -20,6 +25,15 @@ if (typeof window !== "undefined") {
       .then(({ error }) => {
         if (error) console.error("Failed to establish SSO session:", error);
       });
+  } else if (code) {
+    hasSsoTokens = true;
+    query.delete("code");
+    const qs = query.toString();
+    window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : ""));
+    ssoSessionPromise = authClient.auth.exchangeCodeForSession(code).then(({ error }) => {
+      if (error) console.error("Failed to exchange SSO code:", error);
+      else { try { localStorage.setItem(SESSION_KEY, Date.now().toString()); } catch { /* ignore */ } }
+    });
   }
 }
 
@@ -122,6 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data: sub } = authClient.auth.onAuthStateChange((_e, s) => {
       setSession(s);
+      if (s) markSessionStartIfMissing();
       if (s?.user) setTimeout(() => loadProfile(s.user.id), 0);
       else setProfile(null);
     });
@@ -171,7 +186,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { error: error?.message ?? null };
     },
     signOut: async () => {
-      await authClient.auth.signOut();
+      await authClient.auth.signOut({ scope: "local" }).catch(() => undefined);
+      clearLocalSession();
+      setSession(null);
+      setProfile(null);
+      redirectToPortal(false);
     },
   };
 

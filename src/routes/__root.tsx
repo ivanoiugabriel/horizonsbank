@@ -15,6 +15,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MaintenanceGate } from "@/components/MaintenanceGate";
 import { PortalPresenceTracker } from "@/components/PortalPresenceTracker";
+import { SsoGuard } from "@/components/SsoGuard";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -127,6 +128,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <PortalPresenceTracker />
+        <SsoGuard>
         <MaintenanceGate>
           <div className="flex min-h-screen flex-col bg-background text-foreground">
             <Header />
@@ -136,6 +138,7 @@ function RootComponent() {
             <Footer />
           </div>
         </MaintenanceGate>
+        </SsoGuard>
         <Toaster theme="dark" richColors />
       </AuthProvider>
     </QueryClientProvider>
