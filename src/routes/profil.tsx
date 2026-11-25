@@ -118,7 +118,6 @@ function ProfilePage() {
             <Button variant="ghost"
               onClick={async () => {
                 await signOut();
-                navigate({ to: "/" });
               }}
               className="flex w-full items-center gap-3 border-l-2 border-transparent px-4 py-3 text-left font-sans text-sm uppercase tracking-[0.15em] text-primary transition-colors hover:bg-accent-badge"
             >

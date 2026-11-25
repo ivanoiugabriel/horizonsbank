@@ -13,12 +13,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
+import { redirectToPortalSignIn } from "@/lib/ssoSession";
 
 const UNIVERSITY_URL = "https://horizons-university.lovable.app";
 const ARENA_URL = "https://horizons-arena.lovable.app";
 const PORTAL_URL = "https://horizons-portal.lovable.app";
 const TCG_URL = "https://horizons-cardgame.lovable.app";
-const AUTH_SITE_URL = "https://horizons-auth.lovable.app";
 
 const GLOBAL_LINKS = [
   { label: "University", href: UNIVERSITY_URL, external: true, active: false },
@@ -28,9 +28,7 @@ const GLOBAL_LINKS = [
 ];
 
 function redirectToAuth() {
-  if (typeof window === "undefined") return;
-  const currentUrl = encodeURIComponent(window.location.href);
-  window.location.href = `${AUTH_SITE_URL}?return_url=${currentUrl}`;
+  redirectToPortalSignIn();
 }
 
 const LOCAL_LINKS: { to: string; label: string; exact?: boolean }[] = [

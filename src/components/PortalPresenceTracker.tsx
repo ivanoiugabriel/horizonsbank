@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { supabase, authClient } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
 import {
   HEARTBEAT_SECONDS,
@@ -39,8 +37,7 @@ function formatCountdown(totalSeconds: number): string {
  * app, and stays silent on any failure. Mounted once at the app root.
  */
 export function PortalPresenceTracker() {
-  const { session } = useAuth();
-  const navigate = useNavigate();
+  const { session, signOut } = useAuth();
   const userId = session?.user.id ?? null;
 
   const [warningOpen, setWarningOpen] = useState(false);
@@ -120,13 +117,8 @@ export function PortalPresenceTracker() {
       if (idleMs >= LOGOUT_AFTER_MS) {
         loggingOutRef.current = true;
         setWarningOpen(false);
-        void authClient
-          .auth.signOut({ scope: "local" })
-          .catch(() => undefined)
-          .finally(() => {
-            toast.error("Ai fost deconectat din cauza inactivității.");
-            void navigate({ to: "/" });
-          });
+        toast.error("Ai fost deconectat din cauza inactivității.");
+        void signOut();
         return;
       }
 
@@ -140,7 +132,7 @@ export function PortalPresenceTracker() {
     }, 1000);
 
     return () => clearInterval(check);
-  }, [userId, navigate]);
+  }, [userId, signOut]);
 
   const handleImHere = () => {
     markActivity();

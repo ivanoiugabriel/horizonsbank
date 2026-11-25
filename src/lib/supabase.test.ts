@@ -30,10 +30,10 @@ test("Gamification uses only its own anon key, never the Auth session", async ()
     const payload = JSON.parse(Buffer.from(key.split(".")[1], "base64url").toString());
     assert.equal(payload.ref, "aeylraqrtzbszduphcer");
     assert.equal(payload.role, "anon");
-    assert.equal((await supabase.auth.getSession()).data.session, null);
-    assert.equal(Reflect.get(supabase.auth, "persistSession"), false);
-    assert.equal(Reflect.get(supabase.auth, "autoRefreshToken"), false);
-    assert.equal(Reflect.get(supabase.auth, "detectSessionInUrl"), false);
+    const dataAuth = Reflect.get(supabase, "auth") as object;
+    assert.equal(Reflect.get(dataAuth, "persistSession"), false);
+    assert.equal(Reflect.get(dataAuth, "autoRefreshToken"), false);
+    assert.equal(Reflect.get(dataAuth, "detectSessionInUrl"), false);
   } finally {
     globalThis.fetch = originalFetch;
     authClient.auth.getSession = originalGetSession;

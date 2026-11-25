@@ -11,3 +11,6 @@
 - [x] Verify desktop/mobile public pages, game tabs, gold hover glow, mobile menu and fixture lightbox; eight regression tests pass. Authenticated staff screens remain unverified without an external session; no data/auth logic changed.
 - [x] Add inverted navy/cream hover states with automatic child-text contrast for cards, rows, clickable surfaces and secondary buttons.
 - [x] Verify hover backgrounds, border/text contrast, nested controls, 300ms transitions and unchanged gold CTAs on desktop and mobile; eight regression tests pass.
+- [x] Enforce local-only SSO sign-out and consistent portal redirects across desktop/mobile menus, profile, ban screen, inactivity and eight-hour expiry.
+- [x] Harden hash/query callback processing and failed-refresh recovery with local cleanup, forced re-authentication and duplicate-redirect prevention.
+- [x] Verify zero Data Client auth calls, clean build and 12 passing tests; browser fixtures confirm local logout scope, header sign-in, 403 callback recovery and selective storage cleanup. Real external portal/account behavior was not exercised.

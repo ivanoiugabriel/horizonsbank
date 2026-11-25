@@ -1,7 +1,9 @@
 export const AUTH_PORTAL_URL = "https://horizons-auth.lovable.app";
 export const SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
 export const SESSION_KEY = "horizons_app_session_started_at";
+export const APP_SESSION_KEY = "horizons_app_session";
 const AUTH_STORAGE_KEY = "horizons-auth";
+let portalRedirectStarted = false;
 
 /** Pure rule: true when the local app session is missing or older than 8h. */
 export function isSessionExpired(startedAt: number, now: number): boolean {
@@ -29,6 +31,7 @@ export function getSessionStartedAt(): number {
 export function clearLocalSession(): void {
   try {
     localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(APP_SESSION_KEY);
     for (const k of Object.keys(localStorage)) {
       if (k === AUTH_STORAGE_KEY || k.startsWith(AUTH_STORAGE_KEY + "-") || (k.startsWith("sb-") && k.includes("auth-token"))) {
         localStorage.removeItem(k);
@@ -37,7 +40,24 @@ export function clearLocalSession(): void {
   } catch { /* ignore */ }
 }
 
-export function redirectToPortal(withPath = true): void {
-  const target = withPath ? window.location.origin + window.location.pathname : window.location.origin;
-  window.location.replace(`${AUTH_PORTAL_URL}/?redirect_uri=${encodeURIComponent(target)}`);
+export function buildPortalRedirectUrl(returnUrl: string, forceReauth = false): string {
+  const params = new URLSearchParams();
+  if (forceReauth) params.set("force_reauth", "1");
+  params.set("redirect_uri", returnUrl);
+  return `${AUTH_PORTAL_URL}/?${params.toString()}`;
+}
+
+function currentReturnUrl(withPath: boolean): string {
+  return withPath ? window.location.origin + window.location.pathname : window.location.origin;
+}
+
+export function redirectToPortal(withPath = true, forceReauth = false): void {
+  if (portalRedirectStarted) return;
+  portalRedirectStarted = true;
+  window.location.replace(buildPortalRedirectUrl(currentReturnUrl(withPath), forceReauth));
+}
+
+/** Sign-in uses navigation rather than replacement so the portal can return normally. */
+export function redirectToPortalSignIn(): void {
+  window.location.href = buildPortalRedirectUrl(currentReturnUrl(true));
 }

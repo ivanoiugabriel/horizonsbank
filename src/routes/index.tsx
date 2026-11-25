@@ -5,8 +5,7 @@ import { AgencySelect } from "@/components/AgencySelect";
 import { GraduationCap, Wallet, Sparkles, ShieldCheck, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-
-const AUTH_SITE_URL = "https://horizons-auth.lovable.app";
+import { redirectToPortalSignIn } from "@/lib/ssoSession";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -23,9 +22,7 @@ export const Route = createFileRoute("/")({
 });
 
 function redirectToAuth() {
-  if (typeof window === "undefined") return;
-  const currentUrl = encodeURIComponent(window.location.href);
-  window.location.href = `${AUTH_SITE_URL}?return_url=${currentUrl}`;
+  redirectToPortalSignIn();
 }
 
 function Home() {

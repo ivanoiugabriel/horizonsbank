@@ -10,7 +10,7 @@ import {
 const PUBLIC_PATHS = ["/terms", "/privacy", "/forgot-password", "/update-password"];
 
 export function SsoGuard({ children }: { children: ReactNode }) {
-  const { session, loading, isOptimisticallyLoggingIn } = useAuth();
+  const { session, loading, isOptimisticallyLoggingIn, signOut } = useAuth();
   const { pathname } = useLocation();
   const isPublic = PUBLIC_PATHS.includes(pathname);
   const redirecting = useRef(false);
@@ -18,24 +18,26 @@ export function SsoGuard({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (pending || isPublic) return;
-    const go = () => {
+    const goToSignIn = () => {
       if (redirecting.current) return;
       redirecting.current = true;
       clearLocalSession();
       redirectToPortal(true);
     };
     if (!session) {
-      if (!hasSsoCallbackParams()) go();
+      if (!hasSsoCallbackParams()) goToSignIn();
       return;
     }
     markSessionStartIfMissing();
     const check = () => {
-      if (isSessionExpired(getSessionStartedAt(), Date.now())) go();
+      if (!isSessionExpired(getSessionStartedAt(), Date.now()) || redirecting.current) return;
+      redirecting.current = true;
+      void signOut();
     };
     check();
     const id = setInterval(check, 60_000);
     return () => clearInterval(id);
-  }, [pending, session, isPublic]);
+  }, [pending, session, isPublic, signOut]);
 
   if (isPublic) return <>{children}</>;
   if (pending || !session) {

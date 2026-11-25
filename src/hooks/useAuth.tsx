@@ -1,39 +1,64 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase, authClient, type Profile } from "@/lib/supabase";
 import { SESSION_KEY, clearLocalSession, markSessionStartIfMissing, redirectToPortal } from "@/lib/ssoSession";
 
-let ssoSessionPromise: Promise<unknown> | null = null;
+let ssoSessionPromise: Promise<void> | null = null;
 let hasSsoTokens = false;
+let recoveringAuthFailure = false;
+
+async function recoverFromAuthFailure(): Promise<void> {
+  if (recoveringAuthFailure) return;
+  recoveringAuthFailure = true;
+  await authClient.auth.signOut({ scope: "local" }).catch(() => undefined);
+  clearLocalSession();
+  redirectToPortal(true, true);
+}
 
 if (typeof window !== "undefined") {
-  const hash = window.location.hash;
-  const params = hash.startsWith("#") ? new URLSearchParams(hash.slice(1)) : null;
-  const accessToken = params?.get("access_token");
-  const refreshToken = params?.get("refresh_token");
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const queryParams = new URLSearchParams(window.location.search);
+  const accessToken = hashParams.get("access_token") ?? queryParams.get("access_token");
+  const refreshToken = hashParams.get("refresh_token") ?? queryParams.get("refresh_token");
+  const code = queryParams.get("code") ?? hashParams.get("code");
 
-  const query = new URLSearchParams(window.location.search);
-  const code = query.get("code");
+  if (accessToken || refreshToken || code) {
+    hasSsoTokens = true;
+    // Remove credentials before asynchronous processing or React re-renders.
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
 
   if (accessToken && refreshToken) {
-    hasSsoTokens = true;
-    try { localStorage.setItem(SESSION_KEY, Date.now().toString()); } catch { /* ignore */ }
-    // Clear the hash immediately so the URL looks clean while setSession resolves.
-    window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    ssoSessionPromise = authClient.auth
-      .setSession({ access_token: accessToken, refresh_token: refreshToken })
-      .then(({ error }) => {
-        if (error) console.error("Failed to establish SSO session:", error);
-      });
+    ssoSessionPromise = (async () => {
+      try {
+        const { data, error } = await authClient.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+        if (error || !data.session) {
+          await recoverFromAuthFailure();
+          return;
+        }
+        try { localStorage.setItem(SESSION_KEY, Date.now().toString()); } catch { /* ignore */ }
+      } catch {
+        await recoverFromAuthFailure();
+      }
+    })();
   } else if (code) {
-    hasSsoTokens = true;
-    query.delete("code");
-    const qs = query.toString();
-    window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : ""));
-    ssoSessionPromise = authClient.auth.exchangeCodeForSession(code).then(({ error }) => {
-      if (error) console.error("Failed to exchange SSO code:", error);
-      else { try { localStorage.setItem(SESSION_KEY, Date.now().toString()); } catch { /* ignore */ } }
-    });
+    ssoSessionPromise = (async () => {
+      try {
+        const { data, error } = await authClient.auth.exchangeCodeForSession(code);
+        if (error || !data.session) {
+          await recoverFromAuthFailure();
+          return;
+        }
+        try { localStorage.setItem(SESSION_KEY, Date.now().toString()); } catch { /* ignore */ }
+      } catch {
+        await recoverFromAuthFailure();
+      }
+    })();
+  } else if (accessToken || refreshToken) {
+    ssoSessionPromise = recoverFromAuthFailure();
   }
 }
 
@@ -56,6 +81,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [isOptimisticallyLoggingIn, setIsOptimisticallyLoggingIn] = useState(hasSsoTokens);
+  const intentionalLocalSignOut = useRef(false);
+  const hadSession = useRef(false);
 
   const loadProfile = async (uid: string) => {
     // Sequential fetches — no relational joins (FK-restricted, they fail silently).
@@ -134,31 +161,66 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
 
-    const { data: sub } = authClient.auth.onAuthStateChange((_e, s) => {
-      setSession(s);
-      if (s) markSessionStartIfMissing();
-      if (s?.user) setTimeout(() => loadProfile(s.user.id), 0);
+    const { data: sub } = authClient.auth.onAuthStateChange((event, nextSession) => {
+      if (recoveringAuthFailure) return;
+      if (event === "TOKEN_REFRESHED" && !nextSession) {
+        void recoverFromAuthFailure();
+        return;
+      }
+      if (event === "SIGNED_OUT" && hadSession.current && !intentionalLocalSignOut.current) {
+        void recoverFromAuthFailure();
+        return;
+      }
+
+      hadSession.current = Boolean(nextSession);
+      setSession(nextSession);
+      if (nextSession) markSessionStartIfMissing();
+      if (nextSession?.user) setTimeout(() => loadProfile(nextSession.user.id), 0);
       else setProfile(null);
     });
 
     const initializeSession = async () => {
-      await ssoSessionPromise;
-      const { data } = await authClient.auth.getSession();
+      let initialSession: Session | null;
+      try {
+        await ssoSessionPromise;
+        const { data, error } = await authClient.auth.getSession();
+        if (error) throw error;
+        initialSession = data.session;
+      } catch {
+        await recoverFromAuthFailure();
+        if (active) {
+          setLoading(false);
+          setIsOptimisticallyLoggingIn(false);
+        }
+        return;
+      }
+
       if (!active) return;
-      setSession(data.session);
-      if (data.session?.user) await loadProfile(data.session.user.id);
+      hadSession.current = Boolean(initialSession);
+      setSession(initialSession);
+      if (initialSession?.user) await loadProfile(initialSession.user.id);
       if (active) {
         setLoading(false);
         setIsOptimisticallyLoggingIn(false);
       }
     };
 
-    initializeSession();
+    void initializeSession();
 
     return () => {
       active = false;
       sub.subscription.unsubscribe();
     };
+  }, []);
+
+  const signOut = useCallback(async () => {
+    intentionalLocalSignOut.current = true;
+    await authClient.auth.signOut({ scope: "local" }).catch(() => undefined);
+    clearLocalSession();
+    hadSession.current = false;
+    setSession(null);
+    setProfile(null);
+    redirectToPortal(true);
   }, []);
 
   const value: AuthCtx = {
@@ -185,13 +247,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       return { error: error?.message ?? null };
     },
-    signOut: async () => {
-      await authClient.auth.signOut({ scope: "local" }).catch(() => undefined);
-      clearLocalSession();
-      setSession(null);
-      setProfile(null);
-      redirectToPortal(false);
-    },
+    signOut,
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
