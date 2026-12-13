@@ -1,3 +1,4 @@
+import { lookupRoleCatalog } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
@@ -69,13 +70,12 @@ function AdminDashboard() {
     if (authLoading) return;
     if (!user) { setChecking(false); return; }
     (async () => {
-      const { data: roleRow } = await supabase.from("user_roles").select("role, agency_id").eq("user_id", user.id).maybeSingle();
-      const role = (roleRow?.role as string | undefined)?.toLowerCase() ?? "";
-      let level = 0;
-      if (role) {
-        const { data: cat } = await supabase.from("roles_catalog").select("hierarchy_level").eq("role_id", role).maybeSingle();
-        level = typeof cat?.hierarchy_level === "number" ? cat.hierarchy_level : FALLBACK_LEVELS[role] ?? 0;
-      }
+      const { data: roleRow, error: roleErr } = await supabase.from("user_roles").select("role, agency_id").eq("user_id", user.id).eq("approval_status", "approved").limit(1).maybeSingle();
+      if (roleErr) console.error("admin: user_roles error", roleErr);
+      const rawRole = (roleRow?.role as string | undefined) ?? "";
+      const role = rawRole.toLowerCase();
+      const cat = await lookupRoleCatalog(rawRole || undefined);
+      const level = cat.level || (FALLBACK_LEVELS[role] ?? 0);
       setCtx({ level, agencyId: (roleRow?.agency_id as string | null) ?? null, userId: user.id });
       setChecking(false);
     })();

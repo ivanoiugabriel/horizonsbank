@@ -1,3 +1,4 @@
+import { requireSignIn } from "@/lib/ssoSession";
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -47,7 +48,7 @@ export function CronicaLightbox({ story, onClose }: { story: Cronica; onClose: (
 
   const vote = useMutation({
     mutationFn: async () => {
-      if (!uid) throw new Error("Autentifică-te pentru a vota.");
+      if (!requireSignIn(uid)) throw new Error("Autentifică-te pentru a vota.");
       const { error } = await supabase.rpc("increment_cronica_votes", { p_cronica_id: story.id, p_user_id: uid });
       if (error) throw error;
     },

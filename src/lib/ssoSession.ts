@@ -57,6 +57,13 @@ export function redirectToPortal(withPath = true, forceReauth = false): void {
   window.location.replace(buildPortalRedirectUrl(currentReturnUrl(withPath), forceReauth));
 }
 
+/** Redirects guests to the portal; returns true when the caller may proceed. */
+export function requireSignIn(userId: string | null | undefined): boolean {
+  if (userId) return true;
+  if (typeof window !== "undefined") redirectToPortalSignIn();
+  return false;
+}
+
 /** Sign-in uses navigation rather than replacement so the portal can return normally. */
 export function redirectToPortalSignIn(): void {
   window.location.href = buildPortalRedirectUrl(currentReturnUrl(true));

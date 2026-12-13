@@ -254,9 +254,9 @@ function UserWidget() {
     return (
       <Button variant="ghost"
         onClick={redirectToAuth}
-        className="inline-flex rounded-sm border border-border px-3 py-1.5 text-xs font-medium uppercase tracking-widest text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+        className="inline-flex rounded-sm border border-primary bg-primary px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary-foreground transition-colors hover:bg-primary-hover hover:text-primary-foreground hover:shadow-primary-glow"
       >
-        Sign In
+        Autentificare
       </Button>
     );
   }
@@ -358,9 +358,9 @@ function MobileAuthAction({ onNavigate }: { onNavigate: () => void }) {
           onNavigate();
           redirectToAuth();
         }}
-        className="block w-full rounded-sm border border-border py-2 text-center whitespace-nowrap font-sans text-sm uppercase tracking-[0.2em] text-primary hover:bg-primary hover:text-primary-foreground"
+        className="block w-full rounded-sm border border-primary bg-primary py-2 text-center whitespace-nowrap font-sans text-sm font-semibold uppercase tracking-[0.2em] text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground"
       >
-        Sign In
+        Autentificare
       </Button>
     );
   }

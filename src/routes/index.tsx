@@ -2,9 +2,7 @@ import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { AgencySelect } from "@/components/AgencySelect";
-import { GraduationCap, Wallet, Sparkles, ShieldCheck, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { GraduationCap, Wallet, Sparkles, Loader2 } from "lucide-react";
 import { redirectToPortalSignIn } from "@/lib/ssoSession";
 
 export const Route = createFileRoute("/")({
@@ -37,61 +35,43 @@ function Home() {
     );
   }
 
-  if (!session) return <SsoLanding />;
+  if (!session) return <Dashboard />;
   if (session && profile && (!profile.agency_id || !profile.full_name)) return <AgencySelect />;
 
   return <Dashboard />;
 }
 
-function SsoLanding() {
-  return (
-    <div className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center px-6 py-20 text-center text-foreground">
-      <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-sm border border-border bg-card text-primary">
-        <ShieldCheck className="h-6 w-6" />
-      </div>
-      <p className="font-sans text-[10px] uppercase tracking-[0.4em] text-primary">Horizons Ecosystem</p>
-      <h1 className="font-serif mt-3  text-4xl md:text-5xl">
-        Bine ai venit la <span className="text-primary">Horizons Profile</span>
-      </h1>
-      <p className="mt-4 max-w-md text-sm text-muted-foreground">
-        Conectează-te o singură dată în portalul Horizons Auth pentru a accesa Profile, Arena, University și Card Game.
-      </p>
-      <Button variant="ghost"
-        onClick={redirectToAuth}
-        className="mt-8 inline-flex items-center gap-2 rounded-sm border border-border bg-primary px-6 py-3 font-sans text-xs uppercase tracking-[0.3em] text-primary-foreground transition-colors hover:bg-primary-hover hover:shadow-primary-glow"
-      >
-        Sign In with Horizons SSO
-      </Button>
-    </div>
-  );
-}
-
 function Dashboard() {
-  const { profile } = useAuth();
-  const [agencyName, setAgencyName] = useState<string>("");
-
-  useEffect(() => {
-    if (!profile?.agency_id) return;
-    supabase
-      .from("agency")
-      .select("code, name")
-      .eq("id", profile.agency_id)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data) setAgencyName(`${data.code} — ${data.name}`);
-      });
-  }, [profile?.agency_id]);
+  const { profile, session } = useAuth();
+  const agencyName = profile?.agency ? `${profile.agency.code} — ${profile.agency.name}` : "";
 
   return (
     <main className="min-h-screen">
       <section className="section-navy px-4 py-16 md:py-20">
         <div className="mx-auto max-w-7xl">
-          <h1 className="font-serif text-4xl tracking-normal">
-            Bună, <span className="text-primary">{profile?.full_name ?? profile?.email}</span>
-          </h1>
-          <p className="mt-2 text-muted-foreground">
-            Agenția: <span className="font-semibold text-foreground">{agencyName || "—"}</span>
-          </p>
+          {session ? (
+            <>
+              <h1 className="font-serif text-4xl tracking-normal">
+                Bună, <span className="text-primary">{profile?.full_name ?? profile?.email}</span>
+              </h1>
+              <p className="mt-2 text-muted-foreground">
+                Agenția: <span className="font-semibold text-foreground">{agencyName || "—"}</span>
+                {profile?.role_display_name ? <> · Rol: <span className="font-semibold text-foreground">{profile.role_display_name}</span></> : null}
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 className="font-serif text-4xl tracking-normal">
+                Bine ai venit în <span className="text-primary">Horizons Arena</span>
+              </h1>
+              <p className="mt-2 text-muted-foreground">
+                Explorează clasamentul, magazinul și jocurile. Autentifică-te pentru a câștiga credite.
+              </p>
+              <Button onClick={redirectToAuth} className="mt-6 bg-primary text-primary-foreground hover:bg-primary-hover">
+                Autentificare
+              </Button>
+            </>
+          )}
         </div>
       </section>
 

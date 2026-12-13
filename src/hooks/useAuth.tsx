@@ -62,6 +62,33 @@ if (typeof window !== "undefined") {
   }
 }
 
+/** roles_catalog lookup by exact role_id, then lowercase; never throws. */
+export async function lookupRoleCatalog(role: string | undefined): Promise<{ level: number; displayName: string | null }> {
+  if (!role) return { level: 0, displayName: null };
+  for (const id of Array.from(new Set([role, role.toLowerCase()]))) {
+    const { data, error } = await supabase
+      .from("roles_catalog")
+      .select("role_id, hierarchy_level, display_name")
+      .eq("role_id", id)
+      .maybeSingle();
+    if (error) console.error("roles_catalog lookup error", error);
+    if (data) return { level: Number(data.hierarchy_level) || 0, displayName: (data.display_name as string | null) ?? null };
+  }
+  console.warn("roles_catalog: no entry for role", role);
+  return { level: 0, displayName: null };
+}
+
+/** Agency lookup tolerant of `agency` / `agencies` table naming; never throws. */
+export async function lookupAgency(id: string | undefined): Promise<Record<string, unknown> | null> {
+  if (!id) return null;
+  for (const table of ["agency", "agencies"]) {
+    const { data, error } = await supabase.from(table).select("*").eq("id", id).maybeSingle();
+    if (error) { console.error(`${table} lookup error`, error); continue; }
+    if (data) return data as Record<string, unknown>;
+  }
+  return null;
+}
+
 type AuthCtx = {
   user: User | null;
   session: Session | null;
@@ -93,23 +120,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle();
     if (profileErr) console.error("loadProfile: profiles error", profileErr);
 
-    const { data: roleData, error: roleErr } = await supabase
+    // user_roles holds role + agency_id. Prefer the approved row; fall back to any row
+    // so pending applicants still reach the agency-selection flow.
+    let { data: roleData, error: roleErr } = await supabase
       .from("user_roles")
       .select("user_id, role, approval_status, agency_id")
       .eq("user_id", uid)
+      .eq("approval_status", "approved")
+      .limit(1)
       .maybeSingle();
-    if (roleErr) console.error("loadProfile: user_roles error", roleErr);
-
-    let agencyRow: Record<string, unknown> | null = null;
-    if (roleData?.agency_id) {
-      const { data, error } = await supabase
-        .from("agency")
-        .select("*")
-        .eq("id", roleData.agency_id)
+    if (roleErr) console.error("loadProfile: user_roles (approved) error", roleErr);
+    if (!roleData) {
+      const res = await supabase
+        .from("user_roles")
+        .select("user_id, role, approval_status, agency_id")
+        .eq("user_id", uid)
+        .limit(1)
         .maybeSingle();
-      if (error) console.error("loadProfile: agency error", error);
-      agencyRow = data as Record<string, unknown> | null;
+      if (res.error) console.error("loadProfile: user_roles error", res.error);
+      roleData = res.data;
     }
+
+    const catalog = await lookupRoleCatalog(roleData?.role as string | undefined);
+    const agencyRow = await lookupAgency(roleData?.agency_id as string | undefined);
 
     const { data: wallet, error: walletErr } = await supabase
       .from("arena_wallets")
@@ -136,6 +169,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       avatar_url: (p.avatar_url as string | null) ?? null,
       created_at: (p.created_at as string) ?? new Date().toISOString(),
       role: ((r.role as Profile["role"]) ?? "student") as Profile["role"],
+      hierarchy_level: catalog.level,
+      role_display_name: catalog.displayName,
       approval_status: (r.approval_status as Profile["approval_status"]) ?? "pending",
       is_banned: Boolean(r.is_banned),
       banned_until: (r.banned_until as string | null) ?? null,

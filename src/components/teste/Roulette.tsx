@@ -1,3 +1,4 @@
+import { requireSignIn } from "@/lib/ssoSession";
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
@@ -64,6 +65,7 @@ export function Roulette() {
   }, []);
 
   const spin = async () => {
+    if (!requireSignIn(user?.id)) return;
     if (!user || spinning || prizes.length === 0) return;
     setSpinning(true);
 

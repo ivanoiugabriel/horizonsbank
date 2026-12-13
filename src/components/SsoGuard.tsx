@@ -7,17 +7,21 @@ import {
   isSessionExpired, markSessionStartIfMissing, redirectToPortal,
 } from "@/lib/ssoSession";
 
-const PUBLIC_PATHS = ["/terms", "/privacy", "/forgot-password", "/update-password"];
+/** Only these routes require identity; everything else is publicly browsable. */
+const PROTECTED_PREFIXES = ["/banca", "/bank", "/admin", "/profil", "/tickets", "/settings", "/billing"];
+export function isProtectedPath(pathname: string): boolean {
+  return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
+}
 
 export function SsoGuard({ children }: { children: ReactNode }) {
   const { session, loading, isOptimisticallyLoggingIn, signOut } = useAuth();
   const { pathname } = useLocation();
-  const isPublic = PUBLIC_PATHS.includes(pathname);
+  const isPublic = !isProtectedPath(pathname);
   const redirecting = useRef(false);
   const pending = loading || isOptimisticallyLoggingIn;
 
   useEffect(() => {
-    if (pending || isPublic) return;
+    if (pending) return;
     const goToSignIn = () => {
       if (redirecting.current) return;
       redirecting.current = true;
@@ -25,7 +29,7 @@ export function SsoGuard({ children }: { children: ReactNode }) {
       redirectToPortal(true);
     };
     if (!session) {
-      if (!hasSsoCallbackParams()) goToSignIn();
+      if (!isPublic && !hasSsoCallbackParams()) goToSignIn();
       return;
     }
     markSessionStartIfMissing();
@@ -39,7 +43,7 @@ export function SsoGuard({ children }: { children: ReactNode }) {
     return () => clearInterval(id);
   }, [pending, session, isPublic, signOut]);
 
-  if (isPublic) return <>{children}</>;
+  if (isPublic && !(hasSsoCallbackParams() && pending)) return <>{children}</>;
   if (pending || !session) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
