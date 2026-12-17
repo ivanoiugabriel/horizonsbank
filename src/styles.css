@@ -285,3 +285,52 @@ html { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Bank card palette: fixed official colors, independent of section inversion. */
+:root {
+  --bank-card-gold: #C6A357;
+  --bank-card-cream: #F1E7D6;
+  --bank-classic-start: #112E4E;
+  --bank-classic-end: #0B1F36;
+  --bank-red-start: #5A0000;
+  --bank-red-end: #2E0000;
+  --bank-red-glow: #FF4E4E;
+  --bank-blue-start: #001933;
+  --bank-blue-end: #0B1F36;
+  --bank-blue-glow: #61B2FF;
+  --bank-green-start: #11380C;
+  --bank-green-end: #081E06;
+  --bank-green-glow: #389B2B;
+  --bank-yellow-start: #312201;
+  --bank-yellow-end: #1B1300;
+  --bank-yellow-glow: #FFB209;
+  --bank-card-shadow: 0 16px 40px rgba(7, 21, 38, 0.28);
+}
+.bank-credit-card {
+  --bank-start: var(--bank-classic-start);
+  --bank-end: var(--bank-classic-end);
+  --bank-glow: var(--bank-card-gold);
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  height: 14rem;
+  overflow: hidden;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: linear-gradient(125deg, var(--bank-start), var(--bank-end));
+  color: var(--bank-card-cream);
+  box-shadow: var(--bank-card-shadow);
+  transition: background 300ms, box-shadow 300ms;
+}
+.bank-credit-card[data-sector="red"] { --bank-start: var(--bank-red-start); --bank-end: var(--bank-red-end); --bank-glow: var(--bank-red-glow); }
+.bank-credit-card[data-sector="blue"] { --bank-start: var(--bank-blue-start); --bank-end: var(--bank-blue-end); --bank-glow: var(--bank-blue-glow); }
+.bank-credit-card[data-sector="green"] { --bank-start: var(--bank-green-start); --bank-end: var(--bank-green-end); --bank-glow: var(--bank-green-glow); }
+.bank-credit-card[data-sector="yellow"] { --bank-start: var(--bank-yellow-start); --bank-end: var(--bank-yellow-end); --bank-glow: var(--bank-yellow-glow); }
+.bank-card-gold { color: var(--bank-card-gold); }
+.bank-card-orbit { position: absolute; width: 16rem; height: 16rem; border: 1px solid var(--border); border-radius: 50%; right: -5rem; top: -6rem; }
+.bank-credit-card[data-glow="true"] .bank-card-orbit { background: var(--bank-glow); opacity: 0.12; filter: blur(30px); }
+.bank-action { color: var(--primary); background: var(--card); }
+.bank-action:hover { color: var(--section-cream-body); background: var(--section-cream); border-color: var(--primary); }
+.bank-select { width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.65rem; color: var(--foreground); background: var(--input-fill); font-family: var(--font-sans); font-size: 0.875rem; }
+.bank-select:focus { outline: 2px solid var(--primary); outline-offset: 2px; }

@@ -1,16 +1,5 @@
-- [x] Add Cronici creator dashboard and approved-only contest opt-in.
-- [x] Add public contest leaderboard and social lightbox with likes, votes, comments, reports, shares and views.
-- [x] Verify live behavior and document any external-service blockers.
-- [x] Apply required package security update.
-- [x] Separate Auth identity from anonymous Gamification requests and audit explicit user IDs.
-- [x] Verify client isolation and document external RPC/security limitations: eight tests pass; preview requests use the data anon key. Real sign-in/protected actions require an external session; RPC signatures and verified server authorization remain externally managed and unverified.
-- [x] Apply the Dark Academia palette, typography and controls across every visual surface.
-- [x] Add reusable navy/cream alternating section themes with automatic contrast adaptation.
-- [x] Apply full-width alternating sections to existing multi-section pages while keeping navigation and footer dark; single-screen structures remain intact.
-- [x] Verify public desktop/mobile rendering, exact section colors, dark tab bars, card/button contrast and overflow; eight regression tests pass. Signed-in-only layouts remain unverified without an external session; no data/auth logic changed.
-- [x] Verify desktop/mobile public pages, game tabs, gold hover glow, mobile menu and fixture lightbox; eight regression tests pass. Authenticated staff screens remain unverified without an external session; no data/auth logic changed.
-- [x] Add inverted navy/cream hover states with automatic child-text contrast for cards, rows, clickable surfaces and secondary buttons.
-- [x] Verify hover backgrounds, border/text contrast, nested controls, 300ms transitions and unchanged gold CTAs on desktop and mobile; eight regression tests pass.
-- [x] Enforce local-only SSO sign-out and consistent portal redirects across desktop/mobile menus, profile, ban screen, inactivity and eight-hour expiry.
-- [x] Harden hash/query callback processing and failed-refresh recovery with local cleanup, forced re-authentication and duplicate-redirect prevention.
-- [x] Verify zero Data Client auth calls, clean build and 12 passing tests; browser fixtures confirm local logout scope, header sign-in, 403 callback recovery and selective storage cleanup. Real external portal/account behavior was not exercised.
+- [x] Add centered bank action bar and accessible Romanian dialogs.
+- [x] Add official sector/agency card designer with per-user theme persistence.
+- [x] Add recipient search and clearly separated HC simulations with validation.
+- [x] Verify bank dialogs, themes, mobile layout and regression tests.
+- [x] Use simulation-only HC flows as confirmed by the user; real wallet and ledger writes remain disabled.

@@ -3,9 +3,11 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase, type Transaction } from "@/lib/supabase";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Lock, Wallet, Wifi } from "lucide-react";
+import { Lock, Wallet } from "lucide-react";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { EmptyState } from "@/components/EmptyState";
+import { BankActions } from "@/components/BankActions";
+import { BankCreditCard } from "@/components/BankCreditCard";
 
 export const Route = createFileRoute("/banca")({
   head: () => ({
@@ -23,6 +25,22 @@ export const Route = createFileRoute("/banca")({
 
 function BancaPage() {
   const { user, session, profile, loading } = useAuth();
+  const [theme, setTheme] = useState("classic");
+  const [simulation, setSimulation] = useState<{ delta: number; txs: Transaction[] }>({ delta: 0, txs: [] });
+  const [storageError, setStorageError] = useState(false);
+  useEffect(() => {
+    setSimulation({ delta: 0, txs: [] });
+    setTheme("classic");
+    if (!user?.id) return;
+    try { setTheme(localStorage.getItem(`horizons_card_theme_${user.id}`) ?? "classic"); }
+    catch { setStorageError(true); }
+  }, [user?.id]);
+  function saveTheme(value: string) {
+    setTheme(value);
+    if (!user?.id) return;
+    try { localStorage.setItem(`horizons_card_theme_${user.id}`, value); setStorageError(false); }
+    catch { setStorageError(true); }
+  }
   const [txs, setTxs] = useState<Transaction[]>([]);
   const [txLoading, setTxLoading] = useState(true);
   const [txError, setTxError] = useState<string | null>(null);
@@ -60,9 +78,16 @@ function BancaPage() {
           <p className="mt-1 text-muted-foreground">Contul tău digital de credite studențești.</p>
 
           <div className="mt-8 flex justify-center">
-            <CreditCard locked={locked} profile={profile} />
+            <BankCreditCard locked={locked} theme={theme} balance={profile?.credits ?? 0} name={profile?.full_name ?? profile?.email ?? "Student"} agencyCode={profile?.agency_code ?? "—"} />
           </div>
 
+          {!locked && <BankActions theme={theme} setTheme={saveTheme} balance={(profile?.credits ?? 0) + simulation.delta} onSimulate={(delta, transaction) => setSimulation((prev) => ({ delta: prev.delta + delta, txs: [transaction, ...prev.txs] }))} />}
+          {storageError && <p role="status" className="mt-4 text-center text-sm text-muted-foreground">Tema este aplicată, dar nu poate fi salvată pe acest dispozitiv.</p>}
+          {simulation.txs.length > 0 && <div className="mx-auto mt-5 max-w-lg rounded-lg border border-border p-4 text-center text-sm">
+            <p>Mod demonstrativ • Sold simulat: {(profile?.credits ?? 0) + simulation.delta} HC</p>
+            <p className="mt-1 text-muted-foreground">Cardul afișează soldul real. Niciun portofel real nu a fost modificat.</p>
+            <button type="button" className="mt-2 text-primary underline" onClick={() => setSimulation({ delta: 0, txs: [] })}>Resetează simularea</button>
+          </div>}
           {locked && (
             <Card className="mt-8 border-border bg-accent-badge">
               <CardContent className="flex items-center gap-3 p-5">
@@ -85,6 +110,7 @@ function BancaPage() {
                 <CardDescription>Toate creditele câștigate și cheltuite.</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
+                {simulation.txs.length > 0 && <div className="border-b border-border p-5"><h3 className="font-serif">Istoric simulat — nesalvat</h3><ul className="mt-2 space-y-2">{simulation.txs.map((tx) => <li key={tx.id} className="flex justify-between gap-4 text-sm"><span>{tx.description}</span><span className="shrink-0 font-bold">{tx.amount > 0 ? "+" : ""}{tx.amount} HC</span></li>)}</ul></div>}
                 {txLoading ? (
                   <LoadingSpinner />
                 ) : txError ? (
@@ -142,68 +168,3 @@ function BancaPage() {
   );
 }
 
-function CreditCard({
-  locked,
-  profile,
-}: {
-  locked: boolean;
-  profile: { full_name: string | null; email: string; credits: number; agency_id: string | null } | null;
-}) {
-  const [agencyCode, setAgencyCode] = useState<string>("—");
-  useEffect(() => {
-    if (!profile?.agency_id) return;
-    supabase
-      .from("agency")
-      .select("code")
-      .eq("id", profile.agency_id)
-      .maybeSingle()
-      .then(({ data }) => data && setAgencyCode(data.code));
-  }, [profile?.agency_id]);
-
-  return (
-    <div
-      className={`relative h-56 w-full max-w-md overflow-hidden rounded-2xl p-6 shadow-2xl transition-all duration-500 ${
-        locked
-          ? "bg-gradient-to-br from-foreground to-foreground grayscale"
-          : "bg-gradient-to-br from-foreground via-foreground to-foreground"
-      }`}
-    >
-      <div
-        className={`absolute -right-20 -top-20 h-56 w-56 rounded-full blur-3xl ${
-          locked ? "bg-card" : "bg-card"
-        }`}
-      />
-      <div className="relative flex h-full flex-col justify-between">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className={`text-xs uppercase tracking-widest ${locked ? "text-foreground" : "text-primary"}`}>
-              Mine Horizons
-            </p>
-            <p className="mt-1 text-sm font-medium text-muted-foreground">Credite Horizons</p>
-          </div>
-          <Wifi className={`h-6 w-6 rotate-90 ${locked ? "text-foreground" : "text-primary"}`} />
-        </div>
-        <div>
-          <p className={`text-3xl font-bold ${locked ? "text-foreground" : "text-foreground"}`}>
-            {locked ? "•••• ••••" : `${profile?.credits ?? 0} HC`}
-          </p>
-        </div>
-        <div className="flex items-end justify-between">
-          <div>
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Titular</p>
-            <p className="text-sm font-medium text-muted-foreground">
-              {profile?.full_name ?? profile?.email ?? "Student"}
-            </p>
-          </div>
-          <p
-            className={`font-sans text-sm font-semibold ${
-              locked ? "text-foreground" : "text-primary"
-            }`}
-          >
-            {agencyCode}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
