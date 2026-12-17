@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BancaRouteImport } from './routes/banca'
+import { Route as BankRouteImport } from './routes/bank'
 import { Route as BillingRouteImport } from './routes/billing'
 import { Route as ClasamentRouteImport } from './routes/clasament'
 import { Route as CroniciRouteImport } from './routes/cronici'
@@ -39,6 +40,11 @@ const AdminRoute = AdminRouteImport.update({
 const BancaRoute = BancaRouteImport.update({
   id: '/banca',
   path: '/banca',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BankRoute = BankRouteImport.update({
+  id: '/bank',
+  path: '/bank',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BillingRoute = BillingRouteImport.update({
@@ -111,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/banca': typeof BancaRoute
+  '/bank': typeof BankRoute
   '/billing': typeof BillingRoute
   '/clasament': typeof ClasamentRoute
   '/cronici': typeof CroniciRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/banca': typeof BancaRoute
+  '/bank': typeof BankRoute
   '/billing': typeof BillingRoute
   '/clasament': typeof ClasamentRoute
   '/cronici': typeof CroniciRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/banca': typeof BancaRoute
+  '/bank': typeof BankRoute
   '/billing': typeof BillingRoute
   '/clasament': typeof ClasamentRoute
   '/cronici': typeof CroniciRoute
@@ -168,6 +177,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/banca'
+    | '/bank'
     | '/billing'
     | '/clasament'
     | '/cronici'
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/banca'
+    | '/bank'
     | '/billing'
     | '/clasament'
     | '/cronici'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/banca'
+    | '/bank'
     | '/billing'
     | '/clasament'
     | '/cronici'
@@ -223,6 +235,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   BancaRoute: typeof BancaRoute
+  BankRoute: typeof BankRoute
   BillingRoute: typeof BillingRoute
   ClasamentRoute: typeof ClasamentRoute
   CroniciRoute: typeof CroniciRoute
@@ -259,6 +272,13 @@ declare module '@tanstack/react-router' {
       path: '/banca'
       fullPath: '/banca'
       preLoaderRoute: typeof BancaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bank': {
+      id: '/bank'
+      path: '/bank'
+      fullPath: '/bank'
+      preLoaderRoute: typeof BankRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/billing': {
@@ -359,6 +379,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   BancaRoute: BancaRoute,
+  BankRoute: BankRoute,
   BillingRoute: BillingRoute,
   ClasamentRoute: ClasamentRoute,
   CroniciRoute: CroniciRoute,
