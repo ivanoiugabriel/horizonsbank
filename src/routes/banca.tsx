@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase, type Transaction } from "@/lib/supabase";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,6 +8,7 @@ import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { EmptyState } from "@/components/EmptyState";
 import { BankActions } from "@/components/BankActions";
 import { BankCreditCard } from "@/components/BankCreditCard";
+import { describeError } from "@/lib/toast";
 
 export const Route = createFileRoute("/banca")({
   head: () => ({
@@ -24,12 +25,12 @@ export const Route = createFileRoute("/banca")({
 });
 
 function BancaPage() {
-  const { user, session, profile, loading } = useAuth();
+  const { user, session, profile, loading, refreshProfile } = useAuth();
   const [theme, setTheme] = useState("classic");
-  const [simulation, setSimulation] = useState<{ delta: number; txs: Transaction[] }>({ delta: 0, txs: [] });
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [storageError, setStorageError] = useState(false);
   useEffect(() => {
-    setSimulation({ delta: 0, txs: [] });
+    setWalletBalance(null);
     setTheme("classic");
     if (!user?.id) return;
     try { setTheme(localStorage.getItem(`horizons_card_theme_${user.id}`) ?? "classic"); }
@@ -45,24 +46,36 @@ function BancaPage() {
   const [txLoading, setTxLoading] = useState(true);
   const [txError, setTxError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!user) return;
+  const refreshBank = useCallback(async () => {
+    if (!user?.id) return;
     setTxLoading(true);
     setTxError(null);
-    supabase
-      .from("arena_transactions")
-      .select("id, user_id, amount, description, type, created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .then(({ data, error }) => {
-        if (error) {
-          console.error("[banca] failed to load transactions:", error);
-          setTxError(error.message);
-        }
-        setTxs((data as Transaction[]) ?? []);
-        setTxLoading(false);
-      });
+    try {
+      const wallet = await supabase.from("arena_wallets").select("credits").eq("user_id", user.id).maybeSingle();
+      const ledger = await supabase.from("arena_transactions")
+        .select("id, user_id, amount, description, type, created_at")
+        .eq("user_id", user.id).order("created_at", { ascending: false });
+      if (!wallet.error) setWalletBalance(Number(wallet.data?.credits ?? 0));
+      if (!ledger.error) setTxs((ledger.data as Transaction[]) ?? []);
+      if (wallet.error) throw wallet.error;
+      if (ledger.error) throw ledger.error;
+    } catch (failure) {
+      const text = describeError(failure);
+      setTxError(text);
+      throw new Error(text);
+    } finally { setTxLoading(false); }
   }, [user?.id]);
+
+  useEffect(() => {
+    void refreshBank().catch(() => undefined);
+  }, [refreshBank]);
+
+  async function refreshAfterOperation() {
+    // Refresh shared header/profile state even if the bank's own reload fails.
+    try { await refreshBank(); }
+    finally { await refreshProfile(); }
+  }
+  const balance = walletBalance ?? profile?.credits ?? 0;
 
   if (loading) return <LoadingSpinner />;
   if (!session)
@@ -78,16 +91,11 @@ function BancaPage() {
           <p className="mt-1 text-muted-foreground">Contul tău digital de credite studențești.</p>
 
           <div className="mt-8 flex justify-center">
-            <BankCreditCard locked={locked} theme={theme} balance={profile?.credits ?? 0} name={profile?.full_name ?? profile?.email ?? "Student"} agencyCode={profile?.agency_code ?? "—"} />
+            <BankCreditCard locked={locked} theme={theme} balance={balance} name={profile?.full_name ?? profile?.email ?? "Student"} agencyCode={profile?.agency_code ?? "—"} />
           </div>
 
-          {!locked && <BankActions theme={theme} setTheme={saveTheme} balance={(profile?.credits ?? 0) + simulation.delta} onSimulate={(delta, transaction) => setSimulation((prev) => ({ delta: prev.delta + delta, txs: [transaction, ...prev.txs] }))} />}
+          {!locked && <BankActions theme={theme} setTheme={saveTheme} balance={balance} onSuccess={refreshAfterOperation} />}
           {storageError && <p role="status" className="mt-4 text-center text-sm text-muted-foreground">Tema este aplicată, dar nu poate fi salvată pe acest dispozitiv.</p>}
-          {simulation.txs.length > 0 && <div className="mx-auto mt-5 max-w-lg rounded-lg border border-border p-4 text-center text-sm">
-            <p>Mod demonstrativ • Sold simulat: {(profile?.credits ?? 0) + simulation.delta} HC</p>
-            <p className="mt-1 text-muted-foreground">Cardul afișează soldul real. Niciun portofel real nu a fost modificat.</p>
-            <button type="button" className="mt-2 text-primary underline" onClick={() => setSimulation({ delta: 0, txs: [] })}>Resetează simularea</button>
-          </div>}
           {locked && (
             <Card className="mt-8 border-border bg-accent-badge">
               <CardContent className="flex items-center gap-3 p-5">
@@ -110,7 +118,6 @@ function BancaPage() {
                 <CardDescription>Toate creditele câștigate și cheltuite.</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
-                {simulation.txs.length > 0 && <div className="border-b border-border p-5"><h3 className="font-serif">Istoric simulat — nesalvat</h3><ul className="mt-2 space-y-2">{simulation.txs.map((tx) => <li key={tx.id} className="flex justify-between gap-4 text-sm"><span>{tx.description}</span><span className="shrink-0 font-bold">{tx.amount > 0 ? "+" : ""}{tx.amount} HC</span></li>)}</ul></div>}
                 {txLoading ? (
                   <LoadingSpinner />
                 ) : txError ? (

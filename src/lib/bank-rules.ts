@@ -6,6 +6,30 @@ export function validateHcAmount(amount: number, balance?: number): string | nul
 
 export const canTopUpDirectly = (level: number) => level >= 95;
 
+export function bankRpcRequest(input: {
+  action: "add" | "send"; userId: string; level: number; amount: number;
+  balance: number; targetUserId?: string; username?: string; note: string;
+}) {
+  if (!input.userId) throw new Error("Conectează-te pentru a efectua operațiunea.");
+  if (input.action === "add" && !canTopUpDirectly(input.level)) {
+    throw new Error("Adăugările manuale de HC necesită autorizarea Rectorului / Prorectorului.");
+  }
+  const invalid = validateHcAmount(input.amount, input.action === "send" ? input.balance : undefined);
+  if (invalid) throw new Error(invalid);
+  if (input.action === "add") return {
+    name: "bank_admin_topup_hc",
+    args: { p_caller_id: input.userId, p_target_user: input.targetUserId ?? input.userId,
+      p_amount: input.amount, p_description: input.note.trim() },
+  };
+  if (!input.username?.trim()) throw new Error("Selectează un student cu username ca destinatar.");
+  if (input.targetUserId === input.userId) throw new Error("Nu poți transfera HC către tine.");
+  return {
+    name: "bank_transfer_hc_by_username",
+    args: { p_sender_id: input.userId, p_recipient_username: input.username,
+      p_amount: input.amount, p_note: input.note.trim() },
+  };
+}
+
 export const CARD_SECTORS = [
   { id: "classic", title: "IUH.Horizons Classic", agencies: [] },
   { id: "red", title: "Sectorul Roșu — Expresie și Energie", agencies: [

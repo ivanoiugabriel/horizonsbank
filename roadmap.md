@@ -1,5 +1,3 @@
-- [x] Add centered bank action bar and accessible Romanian dialogs.
-- [x] Add official sector/agency card designer with per-user theme persistence.
-- [x] Add recipient search and clearly separated HC simulations with validation.
-- [x] Verify bank dialogs, themes, mobile layout and regression tests.
-- [x] Use simulation-only HC flows as confirmed by the user; real wallet and ledger writes remain disabled.
+- [x] Replace HC simulations with the requested RPCs and permission-aware target selection.
+- [x] Refresh real wallet and ledger after successful operations, preserving card themes.
+- [x] Verify permission rules, RPC errors, live refresh and card designer regression.
