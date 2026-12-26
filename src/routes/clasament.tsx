@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Crown, Medal, Trophy, Users } from "lucide-react";
+import { leaderboardEligible, type AffiliationRole } from "@/lib/affiliation-rules";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,72 +43,31 @@ type LeaderboardRow = {
 const LEADERBOARD_QUERY_KEY = ["arena", "leaderboard"] as const;
 
 async function fetchLeaderboard(): Promise<LeaderboardRow[]> {
-  // Sursa de adevăr pentru sold este arena_wallets.credits.
-  const { data, error } = await supabase
-    .from("arena_wallets")
-    .select(
-      `
-        credits,
-        user_id,
-        profiles!inner (
-          username,
-          horizon_id
-        )
-      `,
-    )
-    .order("credits", { ascending: false })
-    .limit(50);
-
-  if (error) {
-    console.error("Clasament: interogare cu join eșuată", error);
-    throw new Error(error.message);
-  }
-
-  type ProfileJoin = { username?: string | null; horizon_id?: number | null };
-  type JoinRow = {
-    credits: number | null;
-    user_id: string;
-    // Un one-to-one poate veni ca obiect, iar uneori ca array.
-    profiles?: ProfileJoin | ProfileJoin[] | null;
-  };
-
-  const rows = ((data as unknown as JoinRow[]) ?? []).map((row) => {
-    const profileData = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
-
-    return {
-      user_id: row.user_id,
-      credits: Number(row.credits ?? 0),
-      username: profileData?.username ?? null,
-      horizon_id: profileData?.horizon_id ?? null,
-    };
-  });
-
-  // Dacă join-ul RLS nu returneazăProfiles, completăm secvențial din profiles.
-  if (rows.length > 0 && rows.every((row) => row.username === null && row.horizon_id === null)) {
-    const ids = rows.map((row) => row.user_id);
-    const { data: profileRows, error: profileErr } = await supabase
-      .from("profiles")
-      .select("user_id, username, horizon_id")
-      .in("user_id", ids);
-
-    if (profileErr) {
-      console.error("Clasament: completarea profilelor a eșuat", profileErr);
-    } else {
-      const byId = new Map(
-        ((profileRows as { user_id: string; username?: string | null; horizon_id?: number | null }[]) ?? []).map(
-          (p) => [p.user_id, p],
-        ),
-      );
-      for (const row of rows) {
-        const p = byId.get(row.user_id);
-        if (p) {
-          row.username = p.username ?? null;
-          row.horizon_id = p.horizon_id ?? null;
-        }
+  const rows: LeaderboardRow[] = [];
+  // Filter before taking the top 50: excluded high balances must not consume ranks.
+  for (let offset = 0; rows.length < 50; offset += 100) {
+    const { data: wallets, error } = await supabase.from("arena_wallets")
+      .select("user_id, credits").order("credits", { ascending: false }).order("user_id").range(offset, offset + 99);
+    if (error) throw new Error(error.message);
+    if (!wallets?.length) break;
+    const ids = wallets.map((w) => String(w.user_id));
+    const roles = await supabase.from("user_roles").select("*").in("user_id", ids).eq("approval_status", "approved");
+    if (roles.error) throw new Error(roles.error.message);
+    const byUser = new Map<string, AffiliationRole[]>();
+    for (const role of (roles.data ?? []) as AffiliationRole[]) byUser.set(role.user_id, [...(byUser.get(role.user_id) ?? []), role]);
+    const eligible = wallets.filter((w) => leaderboardEligible(byUser.get(String(w.user_id)) ?? []));
+    if (eligible.length) {
+      const profiles = await supabase.from("profiles").select("user_id, username, horizon_id").in("user_id", eligible.map((w) => String(w.user_id)));
+      if (profiles.error) throw new Error(profiles.error.message);
+      const byId = new Map((profiles.data ?? []).map((p) => [String(p.user_id), p]));
+      for (const w of eligible) {
+        const p = byId.get(String(w.user_id));
+        rows.push({ user_id: String(w.user_id), credits: Number(w.credits ?? 0), username: p?.username ?? null, horizon_id: p?.horizon_id ?? null });
+        if (rows.length === 50) break;
       }
     }
+    if (wallets.length < 100) break;
   }
-
   return rows;
 }
 

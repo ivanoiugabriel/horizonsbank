@@ -3,6 +3,9 @@ import type { Session, User } from "@supabase/supabase-js";
 import { supabase, authClient, type Profile } from "@/lib/supabase";
 import { SESSION_KEY, clearLocalSession, markSessionStartIfMissing, redirectToPortal } from "@/lib/ssoSession";
 
+import { loadHighestRole } from "@/lib/affiliations";
+import { affiliationLabel } from "@/lib/affiliation-rules";
+
 let ssoSessionPromise: Promise<void> | null = null;
 let hasSsoTokens = false;
 let recoveringAuthFailure = false;
@@ -120,28 +123,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle();
     if (profileErr) console.error("loadProfile: profiles error", profileErr);
 
-    // user_roles holds role + agency_id. Prefer the approved row; fall back to any row
-    // so pending applicants still reach the agency-selection flow.
-    let { data: roleData, error: roleErr } = await supabase
-      .from("user_roles")
-      .select("user_id, role, approval_status, agency_id")
-      .eq("user_id", uid)
-      .eq("approval_status", "approved")
-      .limit(1)
-      .maybeSingle();
-    if (roleErr) console.error("loadProfile: user_roles (approved) error", roleErr);
-    if (!roleData) {
-      const res = await supabase
-        .from("user_roles")
-        .select("user_id, role, approval_status, agency_id")
-        .eq("user_id", uid)
-        .limit(1)
-        .maybeSingle();
-      if (res.error) console.error("loadProfile: user_roles error", res.error);
+    let roleError: string | null = null;
+    let highest = null;
+    try { highest = await loadHighestRole(uid); }
+    catch (failure) { roleError = failure instanceof Error ? failure.message : "Rolurile nu au putut fi încărcate."; console.error(roleError); }
+    let roleData: Record<string, unknown> | null = highest;
+    if (!roleData && !roleError) {
+      const res = await supabase.from("user_roles").select("*").eq("user_id", uid).limit(1).maybeSingle();
+      if (res.error) { roleError = res.error.message; console.error(roleError); }
       roleData = res.data;
     }
-
-    const catalog = await lookupRoleCatalog(roleData?.role as string | undefined);
+    const catalog = { level: highest?.level ?? 0, displayName: highest?.displayName ?? null };
     const agencyRow = await lookupAgency(roleData?.agency_id as string | undefined);
 
     const { data: wallet, error: walletErr } = await supabase
@@ -170,12 +162,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       created_at: (p.created_at as string) ?? new Date().toISOString(),
       role: ((r.role as Profile["role"]) ?? "student") as Profile["role"],
       hierarchy_level: catalog.level,
+      role_resolution_error: roleError,
       role_display_name: catalog.displayName,
       approval_status: (r.approval_status as Profile["approval_status"]) ?? "pending",
       is_banned: Boolean(r.is_banned),
       banned_until: (r.banned_until as string | null) ?? null,
       agency_id: (r.agency_id as string | null) ?? null,
-      agency_name: (agencyRow?.name as string) ?? "Unassigned",
+      agency_name: affiliationLabel(highest, agencyRow?.name as string | null),
       agency_code: (agencyRow?.code as string) ?? "—",
       agency_sector: (agencyRow?.sector as string) ?? "—",
       sector: (agencyRow?.sector as string | null) ?? null,

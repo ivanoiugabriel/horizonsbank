@@ -1,4 +1,7 @@
-import { lookupRoleCatalog } from "@/hooks/useAuth";
+import { resolveRoles } from "@/lib/affiliations";
+import { highestApprovedRole, hasGlobalAffiliation, monthlyHc, indicativeEur, type AffiliationRole } from "@/lib/affiliation-rules";
+import { MonthlyPayroll } from "@/components/admin/MonthlyPayroll";
+import { AffiliationEditor } from "@/components/admin/AffiliationEditor";
 import { Button } from "@/components/ui/button";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
@@ -11,7 +14,7 @@ import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { EmptyState } from "@/components/EmptyState";
 import { TICKET_STATUS_CLASS, TICKET_STATUS_LABEL, type TicketRow, type TicketStatus } from "@/lib/tickets";
 import {
-  FALLBACK_LEVELS, MIN_STAFF_LEVEL, canAddDosar, canTransferHc, inScope, isGlobal, visibleTabs, type StaffTab,
+  MIN_STAFF_LEVEL, canAddDosar, canTransferHc, inScope, isGlobal, visibleTabs, type StaffTab,
 } from "@/lib/staff-rules";
 
 export const Route = createFileRoute("/admin")({
@@ -37,7 +40,7 @@ const TAB_LABEL: Record<StaffTab, string> = {
 };
 
 type Ctx = { level: number; agencyId: string | null; userId: string };
-type RoleRow = { user_id: string; role: string | null; agency_id: string | null };
+type RoleRow = AffiliationRole;
 
 const card = "rounded-md border border-border bg-card";
 const goldBtn = "inline-flex items-center gap-2 rounded-sm bg-primary px-3 py-1.5 font-sans text-[10px] uppercase tracking-[0.18em] text-primary-foreground hover:opacity-90 disabled:opacity-50";
@@ -61,25 +64,11 @@ async function namesByUser(ids: string[]) {
 }
 
 function AdminDashboard() {
-  const { user, loading: authLoading } = useAuth();
-  const [ctx, setCtx] = useState<Ctx | null>(null);
-  const [checking, setChecking] = useState(true);
+  const { user, profile, loading: authLoading } = useAuth();
   const [tab, setTab] = useState<StaffTab>("economie");
-
-  useEffect(() => {
-    if (authLoading) return;
-    if (!user) { setChecking(false); return; }
-    (async () => {
-      const { data: roleRow, error: roleErr } = await supabase.from("user_roles").select("role, agency_id").eq("user_id", user.id).eq("approval_status", "approved").limit(1).maybeSingle();
-      if (roleErr) console.error("admin: user_roles error", roleErr);
-      const rawRole = (roleRow?.role as string | undefined) ?? "";
-      const role = rawRole.toLowerCase();
-      const cat = await lookupRoleCatalog(rawRole || undefined);
-      const level = cat.level || (FALLBACK_LEVELS[role] ?? 0);
-      setCtx({ level, agencyId: (roleRow?.agency_id as string | null) ?? null, userId: user.id });
-      setChecking(false);
-    })();
-  }, [user, authLoading]);
+  const checking = false;
+  const ctx: Ctx | null = user && profile && !profile.role_resolution_error && profile.approval_status === "approved"
+    ? { level: profile.hierarchy_level ?? 0, agencyId: profile.agency_id, userId: user.id } : null;
 
   if (authLoading || checking) return <div className="min-h-[60vh] bg-background py-20"><LoadingSpinner /></div>;
   if (!ctx || ctx.level < MIN_STAFF_LEVEL) {
@@ -132,26 +121,34 @@ function AdminDashboard() {
 }
 
 /* ---------------- TAB 1 ---------------- */
-type UserRow = { user_id: string; name: string; email: string; horizon_id: number | null; role: string; credits: number };
+type UserRow = { user_id: string; name: string; email: string; horizon_id: number | null; role: string; credits: number; level: number; globalRole: boolean; agency_id: string | null; show_in_leaderboard?: boolean | null };
 
 function EconomyTab({ ctx }: { ctx: Ctx }) {
   const [rows, setRows] = useState<UserRow[] | null>(null);
   const [target, setTarget] = useState<UserRow | null>(null);
+  const [affiliationTarget, setAffiliationTarget] = useState<UserRow | null>(null);
 
   const load = useCallback(async () => {
     setRows(null);
-    let q = supabase.from("user_roles").select("user_id, role, agency_id");
+    let q = supabase.from("user_roles").select("*").eq("approval_status", "approved");
     if (!isGlobal(ctx.level)) {
       if (!ctx.agencyId) { setRows([]); return; }
       q = q.eq("agency_id", ctx.agencyId);
     }
     const { data: roles, error } = await q;
     if (error) { toast.error(`Utilizatorii nu au putut fi încărcați: ${error.message}`); setRows([]); return; }
-    const list = ((roles as RoleRow[] | null) ?? []).filter((r) => inScope(ctx.level, ctx.agencyId, r.agency_id));
+    let resolved;
+    try { resolved = await resolveRoles((roles ?? []) as RoleRow[]); }
+    catch (failure) { toast.error(failure instanceof Error ? failure.message : "Rolurile nu au putut fi încărcate."); setRows([]); return; }
+    const grouped = new Map<string, typeof resolved>();
+    for (const r of resolved) grouped.set(r.user_id, [...(grouped.get(r.user_id) ?? []), r]);
+    const list = Array.from(grouped.values()).flatMap((r) => { const best = highestApprovedRole(r); return best ? [best] : []; })
+      .filter((r) => inScope(ctx.level, ctx.agencyId, r.agency_id));
     const ids = list.map((r) => r.user_id);
     if (!ids.length) { setRows([]); return; }
     const { data: profs } = await supabase.from("profiles").select("user_id, username, full_name, email, horizon_id").in("user_id", ids);
     const { data: wallets } = await supabase.from("arena_wallets").select("user_id, credits").in("user_id", ids);
+    if (profs === null || wallets === null) { toast.error("Profilele sau soldurile nu au putut fi încărcate."); setRows([]); return; }
     const pMap = new Map(((profs as { user_id: string; username: string | null; full_name: string | null; email: string | null; horizon_id: number | null }[] | null) ?? []).map((p) => [p.user_id, p]));
     const wMap = new Map(((wallets as { user_id: string; credits: number }[] | null) ?? []).map((w) => [w.user_id, w.credits]));
     setRows(list.map((r) => {
@@ -161,7 +158,9 @@ function EconomyTab({ ctx }: { ctx: Ctx }) {
         name: p?.username || p?.full_name || r.user_id.slice(0, 8),
         email: p?.email ?? "",
         horizon_id: p?.horizon_id ?? null,
-        role: r.role ?? "student",
+        role: r.displayName ?? r.role ?? "student",
+        level: r.level, agency_id: r.agency_id, show_in_leaderboard: r.show_in_leaderboard,
+        globalRole: hasGlobalAffiliation(r.role),
         credits: wMap.get(r.user_id) ?? 0,
       };
     }));
@@ -169,16 +168,17 @@ function EconomyTab({ ctx }: { ctx: Ctx }) {
 
   useEffect(() => { void load(); }, [load]);
 
-  if (!rows) return <LoadingSpinner />;
-  if (!rows.length) return <EmptyState icon={Coins} title="Niciun utilizator" description="Nu există utilizatori în aria ta de acces." />;
+
 
   return (
-    <div className={`${card} overflow-x-auto`}>
+    <div>
+      <MonthlyPayroll onSuccess={load} />
+      {!rows ? <LoadingSpinner /> : !rows.length ? <EmptyState icon={Coins} title="Niciun utilizator" description="Nu există utilizatori în aria ta de acces." /> : <div className={`${card} overflow-x-auto`}>
       <table className="w-full min-w-[720px] text-left">
         <thead>
           <tr className="border-b border-border text-[10px] uppercase tracking-[0.2em] text-primary">
             <th className="px-5 py-4">Utilizator</th><th className="px-5 py-4">Rol</th><th className="px-5 py-4">Horizon ID</th>
-            <th className="px-5 py-4 text-right">HC</th>{canTransferHc(ctx.level) && <th className="px-5 py-4" />}
+            <th className="px-5 py-4 text-right">HC</th><th className="px-5 py-4">Salariu / bursă lunară</th>{canTransferHc(ctx.level) && <th className="px-5 py-4" />}
           </tr>
         </thead>
         <tbody className="divide-y divide-divider">
@@ -188,13 +188,17 @@ function EconomyTab({ ctx }: { ctx: Ctx }) {
               <td className="px-5 py-3 text-xs uppercase tracking-wider text-muted-foreground">{r.role}</td>
               <td className="px-5 py-3 text-xs text-muted-foreground">{r.horizon_id ?? "—"}</td>
               <td className="px-5 py-3 text-right font-sans text-primary">{r.credits}</td>
+              <td className="px-5 py-3 text-sm text-primary">{monthlyHc(r.level).toLocaleString("ro-RO")} HC<p className="text-xs text-muted-foreground">~{indicativeEur(monthlyHc(r.level)).toLocaleString("ro-RO")} EUR (valoare orientativă în joc)</p></td>
               {canTransferHc(ctx.level) && (
-                <td className="px-5 py-3 text-right"><Button variant="ghost" className={goldBtn} onClick={() => setTarget(r)}><Coins className="h-3 w-3" /> Modifică HC</Button></td>
+                <td className="px-5 py-3 text-right"><Button variant="ghost" className={goldBtn} onClick={() => setTarget(r)}><Coins className="h-3 w-3" /> Modifică HC</Button>{ctx.level >= 100 && r.globalRole && <Button variant="ghost" className={ghostBtn} onClick={() => setAffiliationTarget(r)}>Afiliere</Button>}</td>
               )}
             </tr>
           ))}
         </tbody>
       </table>
+      <p className="p-4 text-xs text-muted-foreground">Doar cel mai înalt rol aprobat este remunerat. HC nu pot fi convertite în bani reali și nu pot fi retrase.</p>
+      </div>}
+      {affiliationTarget && <AffiliationEditor target={affiliationTarget} onClose={() => setAffiliationTarget(null)} onSuccess={load} />}
       {target && canTransferHc(ctx.level) && <TransferModal user={target} onClose={() => setTarget(null)} onDone={() => { setTarget(null); void load(); }} />}
     </div>
   );

@@ -1,3 +1,4 @@
-- [x] Replace HC simulations with the requested RPCs and permission-aware target selection.
-- [x] Refresh real wallet and ledger after successful operations, preserving card themes.
-- [x] Verify permission rules, RPC errors, live refresh and card designer regression.
+- [ ] Apply approved highest-role resolution and global affiliation/leaderboard filtering.
+- [ ] Add monthly HC and indicative EUR displays plus the >=100 payroll RPC control and refreshes.
+- [ ] Verify rules and payroll behavior with tests and controlled browser checks.
+- [ ] Add affiliation editing using set_user_affiliation and iuh_horizons / agency scope values.

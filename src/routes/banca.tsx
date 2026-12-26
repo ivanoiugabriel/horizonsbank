@@ -8,6 +8,7 @@ import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { EmptyState } from "@/components/EmptyState";
 import { BankActions } from "@/components/BankActions";
 import { BankCreditCard } from "@/components/BankCreditCard";
+import { MonthlyCompensation } from "@/components/MonthlyCompensation";
 import { describeError } from "@/lib/toast";
 
 export const Route = createFileRoute("/banca")({
@@ -94,6 +95,9 @@ function BancaPage() {
             <BankCreditCard locked={locked} theme={theme} balance={balance} name={profile?.full_name ?? profile?.email ?? "Student"} agencyCode={profile?.agency_code ?? "—"} />
           </div>
 
+          {!locked && <div className="mt-6">
+            {profile?.role_resolution_error ? <p role="alert" className="text-sm text-destructive">{profile.role_resolution_error}</p> : <MonthlyCompensation level={profile?.hierarchy_level ?? 0} roleName={profile?.role_display_name} />}
+          </div>}
           {!locked && <BankActions theme={theme} setTheme={saveTheme} balance={balance} onSuccess={refreshAfterOperation} />}
           {storageError && <p role="status" className="mt-4 text-center text-sm text-muted-foreground">Tema este aplicată, dar nu poate fi salvată pe acest dispozitiv.</p>}
           {locked && (

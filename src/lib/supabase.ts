@@ -53,6 +53,7 @@ export type Profile = {
   agency_id: string | null;
   role: Role;
   hierarchy_level?: number;
+  role_resolution_error?: string | null;
   role_display_name?: string | null;
   approval_status: "pending" | "approved" | string;
   is_banned?: boolean;
